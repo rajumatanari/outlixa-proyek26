@@ -1,0 +1,108 @@
+"use client";
+
+import QrCode from "@/components/ui/QrCode";
+import { rupiah } from "@/lib/types/transaksi";
+
+export interface DataCetakLaporan {
+  jenisLabel: string;
+  namaToko: string;
+  alamatToko: string | null;
+  teleponToko: string | null;
+  dari: string;
+  sampai: string;
+  dibuatPada: string;
+  dicetakOleh: string;
+  kodePrint: string;
+  totalPeriode: number;
+  jumlahTrx: number;
+  baris: Array<{ tgl: string; kode: string; pihak: string; qty: number; total: number }>;
+}
+
+/** Layout cetak laporan (PDF via print CSS) + QR Code verifikasi. */
+export default function CetakLaporan({ data }: { data: DataCetakLaporan }) {
+  const qrPayload = [
+    "LPJ-MEDIASOFT",
+    data.jenisLabel.toUpperCase(),
+    data.namaToko,
+    `${data.dari} s/d ${data.sampai}`,
+    `NO:${data.kodePrint}`,
+    `TOTAL:${data.totalPeriode}`,
+    `TRX:${data.jumlahTrx}`,
+    `CETAK:${data.dibuatPada}`,
+  ].join("|");
+
+  return (
+    <div className="print-area mx-auto w-full max-w-3xl bg-white p-8 text-slate-900 shadow-inner">
+      {/* Kop */}
+      <div className="flex items-start justify-between border-b-2 border-black pb-3">
+        <div>
+          <h1 className="text-xl font-bold uppercase">{data.namaToko || "MediaSoft POS Online"}</h1>
+          {data.alamatToko && <p className="text-xs">{data.alamatToko}</p>}
+          {data.teleponToko && <p className="text-xs">Telp/WA: {data.teleponToko}</p>}
+        </div>
+        <QrCode value={qrPayload} size={84} ariaLabel="QR verifikasi laporan" />
+      </div>
+
+      <div className="mt-4 text-center">
+        <h2 className="text-base font-bold uppercase underline">
+          Laporan {data.jenisLabel}
+        </h2>
+        <p className="text-xs">
+          Periode: {data.dari} s/d {data.sampai}
+        </p>
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
+        <p>No. Print : <b>{data.kodePrint}</b></p>
+        <p>Dicetak : {data.dibuatPada}</p>
+        <p>Oleh : {data.dicetakOleh}</p>
+        <p>Jumlah Transaksi : {data.jumlahTrx}</p>
+      </div>
+
+      {/* Tabel transaksi */}
+      <table className="mt-4 w-full border-collapse text-[11px]">
+        <thead>
+          <tr className="bg-gray-100 text-left">
+            <th className="border border-gray-400 px-2 py-1">No</th>
+            <th className="border border-gray-400 px-2 py-1">Tanggal</th>
+            <th className="border border-gray-400 px-2 py-1">Kode</th>
+            <th className="border border-gray-400 px-2 py-1">{data.jenisLabel === "Penjualan" ? "Bayar" : "Supplier"}</th>
+            <th className="border border-gray-400 px-2 py-1 text-center">Qty</th>
+            <th className="border border-gray-400 px-2 py-1 text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.baris.map((b, i) => (
+            <tr key={`${b.kode}-${i}`}>
+              <td className="border border-gray-400 px-2 py-1">{i + 1}</td>
+              <td className="border border-gray-400 px-2 py-1 whitespace-nowrap">{b.tgl}</td>
+              <td className="border border-gray-400 px-2 py-1 font-mono">{b.kode}</td>
+              <td className="border border-gray-400 px-2 py-1">{b.pihak}</td>
+              <td className="border border-gray-400 px-2 py-1 text-center">{b.qty}</td>
+              <td className="border border-gray-400 px-2 py-1 text-right">{rupiah(b.total)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className="bg-gray-100 font-bold">
+            <td className="border border-gray-400 px-2 py-1.5 text-right" colSpan={5}>
+              TOTAL PERIODE
+            </td>
+            <td className="border border-gray-400 px-2 py-1.5 text-right">{rupiah(data.totalPeriode)}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div className="mt-6 flex items-end justify-between text-xs">
+        <div className="text-center">
+          <p>Mengetahui,</p>
+          <div className="mt-12 w-40 border-t border-black pt-1">Pemilik/Pimpinan</div>
+        </div>
+        <div className="text-center text-[10px] text-gray-500">
+          <p>Diverifikasi digital via QR Code</p>
+          <p>MediaSoft POS Online © {new Date().getFullYear()}</p>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build
+.next/
+out/
+*.tsbuildinfo
+
+# Environment & secret
+.env.local
+.env*.local
+
+# File upload user (di luar public, tidak ikut repo)
+upload_data/
+
+# Generated Next.js
+next-env.d.ts
+
+# Folder tooling lokal (AI assistants & skills)
+.opencode/
+.codex/
+.agents/
+.kilocode/
+.kiro/
+.github/

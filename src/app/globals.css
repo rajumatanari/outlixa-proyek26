@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-heading: "Poppins", sans-serif;
+  --font-body: "Open Sans", sans-serif;
+  --font-data: "Fira Code", monospace;
+}
+
+body {
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+}
+
+/* ===== MetisMenu (sidebar akordeon) ===== */
+.metismenu {
+  list-style: none;
+  padding: 0;
+}
+.metismenu ul {
+  list-style: none;
+}
+.metismenu .mm-collapse:not(.mm-show) {
+  display: none;
+}
+.metismenu .has-arrow::after {
+  content: "\f078";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 0.65rem;
+  margin-left: auto;
+  transition: transform 0.2s ease;
+  opacity: 0.6;
+}
+.metismenu .has-arrow[aria-expanded="true"]::after {
+  transform: rotate(-90deg);
+}
+
+/* ===== Cetak struk (Fase 3) ===== */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+  .print-area {
+    position: absolute !important;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+}
+
+/* Flatpickr menyatu dengan tema glass */
+.flatpickr-calendar {
+  border-radius: 1rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+}
+.dark .flatpickr-calendar {
+  background: #16213c;
+  color: #e2e8f0;
+}
+.dark .flatpickr-months .flatpickr-month,
+.dark .flatpickr-current-month,
+.dark .flatpickr-weekday,
+.dark .flatpickr-day {
+  color: #e2e8f0;
+}
+.dark .flatpickr-day.today {
+  border-color: #6366f1;
+}
+.dark .flatpickr-day.selected {
+  background: #6366f1;
+  border-color: #6366f1;
+}
