@@ -141,6 +141,14 @@
 
 ## 📝 Log Harian
 
+### 2026-08-22 (sesi 10 — uji CRUD menyeluruh + perbaikan bug)
+- **Uji CRUD semua modul** via HTTP nyata (satuan, kategori, supplier, barang+foto, pengguna, grup, identitas, menu+urutan, hak akses toggle, setting harga draft→terapkan, penjualan+rollback stok, pembelian, penyetokkan, laporan, histori-print): mayoritas ✅.
+- **3 bug ketemu & diperbaiki**:
+  1. **Kode duplikat** — `nextKode()` hanya menangani jual/beli/sup; jenis nyetok & print_* selalu menghasilkan `-00001` → bentrok UNIQUE saat pemakaian kedua. Ditulis ulang generik: hitung nomor terbesar dari pola `PREFIX-YYMM-%` untuk SEMUA jenis (+`nextKodeBarang` ikut aman).
+  2. **Identitas toko null** — seed toko demo tidak membuat baris identitas & PATCH tidak auto-insert → PATCH jadi upsert + seed membuat baris awal.
+  3. **Zod optional** — field opsional identitas tanpa `.optional()` menolak body parsial.
+- Retest lulus: NYETOK-00002→00003, PRN-S-00002→00003 (tidak duplikat), identitas tersimpan & terbaca.
+
 ### 2026-08-22 (sesi 9 — FINAL, semua fase inti selesai)
 - **Fase 1 tuntas penuh**: CRUD Pengguna (bcrypt + reset password + guard email unik), Tambah/Hapus Grup langsung di matriks Hak Akses (Developer terlindungi), Identitas Toko (GET/PATCH — kini dipakai kop laporan cetak).
 - **Fase 7 hampir tuntas**: `error.tsx` glass; `sitemap.xml` + `robots.txt` (blokir /pos /platform /api); JSON-LD Organization+WebSite+SoftwareApplication/Offer di landing; `manifest.webmanifest` + `icon.svg`; foto barang & grid kasir beralih ke `next/image`; metadata per-halaman banyak terpasang.

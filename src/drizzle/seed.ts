@@ -319,6 +319,22 @@ async function seed() {
       statusUser: "Aktif",
     });
 
+    // Identitas toko demo (dipakai kop struk & laporan)
+    const { mediasoftIdentitas } = await import("./schema");
+    const idtAda = await db
+      .select()
+      .from(mediasoftIdentitas)
+      .where(eq(mediasoftIdentitas.idToko, tokoId));
+    if (idtAda.length === 0) {
+      await db.insert(mediasoftIdentitas).values({
+        idToko: tokoId,
+        namatoko: "Toko Demo MediaSoft",
+        alamattoko: "Jl. Contoh No. 1, Jakarta",
+        nomortelptoko: "021-555123",
+        alamatemailowner: "demo@mediasoft.test",
+      });
+    }
+
     // Grup default per toko (pola sistem lama)
     const NAMA_GRUP_DEFAULT = ["Developer", "admin", "OP", "KASIR"];
     await db.insert(mediasoftGrupPengguna).values(
