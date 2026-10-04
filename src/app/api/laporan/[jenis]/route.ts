@@ -10,8 +10,7 @@ import {
 } from "@/drizzle/schema";
 import { getSession } from "@/lib/auth";
 import { cekIzin } from "@/lib/menu";
-
-const TZ = "Asia/Jakarta";
+import { TZ } from "@/lib/format";
 
 /**
  * GET /api/laporan/[jenis]?dari=&sampai=

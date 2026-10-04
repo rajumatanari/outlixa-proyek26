@@ -1,5 +1,6 @@
 import { and, eq, like } from "drizzle-orm";
 import moment from "moment-timezone";
+import { envPublik } from "@/config/env";
 import { db } from "@/lib/db";
 import {
   mediasoftBarang,
@@ -12,7 +13,7 @@ import {
   mediasoftHistoriprintGantishift,
 } from "@/drizzle/schema";
 
-const TZ = "Asia/Jakarta";
+const TZ = envPublik.NEXT_PUBLIC_TIMEZONE;
 const PAD = 5;
 
 function pad(n: number): string {

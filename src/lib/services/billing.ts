@@ -1,9 +1,10 @@
 import { and, desc, eq } from "drizzle-orm";
 import moment from "moment-timezone";
+import { envPublik } from "@/config/env";
 import { db } from "@/lib/db";
 import { mediasoftPengguna, saasInvoice, saasLangganan, saasLogAktivitas, saasPaket, saasToko } from "@/drizzle/schema";
 
-const TZ = "Asia/Jakarta";
+const TZ = envPublik.NEXT_PUBLIC_TIMEZONE;
 
 /** Catat aktivitas platform (Fase 6.8). */
 export async function catatLog(

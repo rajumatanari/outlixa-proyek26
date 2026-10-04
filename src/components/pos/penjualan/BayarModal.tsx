@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassModal from "@/components/ui/GlassModal";
 import { SelectInput, TextInput } from "@/components/ui/form/Inputs";
+import { ambilJson, type ApiSukses } from "@/lib/queries";
 import { hitungTotal, rupiah, type KeranjangItem } from "@/lib/types/transaksi";
 
 interface BayarModalProps {
@@ -24,36 +26,42 @@ const METODE = [
 export default function BayarModal({ open, onClose, items, onSukses }: BayarModalProps) {
   const [uang, setUang] = useState<number>(0);
   const [metode, setMetode] = useState("TUNAI");
-  const [loading, setLoading] = useState(false);
 
   const total = items.reduce((a, it) => a + hitungTotal(it), 0);
   const kembalian = uang - total;
 
-  async function bayar() {
-    if (metode === "TUNAI" && uang < total) return;
-    setLoading(true);
-    try {
-      const res = await fetch("/api/penjualan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: items.map((it) => ({ idBarang: it.idBarang, qty: it.qty, disc: it.disc })),
-          yangDibayar: metode === "TUNAI" ? uang : total,
-          jenisPembayaran: metode,
-        }),
+  const bayarMutasi = useMutation({
+    mutationFn: () =>
+      ambilJson<ApiSukses<{ kode: string; subTotal: number; kembalian: number }>>(
+        "/api/penjualan",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: items.map((it) => ({ idBarang: it.idBarang, qty: it.qty, disc: it.disc })),
+            yangDibayar: metode === "TUNAI" ? uang : total,
+            jenisPembayaran: metode,
+          }),
+        },
+        "Gagal menyimpan transaksi",
+      ),
+    onSuccess: (json) => {
+      onSukses({
+        kode: json.data.kode,
+        subTotal: json.data.subTotal,
+        kembalian: json.data.kembalian,
       });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.pesan);
-      onSukses({ kode: json.data.kode, subTotal: json.data.subTotal, kembalian: json.data.kembalian });
       setUang(0);
       setMetode("TUNAI");
-    } catch (e) {
-      import("@/components/ui/swal").then(({ toastError }) =>
-        toastError(e instanceof Error ? e.message : "Gagal menyimpan transaksi"),
-      );
-    } finally {
-      setLoading(false);
-    }
+    },
+    onError: (e) => {
+      import("@/components/ui/swal").then(({ toastError }) => toastError(e.message));
+    },
+  });
+
+  function bayar() {
+    if (metode === "TUNAI" && uang < total) return;
+    bayarMutasi.mutate();
   }
 
   // Preset uang cepat
@@ -111,11 +119,11 @@ export default function BayarModal({ open, onClose, items, onSukses }: BayarModa
         <GlassButton
           ikon="fa-solid fa-check"
           onClick={bayar}
-          disabled={loading || (metode === "TUNAI" && uang < total)}
+          disabled={bayarMutasi.isPending || (metode === "TUNAI" && uang < total)}
           varian={metode === "TUNAI" && uang < total ? "ghost" : "success"}
           className="w-full"
         >
-          {loading ? "Menyimpan…" : "Selesaikan Transaksi"}
+          {bayarMutasi.isPending ? "Menyimpan…" : "Selesaikan Transaksi"}
         </GlassButton>
       </div>
     </GlassModal>

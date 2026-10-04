@@ -1,10 +1,14 @@
 import { config as loadEnv } from "dotenv";
-loadEnv({ path: ".env.local" });
+loadEnv({ path: ".env" });
+loadEnv({ path: process.env.NODE_ENV === "production" ? ".env.production" : ".env.development" });
+loadEnv({ path: ".env.local", override: true });
 
 import bcrypt from "bcryptjs";
 import moment from "moment-timezone";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "../lib/db";
+import { envServer } from "../config/env";
+import { TZ } from "../lib/format";
 import {
   mediasoftGrupPengguna,
   mediasoftGrupPenggunaHakAkses,
@@ -186,7 +190,7 @@ export async function ensureIzinToko(tokoId: number): Promise<number> {
 }
 
 async function seed() {
-  console.log("=== SEED MediaSoft POS Online ===");
+  console.log("=== SEED Outlixa ===");
 
   await ensureMenuDatabase();
   console.log("+ Struktur menu (saas_menu) dipastikan lengkap");
@@ -258,27 +262,27 @@ async function seed() {
     await db.insert(saasRekening).values({
       namaBank: "BCA",
       noRekening: "0000000000",
-      atasNama: "MediaSoft Solusindo",
+      atasNama: "Outlixa",
       isActive: false,
     });
     console.log("+ Rekening contoh (nonaktif)");
   }
 
   // 2b. Akun superadmin level platform
-  const emailSuper = "superadmin@mediasoft.test";
+  const emailSuper = "superadmin@outlixa.test";
   const adminAda = await db
     .select()
     .from(saasAdminPlatform)
-    .where(eq(saasAdminPlatform.email, emailSuper));
+    .where(inArray(saasAdminPlatform.email, [emailSuper, "superadmin@mediasoft.test"]));
   if (adminAda.length === 0) {
     await db.insert(saasAdminPlatform).values({
       nama: "Super Admin Platform",
       email: emailSuper,
       kataSandi: await bcrypt.hash("superadmin123", 10),
       statusAktif: true,
-      dibuatPada: moment.tz("Asia/Jakarta").toDate(),
+      dibuatPada: moment.tz(TZ).toDate(),
     });
-    console.log("+ Superadmin platform (login: superadmin@mediasoft.test / superadmin123)");
+    console.log("+ Superadmin platform (login: superadmin@outlixa.test / superadmin123)");
   }
 
   // 3. Toko demo + owner + grup default + hak akses (khusus non-production)
@@ -289,13 +293,13 @@ async function seed() {
     .where(eq(mediasoftPengguna.email, emailDemo));
 
   if (demoAda.length === 0 && process.env.NODE_ENV !== "production") {
-    const now = moment.tz("Asia/Jakarta").toDate();
-    const trialEnd = moment.tz("Asia/Jakarta").add(14, "days").toDate();
+    const now = moment.tz(TZ).toDate();
+    const trialEnd = moment.tz(TZ).add(envServer().TRIAL_DAYS, "days").toDate();
 
     await db.insert(saasToko).values({
       slug: "toko-demo",
-      namaToko: "Toko Demo MediaSoft",
-      emailOwner: "demo@mediasoft.test",
+      namaToko: "Toko Demo Outlixa",
+      emailOwner: "demo@outlixa.test",
       telepon: "081234567890",
       alamat: "Jl. Contoh No. 1, Jakarta",
       status: "TRIAL",
@@ -328,10 +332,10 @@ async function seed() {
     if (idtAda.length === 0) {
       await db.insert(mediasoftIdentitas).values({
         idToko: tokoId,
-        namatoko: "Toko Demo MediaSoft",
+        namatoko: "Toko Demo Outlixa",
         alamattoko: "Jl. Contoh No. 1, Jakarta",
         nomortelptoko: "021-555123",
-        alamatemailowner: "demo@mediasoft.test",
+        alamatemailowner: "demo@outlixa.test",
       });
     }
 

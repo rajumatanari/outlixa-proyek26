@@ -1,5 +1,5 @@
 {
-  "name": "mediasoft-pos-online",
+  "name": "outlixa",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,6 +13,7 @@
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.7.2",
     "@hookform/resolvers": "^5.1.0",
+    "@tanstack/react-query": "^5.104.1",
     "@tanstack/react-table": "^8.21.3",
     "animate.css": "^4.1.1",
     "bcryptjs": "^3.0.2",

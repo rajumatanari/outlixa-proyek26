@@ -1,14 +1,14 @@
-# 📋 PLAN — MediaSoft POS Online (Web SaaS Multi-Toko)
+# 📋 PLAN — Outlixa (Web SaaS Multi-Toko)
 
-> **Proyek**: Migrasi MediaSoft POS Standalone (Android + SQLite) → **MediaSoft POS Online** (Website SaaS)
+> **Proyek**: Migrasi MediaSoft POS Standalone (Android + SQLite) → **Outlixa** (Website SaaS)
 > **Dibuat**: 22 Agustus 2026
-> **Status**: Perencanaan
+> **Status**: Aktif — Fase 0–8 selesai (rincian di `progress.md`); hardening ENV + TanStack Query selesai Oktober 2026
 
 ---
 
 ## 1. Ringkasan Proyek
 
-Mengubah aplikasi POS Android standalone berbasis SQLite menjadi **aplikasi website SaaS bernama "MediaSoft POS Online"** yang:
+Mengubah aplikasi POS Android standalone berbasis SQLite menjadi **aplikasi website SaaS bernama "Outlixa"** yang:
 
 | Aspek | Keterangan |
 |---|---|
@@ -90,7 +90,7 @@ nav_export_db, nav_logout
 
 ---
 
-## 3. Arsitektur MediaSoft POS Online
+## 3. Arsitektur Outlixa
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -143,6 +143,7 @@ nav_export_db, nav_logout
 | Loading UX | **Skeleton reusable** (`<Skeleton/>`, `<SkeletonTable/>`, `<SkeletonCard/>`, `<SkeletonStat/>`) |
 | Upload Gambar | **CompressorJS** — komponen reusable `<ImageUpload/>`: preview + dropdown perbandingan ukuran **file asli vs hasil kompres**; jika hasil kompres lebih besar (penghematan minus) → pakai file asli tanpa kompresi |
 | Tabel Data Desktop | **TanStack Table** (`@tanstack/react-table`) — komponen reusable `<DataTable/>`: sorting/filter/pagination; **jika data kosong → tabel tidak dirender**, tampilkan EmptyState "Data belum ada" |
+| State Data Server | **TanStack Query** (`@tanstack/react-query`) — satu `QueryClientProvider` di `components/Providers.tsx`; list via `useApiList()` (`src/lib/queries.ts`), aksi via `useMutation` + `invalidateQueries`; tidak ada `window.location.reload()` |
 | Navigasi Sidebar | **MetisMenu JS** (`metismenujs`) untuk sidebar SEMUA dashboard (POS & platform) — perilaku **akordeon**: saat satu grup/menu dikembangkan, grup lain otomatis kuncup. Item menu & submenu **diambil dari tabel `saas_menu` (database)** |
 | Drag & Drop | **SortableJS** (`sortablejs`) — sortir urutan menu/submenu di laman Manajemen Menu |
 | Grafik & Widget | **Recharts** + widget statistik ringan beranimasi **animate.css** (fadeInUp berjenjang) di dashboard toko & admin |
@@ -152,7 +153,7 @@ nav_export_db, nav_logout
 | ORM | **Drizzle ORM** (`drizzle-orm` + driver `mysql2`, migrasi via `drizzle-kit`) — type-safe, ringan, SQL-like |
 | Auth | Sesi **JWT** (`jsonwebtoken`; `jose` opsional untuk Edge Middleware) + hash **bcryptjs**; util chain MD5→SHA1→SHA256→SHA512→SHA1 untuk data lama |
 | Grafik Laporan | Recharts |
-| Design System | **Skill ui-ux-pro-max** — hasil generate tersimpan di `design-system/mediasoft-pos-online/` (MASTER.md + overrides per halaman); wajib dibaca sebelum membangun halaman |
+| Design System | **Skill ui-ux-pro-max** — hasil generate tersimpan di `design-system/outlixa/` (MASTER.md + overrides per halaman); wajib dibaca sebelum membangun halaman |
 | Tema | **Toggle Terang/Gelap di semua area** (landing, dashboard toko, dashboard admin) via `next-themes` + Tailwind `dark:` class strategy; preferensi di localStorage + fallback `prefers-color-scheme`; tanpa FOUC |
 | PDF/Print | Browser print (window.print + CSS print) — histori print tetap dicatat ke DB |
 
@@ -296,6 +297,8 @@ Semua tabel lama dipertahankan namanya, ditambah **`id_toko BIGINT NOT NULL`** (
 
 ## 7. Struktur Project
 
+> Struktur aktual per Oktober 2026 ada di `README.md` §Struktur Folder (root `src/`, ENV di `.env.development`/`.env.production`/`.env.example`, validasi Zod di `src/config/env.ts`). Blok di bawah adalah rancangan awal.
+
 ```
 MediaSof_POS_SaaS/
 ├── plan.md · progress.md · README.md
@@ -370,7 +373,7 @@ MediaSof_POS_SaaS/
 Halaman publik (landing, pricing, login, register) dioptimalkan penuh; halaman privat tetap mengikuti best practice teknis.
 
 ### 8.1 Metadata & Head (Next.js Metadata API)
-- Metadata global + per-halaman: title template `%s · MediaSoft POS Online`, description unik & persuasif, canonical URL.
+- Metadata global + per-halaman: title template `%s · Outlixa`, description unik & persuasif, canonical URL.
 - Open Graph + Twitter Card lengkap, termasuk `opengraph-image` dinamis.
 - `lang="id"`, viewport, theme-color, set favicon/apple-icon lengkap.
 - `manifest.webmanifest` (PWA-ready).
@@ -409,7 +412,7 @@ Halaman publik (landing, pricing, login, register) dioptimalkan penuh; halaman p
 
 ### Fase 0 — Dokumentasi & Setup ✅ *sebagian selesai*
 - [ ] plan.md & progress.md *(file ini)*
-- [x] Generate design system via skill ui-ux-pro-max → `design-system/mediasoft-pos-online/` (MASTER + dashboard-toko + dashboard-admin, dual-theme)
+- [x] Generate design system via skill ui-ux-pro-max → `design-system/outlixa/` (MASTER + dashboard-toko + dashboard-admin, dual-theme)
 - [ ] Scaffold Next.js TS + Tailwind, install semua library (§4)
 - [ ] Konfigurasi database MariaDB Laragon + `.env.local`
 - [ ] Drizzle schema lengkap (`drizzle/schema.ts` + relations) (§5) + `drizzle-kit push/migrate` + seed
@@ -468,6 +471,13 @@ Halaman publik (landing, pricing, login, register) dioptimalkan penuh; halaman p
 - [ ] Util import data dari `sistem_pos.db` lama (opsional, script sekali pakai)
 - [ ] Uji E2E alur: daftar→trial→transaksi→invoice→verifikasi
 - [ ] Build production & deploy
+
+### Fase 9 — Hardening (Oktober 2026)
+- [x] Konfigurasi penting pindah ke ENV: `.env.development` / `.env.production` / `.env.example` (credential tidak ikut Git)
+- [x] Validasi ENV terpusat `src/config/env.ts` (Zod, fail-fast) — dipakai db, auth, middleware, upload, route
+- [x] TanStack Query untuk seluruh CRUD: `useApiList`/`useMutation` + `invalidateQueries` (helper `src/lib/queries.ts`)
+- [x] Branding MediaSoft dibersihkan; design system pindah ke `design-system/outlixa/`
+- [x] Dokumentasi (README, plan, progress, design-system) disesuaikan source aktual
 
 ---
 

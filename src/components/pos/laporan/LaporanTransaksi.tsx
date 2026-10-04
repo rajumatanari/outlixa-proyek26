@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import GrafikBatang from "@/components/charts/GrafikBatang";
 import WidgetStat from "@/components/dashboard/WidgetStat";
 import FlatpickrCalendar from "@/components/ui/FlatpickrCalendar";
@@ -9,6 +10,7 @@ import GlassCard from "@/components/ui/GlassCard";
 import GlassModal from "@/components/ui/GlassModal";
 import { EmptyState, SkeletonTable } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess } from "@/components/ui/swal";
+import { ambilJson, type ApiSukses } from "@/lib/queries";
 import CetakLaporan, { type DataCetakLaporan } from "./CetakLaporan";
 import { rupiah } from "@/lib/types/transaksi";
 
@@ -37,36 +39,56 @@ export interface LaporanTransaksiProps {
 
 /** Laporan generik penjualan/pembelian: ringkasan + grafik + cetak PDF + histori print. */
 export default function LaporanTransaksi({ jenis, menuCode, kasir }: LaporanTransaksiProps) {
-  const [data, setData] = useState<LaporanResponse | null>(null);
+  const queryClient = useQueryClient();
   const [rentang, setRentang] = useState<string[]>([]);
   const [cetakOpen, setCetakOpen] = useState(false);
   const [dataCetak, setDataCetak] = useState<DataCetakLaporan | null>(null);
   const isJual = jenis === "penjualan";
   const jenisLabel = isJual ? "Penjualan" : "Pembelian";
 
-  const muat = useCallback(
-    async (filter?: string[]) => {
+  const parameter = useMemo(() => {
+    const qs = new URLSearchParams();
+    if (rentang.length === 2) {
+      if (rentang[0]) qs.set("dari", rentang[0].split("/").reverse().join("-"));
+      if (rentang[1]) qs.set("sampai", rentang[1].split("/").reverse().join("-"));
+    }
+    return { dari: qs.get("dari") ?? "", sampai: qs.get("sampai") ?? "", qs: qs.toString() };
+  }, [rentang]);
+
+  const { data, isPending } = useQuery<LaporanResponse>({
+    queryKey: ["laporan", { jenis, dari: parameter.dari, sampai: parameter.sampai }],
+    queryFn: async () => {
       try {
-        const qs = new URLSearchParams();
-        if (filter?.[0]) qs.set("dari", filter[0].split("/").reverse().join("-"));
-        if (filter?.[1]) qs.set("sampai", filter[1].split("/").reverse().join("-"));
-        const res = await fetch(`/api/laporan/${jenis}?${qs.toString()}`);
-        const json = await res.json();
-        if (!json.ok) {
-          toastError("Gagal memuat laporan");
-          return;
-        }
-        setData(json.data);
-      } catch {
-        toastError("Tidak dapat terhubung ke server");
+        const json = await ambilJson<ApiSukses<LaporanResponse>>(
+          `/api/laporan/${jenis}?${parameter.qs}`,
+          undefined,
+          "Gagal memuat laporan",
+        );
+        return json.data;
+      } catch (e) {
+        toastError(e instanceof Error && e.message ? e.message : "Tidak dapat terhubung ke server");
+        throw e;
       }
     },
-    [jenis],
-  );
+  });
 
-  useEffect(() => {
-    void muat();
-  }, [muat]);
+  const catatMutasi = useMutation({
+    mutationFn: async (v: { jenis: string; dari: string; sampai: string }) =>
+      ambilJson<ApiSukses<{ kode: string }>>(
+        "/api/laporan/histori-print",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jenis: v.jenis,
+            dariTanggal: v.dari,
+            sampaiTanggal: v.sampai,
+          }),
+        },
+        "Gagal menyiapkan cetakan",
+      ),
+    onError: (e) => toastError(e.message),
+  });
 
   async function catatDanCetak() {
     if (!data) return;
@@ -74,17 +96,11 @@ export default function LaporanTransaksi({ jenis, menuCode, kasir }: LaporanTran
     const sampai = rentang[1]?.split("/").reverse().join("-") ?? "";
     try {
       // Catat histori print dulu (alur sistem lama) → kode masuk ke kop
-      const res = await fetch("/api/laporan/histori-print", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          jenis: isJual ? "pemasukan" : "pengeluaran",
-          dariTanggal: dari,
-          sampaiTanggal: sampai,
-        }),
+      const json = await catatMutasi.mutateAsync({
+        jenis: isJual ? "pemasukan" : "pengeluaran",
+        dari,
+        sampai,
       });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.pesan);
 
       const baris = data.daftar.map((d) => ({
         tgl: d.tgl
@@ -99,7 +115,7 @@ export default function LaporanTransaksi({ jenis, menuCode, kasir }: LaporanTran
 
       setDataCetak({
         jenisLabel,
-        namaToko: data.identitas ?? "MediaSoft POS Online",
+        namaToko: data.identitas ?? "Outlixa",
         alamatToko: null,
         teleponToko: null,
         dari: rentang[0] ?? "awal bulan ini",
@@ -112,15 +128,15 @@ export default function LaporanTransaksi({ jenis, menuCode, kasir }: LaporanTran
         baris,
       });
       setCetakOpen(true);
-    } catch (e) {
-      toastError(e instanceof Error ? e.message : "Gagal menyiapkan cetakan");
+    } catch {
+      // pesan sudah ditampilkan onError
     }
   }
 
   function setelahCetakTutup() {
     setCetakOpen(false);
     toastSuccess(`Histori print ${jenisLabel} tercatat`);
-    void muat(rentang.length === 2 ? rentang : undefined);
+    void queryClient.invalidateQueries({ queryKey: ["laporan"] });
   }
 
   const r = data?.ringkasan;
@@ -140,7 +156,6 @@ export default function LaporanTransaksi({ jenis, menuCode, kasir }: LaporanTran
             onChange={(v) => {
               const arr = Array.isArray(v) ? v : [v];
               setRentang(arr);
-              void muat(arr.length === 2 ? arr : undefined);
             }}
           />
         </div>
@@ -175,7 +190,7 @@ export default function LaporanTransaksi({ jenis, menuCode, kasir }: LaporanTran
       <h3 className="pt-2 font-heading text-lg font-semibold">
         Detail Transaksi Periode Terpilih
       </h3>
-      {data === null ? (
+      {isPending || !data ? (
         <SkeletonTable rows={6} cols={5} />
       ) : data.daftar.length === 0 ? (
         <EmptyState icon="fa-solid fa-receipt" title={`Belum ada ${jenisLabel.toLowerCase()} pada periode ini`} />

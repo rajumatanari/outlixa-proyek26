@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import GlassButton from "@/components/ui/GlassButton";
-import GlassCard from "@/components/ui/GlassCard";
 import GlassModal from "@/components/ui/GlassModal";
 import { SelectInput } from "@/components/ui/form/Inputs";
 import { EmptyState, Skeleton } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess, alertInfo } from "@/components/ui/swal";
+import { ambilJson, useApiList, type ApiSukses } from "@/lib/queries";
 import RiwayatTransaksi from "@/components/pos/transaksi/RiwayatTransaksi";
 
 interface BarangPilih {
@@ -28,72 +29,60 @@ interface ItemBaris {
 
 /** Orkestrator pembelian: form baru + riwayat + saran review Setting Harga. */
 export default function PembelianManager() {
-  const [barangList, setBarangList] = useState<BarangPilih[] | null>(null);
-  const [supplierOpsi, setSupplierOpsi] = useState<Opsi[]>([]);
+  const qc = useQueryClient();
+  const { data: barangList = [], isPending: barangPending } = useApiList<BarangPilih>(
+    ["kasirBarang"],
+    "/api/kasir/barang",
+  );
+  const { data: supplierOpsi } = useApiList<{ id: number; namaSuplier: string }, Opsi>(
+    ["supplier", "opsi"],
+    "/api/supplier",
+    {
+      peta: (rows) => [
+        { value: "", label: "— Tanpa supplier —" },
+        ...rows.map((s) => ({ value: String(s.id), label: s.namaSuplier })),
+      ],
+    },
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [idSuplier, setIdSuplier] = useState("");
   const [baris, setBaris] = useState<ItemBaris[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  const muatOpsi = useCallback(async () => {
-    try {
-      const [resB, resS] = await Promise.all([fetch("/api/kasir/barang"), fetch("/api/supplier")]);
-      const jsonB = await resB.json();
-      if (jsonB.ok) setBarangList(jsonB.data);
-      const jsonS = await resS.json();
-      if (jsonS.ok) {
-        setSupplierOpsi([
-          { value: "", label: "— Tanpa supplier —" },
-          ...jsonS.data.map((s: { id: number; namaSuplier: string }) => ({
-            value: String(s.id),
-            label: s.namaSuplier,
-          })),
-        ]);
-      }
-    } catch {
-      toastError("Gagal memuat data awal");
-    }
-  }, []);
-
-  useEffect(() => {
-    void muatOpsi();
-  }, [muatOpsi]);
 
   function tambahBaris(b: BarangPilih) {
     if (baris.some((x) => x.idBarang === b.id)) return;
     setBaris((p) => [...p, { idBarang: b.id, nama: b.namaBarang, qty: 1, hargaBeli: 0 }]);
   }
 
-  async function simpan() {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/pembelian", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          idSuplier: idSuplier ? Number(idSuplier) : null,
-          items: baris.map((b) => ({ idBarang: b.idBarang, qty: b.qty, hargaBeli: b.hargaBeli })),
-        }),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menyimpan pembelian");
-        return;
-      }
+  const simpanMutasi = useMutation({
+    mutationFn: () =>
+      ambilJson<ApiSukses<{ kode: string }>>(
+        "/api/pembelian",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            idSuplier: idSuplier ? Number(idSuplier) : null,
+            items: baris.map((b) => ({ idBarang: b.idBarang, qty: b.qty, hargaBeli: b.hargaBeli })),
+          }),
+        },
+        "Gagal menyimpan pembelian",
+      ),
+    onSuccess: (json) => {
       toastSuccess(`Pembelian ${json.data.kode} tersimpan — stok bertambah`);
       setBaris([]);
       setModalOpen(false);
+      void qc.invalidateQueries({ queryKey: ["pembelian"] });
+      void qc.invalidateQueries({ queryKey: ["transaksi"] });
+      void qc.invalidateQueries({ queryKey: ["kasirBarang"] });
+      void qc.invalidateQueries({ queryKey: ["barang"] });
       // Alur sistem lama §2.2: notifikasi review Setting Harga
       alertInfo(
         "Review Setting Harga",
         "Harga modal barang telah diperbarui dari pembelian ini. Jangan lupa tinjau harga jual di menu Setting Harga!",
       );
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    } finally {
-      setLoading(false);
-    }
-  }
+    },
+    onError: (e) => toastError(e.message),
+  });
 
   return (
     <div className="space-y-6">
@@ -117,7 +106,7 @@ export default function PembelianManager() {
       </section>
 
       <GlassModal open={modalOpen} onClose={() => setModalOpen(false)} title="Transaksi Pembelian" size="lg">
-        {barangList === null ? (
+        {barangPending ? (
           <div className="space-y-3">
             <Skeleton className="h-11 w-full" />
             <Skeleton className="h-24 w-full" />
@@ -127,7 +116,7 @@ export default function PembelianManager() {
             <SelectInput
               id="supplier"
               label="Supplier"
-              options={supplierOpsi}
+              options={supplierOpsi ?? []}
               value={idSuplier}
               onChange={(e) => setIdSuplier(e.target.value)}
             />
@@ -226,8 +215,12 @@ export default function PembelianManager() {
               <GlassButton varian="ghost" onClick={() => setModalOpen(false)}>
                 Batal
               </GlassButton>
-              <GlassButton ikon="fa-solid fa-floppy-disk" onClick={simpan} disabled={loading || baris.length === 0}>
-                {loading ? "Menyimpan…" : "Simpan Pembelian"}
+              <GlassButton
+                ikon="fa-solid fa-floppy-disk"
+                onClick={() => simpanMutasi.mutate()}
+                disabled={simpanMutasi.isPending || baris.length === 0}
+              >
+                {simpanMutasi.isPending ? "Menyimpan…" : "Simpan Pembelian"}
               </GlassButton>
             </div>
           </div>

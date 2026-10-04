@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import GlassButton from "@/components/ui/GlassButton";
 import { SkeletonTable } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess } from "@/components/ui/swal";
+import { ambilJson, useApiList, type ApiSukses } from "@/lib/queries";
 
 interface PaketRow {
   id: number;
@@ -18,62 +19,46 @@ interface PaketRow {
 
 /** Kelola paket langganan (edit harga/batas/fitur/aktif). */
 export default function PaketManager() {
-  const [data, setData] = useState<PaketRow[] | null>(null);
-  const [simpan, setSimpan] = useState(false);
-
-  const muat = useCallback(async () => {
-    try {
-      const res = await fetch("/api/platform/paket");
-      const json = await res.json();
-      if (json.ok) setData(json.data);
-      else toastError("Gagal memuat paket");
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
-  }, []);
-
-  useEffect(() => {
-    void muat();
-  }, [muat]);
+  const qc = useQueryClient();
+  const { data, isPending } = useApiList<PaketRow>(["paket"], "/api/platform/paket");
 
   function ubah(id: number, field: keyof PaketRow, nilai: unknown) {
-    setData((p) => p?.map((x) => (x.id === id ? { ...x, [field]: nilai } : x)) ?? null);
+    qc.setQueryData<PaketRow[]>(["paket"], (old) =>
+      old?.map((x) => (x.id === id ? { ...x, [field]: nilai } : x)),
+    );
   }
 
-  async function simpanPaket(p: PaketRow) {
-    setSimpan(true);
-    try {
-      const res = await fetch("/api/platform/paket", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: p.id,
-          namaPaket: p.namaPaket,
-          hargaBulanan: Number(p.hargaBulanan),
-          maxUser: Number(p.maxUser),
-          maxBarang: Number(p.maxBarang),
-          fitur: p.fitur,
-          isActive: p.isActive,
-        }),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menyimpan");
-        return;
-      }
+  const simpanMutasi = useMutation({
+    mutationFn: async (p: PaketRow) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/platform/paket",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: p.id,
+            namaPaket: p.namaPaket,
+            hargaBulanan: Number(p.hargaBulanan),
+            maxUser: Number(p.maxUser),
+            maxBarang: Number(p.maxBarang),
+            fitur: p.fitur,
+            isActive: p.isActive,
+          }),
+        },
+        "Gagal menyimpan",
+      ),
+    onSuccess: (_d, p) => {
       toastSuccess(`Paket ${p.kodePaket} tersimpan`);
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    } finally {
-      setSimpan(false);
-    }
-  }
+      void qc.invalidateQueries({ queryKey: ["paket"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
 
-  return data === null ? (
+  return isPending ? (
     <SkeletonTable rows={3} cols={4} />
   ) : (
     <div className="grid gap-5 lg:grid-cols-3">
-      {data.map((p) => (
+      {(data ?? []).map((p) => (
         <div
           key={p.id}
           className="rounded-2xl border border-white/20 bg-white/60 p-5 backdrop-blur-xl dark:border-white/10 dark:bg-white/5"
@@ -141,8 +126,8 @@ export default function PaketManager() {
           <GlassButton
             className="mt-4 w-full"
             ikon="fa-solid fa-floppy-disk"
-            disabled={simpan}
-            onClick={() => simpanPaket(p)}
+            disabled={simpanMutasi.isPending}
+            onClick={() => simpanMutasi.mutate(p)}
           >
             Simpan Paket {p.kodePaket}
           </GlassButton>

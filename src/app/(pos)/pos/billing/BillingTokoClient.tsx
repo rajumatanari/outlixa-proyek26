@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCard from "@/components/ui/GlassCard";
 import GlassModal from "@/components/ui/GlassModal";
@@ -8,6 +9,7 @@ import { SelectInput } from "@/components/ui/form/Inputs";
 import ImageUpload from "@/components/ui/form/ImageUpload";
 import { EmptyState, SkeletonTable } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess } from "@/components/ui/swal";
+import { ambilJson, type ApiSukses } from "@/lib/queries";
 import type { InfoLangganan } from "@/lib/tenant";
 
 interface InvoiceRow {
@@ -48,56 +50,59 @@ function rupiah(n: number) {
 }
 
 export default function BillingTokoClient() {
-  const [data, setData] = useState<BillingData | null>(null);
+  const queryClient = useQueryClient();
   const [bayarTarget, setBayarTarget] = useState<InvoiceRow | null>(null);
   const [bukti, setBukti] = useState<File | null>(null);
   const [metode, setMetode] = useState("TRANSFER");
-  const [loading, setLoading] = useState(false);
 
-  const muat = useCallback(async () => {
-    try {
-      const res = await fetch("/api/billing");
-      const json = await res.json();
-      if (!json.ok) {
-        toastError("Gagal memuat billing");
-        return;
+  const { data, isPending } = useQuery<BillingData>({
+    queryKey: ["billing"],
+    queryFn: async () => {
+      try {
+        const json = await ambilJson<ApiSukses<BillingData>>(
+          "/api/billing",
+          undefined,
+          "Gagal memuat billing",
+        );
+        return json.data;
+      } catch (e) {
+        toastError(e instanceof Error && e.message ? e.message : "Tidak dapat terhubung ke server");
+        throw e;
       }
-      setData(json.data);
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
-  }, []);
+    },
+  });
 
-  useEffect(() => {
-    void muat();
-  }, [muat]);
-
-  async function kirimBukti() {
-    if (!bayarTarget || !bukti) return;
-    setLoading(true);
-    try {
+  const kirimBuktiMutasi = useMutation({
+    mutationFn: async (v: { idInvoice: number; metodePembayaran: string; bukti: File }) => {
       const fd = new FormData();
-      fd.set("idInvoice", String(bayarTarget.id));
-      fd.set("metodePembayaran", metode);
-      fd.set("bukti", bukti);
-      const res = await fetch("/api/billing", { method: "POST", body: fd });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal mengirim bukti");
-        return;
-      }
-      toastSuccess("Bukti terkirim — menunggu verifikasi MediaSoft");
+      fd.set("idInvoice", String(v.idInvoice));
+      fd.set("metodePembayaran", v.metodePembayaran);
+      fd.set("bukti", v.bukti);
+      return ambilJson<ApiSukses<unknown>>(
+        "/api/billing",
+        { method: "POST", body: fd },
+        "Gagal mengirim bukti",
+      );
+    },
+    onSuccess: () => {
+      toastSuccess("Bukti terkirim — menunggu verifikasi Outlixa");
       setBayarTarget(null);
       setBukti(null);
-      void muat();
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    } finally {
-      setLoading(false);
-    }
+      void queryClient.invalidateQueries({ queryKey: ["billing"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  function kirimBukti() {
+    if (!bayarTarget || !bukti) return;
+    kirimBuktiMutasi.mutate({
+      idInvoice: bayarTarget.id,
+      metodePembayaran: metode,
+      bukti,
+    });
   }
 
-  if (data === null) return <SkeletonTable rows={4} cols={5} />;
+  if (isPending || !data) return <SkeletonTable rows={4} cols={5} />;
 
   const r = data.langganan;
 
@@ -216,8 +221,8 @@ export default function BillingTokoClient() {
             <GlassButton varian="ghost" onClick={() => setBayarTarget(null)}>
               Batal
             </GlassButton>
-            <GlassButton ikon="fa-solid fa-paper-plane" disabled={!bukti || loading} onClick={kirimBukti}>
-              {loading ? "Mengirim…" : "Kirim Bukti"}
+            <GlassButton ikon="fa-solid fa-paper-plane" disabled={!bukti || kirimBuktiMutasi.isPending} onClick={kirimBukti}>
+              {kirimBuktiMutasi.isPending ? "Mengirim…" : "Kirim Bukti"}
             </GlassButton>
           </div>
         </div>

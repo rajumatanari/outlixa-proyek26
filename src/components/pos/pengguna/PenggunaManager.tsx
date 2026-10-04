@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,6 +12,7 @@ import GlassModal from "@/components/ui/GlassModal";
 import { SelectInput, TextInput } from "@/components/ui/form/Inputs";
 import { EmptyState, SkeletonTable } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess, confirmHapus } from "@/components/ui/swal";
+import { ambilJson, type ApiSukses } from "@/lib/queries";
 
 interface PenggunaRow {
   id: number;
@@ -47,30 +49,41 @@ interface Props {
   bolehHapus: boolean;
 }
 
+interface OpsiGrup {
+  value: string;
+  label: string;
+}
+
+/** Respons GET /api/pengguna: baris pengguna + daftar grup dalam satu payload. */
+type ResponsPengguna = ApiSukses<PenggunaRow[]> & { grups: { namaGrup: string }[] };
+
+interface MuatanPengguna {
+  rows: PenggunaRow[];
+  grups: OpsiGrup[];
+}
+
 export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus }: Props) {
-  const [data, setData] = useState<PenggunaRow[] | null>(null);
-  const [grups, setGrups] = useState<{ value: string; label: string }[]>([]);
+  const qc = useQueryClient();
   const [tambahOpen, setTambahOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<PenggunaRow | null>(null);
 
-  const muat = useCallback(async () => {
-    try {
-      const res = await fetch("/api/pengguna");
-      const json = await res.json();
-      if (!json.ok) {
-        toastError("Gagal memuat pengguna");
-        return;
+  const { data: muatan, isPending } = useQuery<MuatanPengguna>({
+    queryKey: ["pengguna"],
+    queryFn: async () => {
+      try {
+        const json = await ambilJson<ResponsPengguna>("/api/pengguna", undefined, "Gagal memuat pengguna");
+        return {
+          rows: json.data,
+          grups: json.grups.map((g) => ({ value: g.namaGrup, label: g.namaGrup })),
+        };
+      } catch (e) {
+        toastError(e instanceof Error ? e.message : "Gagal memuat pengguna");
+        throw e;
       }
-      setData(json.data);
-      setGrups(json.grups.map((g: { namaGrup: string }) => ({ value: g.namaGrup, label: g.namaGrup })));
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
-  }, []);
-
-  useEffect(() => {
-    void muat();
-  }, [muat]);
+    },
+  });
+  const data = muatan?.rows ?? null;
+  const grups: OpsiGrup[] = muatan?.grups ?? [];
 
   const formBuat = useForm<BuatInput>({
     resolver: zodResolver(buatSchema),
@@ -81,61 +94,74 @@ export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus }: 
     defaultValues: { namaLengkap: "", grup: "", statusUser: "Aktif", kataSandiBaru: "" },
   });
 
-  async function simpanBuat(v: BuatInput) {
-    try {
-      const res = await fetch("/api/pengguna", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(v),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menambah");
-        return;
-      }
+  const buatMutasi = useMutation({
+    mutationFn: async (v: BuatInput) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/pengguna",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(v),
+        },
+        "Gagal menambah",
+      ),
+    onSuccess: (_r, v) => {
       toastSuccess(`Pengguna "${v.namaPengguna}" ditambahkan`);
       setTambahOpen(false);
-      void muat();
+      void qc.invalidateQueries({ queryKey: ["pengguna"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  async function simpanBuat(v: BuatInput): Promise<void> {
+    try {
+      await buatMutasi.mutateAsync(v);
     } catch {
-      toastError("Tidak dapat terhubung ke server");
+      // pesan sudah ditampilkan onError
     }
   }
 
-  async function simpanUbah(v: UbahInput) {
-    if (!editTarget) return;
-    try {
-      const res = await fetch("/api/pengguna", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: editTarget.id, ...v }),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menyimpan");
-        return;
-      }
+  const ubahMutasi = useMutation({
+    mutationFn: async (v: { id: number; input: UbahInput }) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/pengguna",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: v.id, ...v.input }),
+        },
+        "Gagal menyimpan",
+      ),
+    onSuccess: () => {
       toastSuccess("Pengguna diperbarui");
       setEditTarget(null);
-      void muat();
+      void qc.invalidateQueries({ queryKey: ["pengguna"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  async function simpanUbah(v: UbahInput): Promise<void> {
+    if (!editTarget) return;
+    try {
+      await ubahMutasi.mutateAsync({ id: editTarget.id, input: v });
     } catch {
-      toastError("Tidak dapat terhubung ke server");
+      // pesan sudah ditampilkan onError
     }
   }
+
+  const hapusMutasi = useMutation({
+    mutationFn: async (p: PenggunaRow) =>
+      ambilJson<ApiSukses<unknown>>(`/api/pengguna?id=${p.id}`, { method: "DELETE" }, "Gagal menghapus"),
+    onSuccess: () => {
+      toastSuccess("Terhapus");
+      void qc.invalidateQueries({ queryKey: ["pengguna"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
 
   async function hapus(p: PenggunaRow) {
     if (!(await confirmHapus(`Hapus "${p.namaPengguna}"?`))) return;
-    try {
-      const res = await fetch(`/api/pengguna?id=${p.id}`, { method: "DELETE" });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menghapus");
-        return;
-      }
-      toastSuccess("Terhapus");
-      void muat();
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
+    hapusMutasi.mutate(p);
   }
 
   const columns: Array<ColumnDef<PenggunaRow>> = [
@@ -219,12 +245,12 @@ export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus }: 
         )}
       </div>
 
-      {data === null ? (
+      {isPending ? (
         <SkeletonTable rows={5} cols={6} />
-      ) : data.length === 0 ? (
+      ) : (data ?? []).length === 0 ? (
         <EmptyState icon="fa-solid fa-users" title="Data belum ada" description="Belum ada pengguna lain selain owner." />
       ) : (
-        <DataTable columns={columns} data={data} pageSize={12} />
+        <DataTable columns={columns} data={data ?? []} pageSize={12} />
       )}
 
       {/* Modal tambah */}

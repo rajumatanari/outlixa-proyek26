@@ -23,7 +23,7 @@ export default async function PlatformLayout({
               <i className="fa-solid fa-shield-halved" aria-hidden="true" />
             </span>
             <span className="font-heading font-bold leading-tight">
-              MediaSoft Platform
+              Outlixa Platform
               <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
                 Panel Superadmin
               </span>

@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CellContext, ColumnDef } from "@tanstack/react-table";
 import DataTable from "@/components/ui/DataTable";
 import FlatpickrCalendar from "@/components/ui/FlatpickrCalendar";
 import GlassButton from "@/components/ui/GlassButton";
 import { EmptyState, SkeletonTable } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess, confirmHapus } from "@/components/ui/swal";
+import { ambilJson, useApiList, type ApiSukses } from "@/lib/queries";
 
 type ColumnContext = CellContext<HeaderTransaksi, unknown>;
 interface CellCtx {
@@ -46,47 +48,38 @@ export default function RiwayatTransaksi({
   judul,
   bolehHapus,
 }: RiwayatTransaksiProps) {
-  const [data, setData] = useState<HeaderTransaksi[] | null>(null);
+  const queryClient = useQueryClient();
   const [rentang, setRentang] = useState<string[]>([]);
 
-  const muat = useCallback(
-    async (filter?: string[]) => {
-      try {
-        const qs = new URLSearchParams();
-        if (filter?.[0]) qs.set("dari", filter[0].split("/").reverse().join("-"));
-        if (filter?.[1]) qs.set("sampai", filter[1].split("/").reverse().join("-"));
-        const res = await fetch(`${apiPath}?${qs.toString()}`);
-        const json = await res.json();
-        if (!json.ok) {
-          toastError("Gagal memuat riwayat");
-          return;
-        }
-        setData(json.data);
-      } catch {
-        toastError("Tidak dapat terhubung ke server");
-      }
-    },
-    [apiPath],
+  const parameter = useMemo(() => {
+    const qs = new URLSearchParams();
+    if (rentang.length === 2) {
+      if (rentang[0]) qs.set("dari", rentang[0].split("/").reverse().join("-"));
+      if (rentang[1]) qs.set("sampai", rentang[1].split("/").reverse().join("-"));
+    }
+    return { dari: qs.get("dari") ?? "", sampai: qs.get("sampai") ?? "", qs: qs.toString() };
+  }, [rentang]);
+
+  const { data, isPending } = useApiList<HeaderTransaksi>(
+    ["transaksi", { apiPath, dari: parameter.dari, sampai: parameter.sampai }],
+    `${apiPath}?${parameter.qs}`,
   );
 
-  useEffect(() => {
-    void muat();
-  }, [muat]);
+  const hapusMutasi = useMutation({
+    mutationFn: async (row: HeaderTransaksi) =>
+      ambilJson<ApiSukses<unknown>>(`${apiPath}?id=${row.id}`, { method: "DELETE" }, "Gagal menghapus"),
+    onSuccess: () => {
+      toastSuccess("Transaksi dihapus & stok dikembalikan");
+      void queryClient.invalidateQueries({ queryKey: ["transaksi"] });
+      void queryClient.invalidateQueries({ queryKey: ["barang"] });
+      void queryClient.invalidateQueries({ queryKey: ["kasirBarang"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
 
   async function hapus(row: HeaderTransaksi) {
     if (!(await confirmHapus(`Hapus ${row[kodeField]}?`, "Stok akan dikembalikan otomatis."))) return;
-    try {
-      const res = await fetch(`${apiPath}?id=${row.id}`, { method: "DELETE" });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menghapus");
-        return;
-      }
-      toastSuccess("Transaksi dihapus & stok dikembalikan");
-      void muat(rentang);
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
+    hapusMutasi.mutate(row);
   }
 
   const columns: ColumnDef<HeaderTransaksi, unknown>[] = [
@@ -166,21 +159,20 @@ export default function RiwayatTransaksi({
             onChange={(v) => {
               const arr = Array.isArray(v) ? v : [v];
               setRentang(arr);
-              void muat(arr.length === 2 ? arr : undefined);
             }}
           />
         </div>
-        <GlassButton varian="ghost" ikon="fa-solid fa-arrows-rotate" onClick={() => { setRentang([]); void muat(); }}>
+        <GlassButton varian="ghost" ikon="fa-solid fa-arrows-rotate" onClick={() => { setRentang([]); }}>
           Reset
         </GlassButton>
       </div>
 
-      {data === null ? (
+      {isPending ? (
         <SkeletonTable rows={6} cols={5} />
-      ) : data.length === 0 ? (
+      ) : (data ?? []).length === 0 ? (
         <EmptyState icon="fa-solid fa-receipt" title={`Belum ada ${judul.toLowerCase()}`} description="Transaksi akan tampil di sini." />
       ) : (
-        <DataTable columns={columns} data={data} pageSize={12} />
+        <DataTable columns={columns} data={data ?? []} pageSize={12} />
       )}
     </div>
   );

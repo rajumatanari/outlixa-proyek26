@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import DataTable from "@/components/ui/DataTable";
-import GlassButton from "@/components/ui/GlassButton";
 import GlassCard from "@/components/ui/GlassCard";
 import { EmptyState, SkeletonTable } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess, confirmAksi } from "@/components/ui/swal";
+import { ambilJson, useApiList, type ApiSukses } from "@/lib/queries";
 import HargaFormModal, { type HargaFormInput } from "./HargaFormModal";
 
 interface BarisHarga {
@@ -32,51 +33,59 @@ function rupiah(n: number): string {
 
 /** Orkestrator Setting Harga — alur draft → terapkan (plan.md §2.2). */
 export default function SettingHargaManager() {
-  const [data, setData] = useState<BarisHarga[] | null>(null);
+  const qc = useQueryClient();
+  const { data, isPending } = useApiList<BarisHarga>(["settingHarga"], "/api/setting-harga");
   const [modalTarget, setModalTarget] = useState<BarisHarga | null>(null);
 
-  const muat = useCallback(async () => {
-    try {
-      const res = await fetch("/api/setting-harga");
-      const json = await res.json();
-      if (!json.ok) {
-        toastError("Gagal memuat data harga");
-        return;
-      }
-      setData(json.data);
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
-  }, []);
+  const draftMutasi = useMutation({
+    mutationFn: async (v: { target: BarisHarga; input: HargaFormInput }) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/setting-harga",
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            idBarang: v.target.idBarang,
+            hargaBarang: v.input.hargaBarang,
+            potongan: v.input.potongan,
+          }),
+        },
+        "Gagal menyimpan draft",
+      ),
+    onSuccess: (_r, v) => {
+      toastSuccess(`Draft harga "${v.target.namaBarang}" tersimpan`);
+      setModalTarget(null);
+      void qc.invalidateQueries({ queryKey: ["settingHarga"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
 
-  useEffect(() => {
-    void muat();
-  }, [muat]);
-
-  async function simpanDraft(v: HargaFormInput) {
+  async function simpanDraft(v: HargaFormInput): Promise<void> {
     if (!modalTarget) return;
     try {
-      const res = await fetch("/api/setting-harga", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          idBarang: modalTarget.idBarang,
-          hargaBarang: v.hargaBarang,
-          potongan: v.potongan,
-        }),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menyimpan draft");
-        return;
-      }
-      toastSuccess(`Draft harga "${modalTarget.namaBarang}" tersimpan`);
-      setModalTarget(null);
-      void muat();
+      await draftMutasi.mutateAsync({ target: modalTarget, input: v });
     } catch {
-      toastError("Tidak dapat terhubung ke server");
+      // pesan sudah ditampilkan onError
     }
   }
+
+  const terapkanMutasi = useMutation({
+    mutationFn: async (b: BarisHarga) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/setting-harga",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idBarang: b.idBarang }),
+        },
+        "Gagal menerapkan",
+      ),
+    onSuccess: (_r, b) => {
+      toastSuccess(`Harga "${b.namaBarang}" aktif & masuk histori`);
+      void qc.invalidateQueries({ queryKey: ["settingHarga"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
 
   async function terapkan(b: BarisHarga) {
     if (
@@ -87,22 +96,7 @@ export default function SettingHargaManager() {
       ))
     )
       return;
-    try {
-      const res = await fetch("/api/setting-harga", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idBarang: b.idBarang }),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menerapkan");
-        return;
-      }
-      toastSuccess(`Harga "${b.namaBarang}" aktif & masuk histori`);
-      void muat();
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
+    terapkanMutasi.mutate(b);
   }
 
   const kolom: ColumnDef<BarisHarga, unknown>[] = [
@@ -200,16 +194,16 @@ export default function SettingHargaManager() {
         </p>
       </GlassCard>
 
-      {data === null ? (
+      {isPending ? (
         <SkeletonTable rows={6} cols={5} />
-      ) : data.length === 0 ? (
+      ) : (data ?? []).length === 0 ? (
         <EmptyState
           icon="fa-solid fa-coins"
           title="Data belum ada"
           description="Tambahkan barang terlebih dahulu di menu Barang."
         />
       ) : (
-        <DataTable columns={kolom} data={data} pageSize={12} />
+        <DataTable columns={kolom} data={data ?? []} pageSize={12} />
       )}
 
       <HargaFormModal

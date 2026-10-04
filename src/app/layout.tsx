@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins, Open_Sans, Fira_Code } from "next/font/google";
 import Providers from "@/components/Providers";
+import { envPublik } from "@/config/env";
 import "animate.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "flatpickr/dist/flatpickr.min.css";
@@ -29,11 +30,12 @@ const firaCode = Fira_Code({
 
 export const metadata: Metadata = {
   title: {
-    default: "MediaSoft POS Online — Aplikasi Kasir SaaS Multi-Toko",
-    template: "%s · MediaSoft POS Online",
+    default: `${envPublik.NEXT_PUBLIC_APP_NAME} — Smart Business for Every Outlet`,
+    template: `%s · ${envPublik.NEXT_PUBLIC_APP_NAME}`,
   },
   description:
-    "MediaSoft POS Online: aplikasi kasir & manajemen toko berbasis web. Multi-toko, multi-pengguna, laporan real-time. Mulai gratis dengan trial 14 hari.",
+    `${envPublik.NEXT_PUBLIC_APP_NAME}: SaaS POS untuk Toko, Cafe, Multi Outlet. ` +
+    "Multi-branch, multi-pengguna, laporan real-time. Mulai gratis dengan trial 14 hari.",
   keywords: [
     "aplikasi kasir",
     "POS online",

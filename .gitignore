@@ -6,9 +6,12 @@ node_modules/
 out/
 *.tsbuildinfo
 
-# Environment & secret
+# Environment & secret (template aman: .env.example)
+.env
 .env.local
 .env*.local
+.env.development
+.env.production
 
 # File upload user (di luar public, tidak ikut repo)
 upload_data/

@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import DataTable from "@/components/ui/DataTable";
-import GlassButton from "@/components/ui/GlassButton";
 import { SkeletonTable } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess, confirmAksi } from "@/components/ui/swal";
+import { ambilJson, useApiList, type ApiSukses } from "@/lib/queries";
 
 interface TokoRow {
   id: number;
@@ -25,28 +26,29 @@ const BADGE: Record<string, string> = {
 
 /** Kelola toko: suspend / aktifkan + buat invoice manual. */
 export default function TokoManager() {
-  const [data, setData] = useState<TokoRow[] | null>(null);
+  const qc = useQueryClient();
+  const { data, isPending } = useApiList<TokoRow>(["toko"], "/api/platform/toko");
   const [periode, setPeriode] = useState(
     new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 7),
   );
 
-  const muat = useCallback(async () => {
-    try {
-      const res = await fetch("/api/platform/toko");
-      const json = await res.json();
-      if (!json.ok) {
-        toastError("Gagal memuat data toko");
-        return;
-      }
-      setData(json.data);
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
-  }, []);
-
-  useEffect(() => {
-    void muat();
-  }, [muat]);
+  const ubahStatusMutasi = useMutation({
+    mutationFn: async (v: { t: TokoRow; baru: TokoRow["status"] }) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/platform/toko",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: v.t.id, status: v.baru }),
+        },
+        "Gagal",
+      ),
+    onSuccess: (_d, v) => {
+      toastSuccess(`Status "${v.t.namaToko}" → ${v.baru}`);
+      void qc.invalidateQueries({ queryKey: ["toko"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
 
   async function ubahStatus(t: TokoRow, baru: TokoRow["status"]) {
     if (
@@ -57,37 +59,29 @@ export default function TokoManager() {
       ))
     )
       return;
-    try {
-      const res = await fetch("/api/platform/toko", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: t.id, status: baru }),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal");
-        return;
-      }
-      toastSuccess(`Status "${t.namaToko}" → ${baru}`);
-      void muat();
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
+    ubahStatusMutasi.mutate({ t, baru });
   }
 
-  async function buatInvoice(t: TokoRow) {
-    try {
-      const res = await fetch("/api/platform/invoice", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ aksi: "generate", idToko: t.id, periode }),
-      });
-      const json = await res.json();
+  const buatInvoiceMutasi = useMutation({
+    mutationFn: async (t: TokoRow) =>
+      ambilJson<ApiSukses<{ nomorInvoice?: string }>>(
+        "/api/platform/invoice",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ aksi: "generate", idToko: t.id, periode }),
+        },
+        "Gagal",
+      ),
+    onSuccess: (json) => {
       toastSuccess(json.pesan ?? `Invoice ${json.data?.nomorInvoice ?? ""} dibuat`);
-      void muat();
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
+      void qc.invalidateQueries({ queryKey: ["toko"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  function buatInvoice(t: TokoRow) {
+    buatInvoiceMutasi.mutate(t);
   }
 
   const columns: ColumnDef<TokoRow, unknown>[] = [
@@ -164,9 +158,9 @@ export default function TokoManager() {
     },
   ];
 
-  return data === null ? (
+  return isPending ? (
     <SkeletonTable rows={5} cols={5} />
   ) : (
-    <DataTable columns={columns} data={data} pageSize={12} emptyTitle="Belum ada toko terdaftar" />
+    <DataTable columns={columns} data={data ?? []} pageSize={12} emptyTitle="Belum ada toko terdaftar" />
   );
 }

@@ -21,7 +21,7 @@ export interface DataCetakLaporan {
 /** Layout cetak laporan (PDF via print CSS) + QR Code verifikasi. */
 export default function CetakLaporan({ data }: { data: DataCetakLaporan }) {
   const qrPayload = [
-    "LPJ-MEDIASOFT",
+    "LPJ-OUTLIXA",
     data.jenisLabel.toUpperCase(),
     data.namaToko,
     `${data.dari} s/d ${data.sampai}`,
@@ -36,7 +36,7 @@ export default function CetakLaporan({ data }: { data: DataCetakLaporan }) {
       {/* Kop */}
       <div className="flex items-start justify-between border-b-2 border-black pb-3">
         <div>
-          <h1 className="text-xl font-bold uppercase">{data.namaToko || "MediaSoft POS Online"}</h1>
+          <h1 className="text-xl font-bold uppercase">{data.namaToko || "Outlixa"}</h1>
           {data.alamatToko && <p className="text-xs">{data.alamatToko}</p>}
           {data.teleponToko && <p className="text-xs">Telp/WA: {data.teleponToko}</p>}
         </div>
@@ -100,7 +100,7 @@ export default function CetakLaporan({ data }: { data: DataCetakLaporan }) {
         </div>
         <div className="text-center text-[10px] text-gray-500">
           <p>Diverifikasi digital via QR Code</p>
-          <p>MediaSoft POS Online © {new Date().getFullYear()}</p>
+          <p>Outlixa © {new Date().getFullYear()}</p>
         </div>
       </div>
     </div>

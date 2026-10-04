@@ -1,6 +1,6 @@
 # Dashboard Toko Page Overrides
 
-> **PROJECT:** MediaSoft POS Online
+> **PROJECT:** Outlixa
 > **Generated:** 2026-08-22 07:14:39
 > **Page Type:** Dashboard / Data View
 

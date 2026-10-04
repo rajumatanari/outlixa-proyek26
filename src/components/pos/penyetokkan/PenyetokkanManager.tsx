@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCard from "@/components/ui/GlassCard";
 import GlassModal from "@/components/ui/GlassModal";
 import { EmptyState, SkeletonTable } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess } from "@/components/ui/swal";
 import { tanggalWib } from "@/lib/format";
+import { ambilJson, useApiList, type ApiSukses } from "@/lib/queries";
 
 interface BarangPilih {
   id: number;
@@ -29,50 +31,40 @@ interface Riwayat {
 
 /** Form penyetokan + riwayat nyetok (Fase 3.7). */
 export default function PenyetokkanManager() {
-  const [barangList, setBarangList] = useState<BarangPilih[] | null>(null);
-  const [riwayat, setRiwayat] = useState<Riwayat[] | null>(null);
+  const qc = useQueryClient();
+  const { data: barangList, isPending: barangPending } = useApiList<BarangPilih>(
+    ["penyetokkan", "barang"],
+    "/api/kasir/barang",
+  );
+  const { data: riwayat, isPending: riwayatPending } = useApiList<Riwayat>(
+    ["penyetokkan"],
+    "/api/penyetokkan",
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [baris, setBaris] = useState<Baris[]>([]);
-  const [loading, setLoading] = useState(false);
 
-  const muat = useCallback(async () => {
-    try {
-      const [resB, resP] = await Promise.all([fetch("/api/kasir/barang"), fetch("/api/penyetokkan")]);
-      const jsonB = await resB.json();
-      if (jsonB.ok) setBarangList(jsonB.data);
-      const jsonP = await resP.json();
-      if (jsonP.ok) setRiwayat(jsonP.data);
-    } catch {
-      toastError("Gagal memuat data");
-    }
-  }, []);
-
-  useEffect(() => {
-    void muat();
-  }, [muat]);
-
-  async function simpan() {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/penyetokkan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: baris.map((b) => ({ idBarang: b.idBarang, qty: b.qty })) }),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menyimpan");
-        return;
-      }
+  const simpanMutasi = useMutation({
+    mutationFn: async (items: { idBarang: number; qty: number }[]) =>
+      ambilJson<ApiSukses<{ kode: string; totalInputan: number }>>(
+        "/api/penyetokkan",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items }),
+        },
+        "Gagal menyimpan",
+      ),
+    onSuccess: (json) => {
       toastSuccess(`Penyetokkan ${json.data.kode} tersimpan (+${json.data.totalInputan} item)`);
       setModalOpen(false);
       setBaris([]);
-      void muat();
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    } finally {
-      setLoading(false);
-    }
+      void qc.invalidateQueries({ queryKey: ["penyetokkan"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  function simpan() {
+    simpanMutasi.mutate(baris.map((b) => ({ idBarang: b.idBarang, qty: b.qty })));
   }
 
   return (
@@ -88,9 +80,9 @@ export default function PenyetokkanManager() {
         Riwayat Penyetokkan
       </h2>
 
-      {riwayat === null ? (
+      {riwayatPending ? (
         <SkeletonTable rows={4} cols={4} />
-      ) : riwayat.length === 0 ? (
+      ) : (riwayat ?? []).length === 0 ? (
         <EmptyState icon="fa-solid fa-boxes-stacked" title="Belum ada penyetokkan" description="Riwayat nyetok barang akan tampil di sini." />
       ) : (
         <GlassCard className="overflow-x-auto">
@@ -104,7 +96,7 @@ export default function PenyetokkanManager() {
               </tr>
             </thead>
             <tbody>
-              {riwayat.map((r) => (
+              {(riwayat ?? []).map((r) => (
                 <tr key={r.id} className="border-b border-black/5 last:border-b-0 dark:border-white/5">
                   <td className="px-5 py-3 font-data text-xs">{r.kdPenyetokkan}</td>
                   <td className="px-5 py-3">{tanggalWib(r.tglWktNyetok)}</td>
@@ -118,7 +110,7 @@ export default function PenyetokkanManager() {
       )}
 
       <GlassModal open={modalOpen} onClose={() => setModalOpen(false)} title="Nyetok Barang" size="lg">
-        {barangList === null ? (
+        {barangPending || !barangList ? (
           <SkeletonTable rows={3} cols={3} />
         ) : (
           <div className="space-y-4">
@@ -181,8 +173,8 @@ export default function PenyetokkanManager() {
               <GlassButton varian="ghost" onClick={() => setModalOpen(false)}>
                 Batal
               </GlassButton>
-              <GlassButton ikon="fa-solid fa-floppy-disk" onClick={simpan} disabled={loading || baris.length === 0}>
-                {loading ? "Menyimpan…" : "Simpan Penyetokkan"}
+              <GlassButton ikon="fa-solid fa-floppy-disk" onClick={simpan} disabled={simpanMutasi.isPending || baris.length === 0}>
+                {simpanMutasi.isPending ? "Menyimpan…" : "Simpan Penyetokkan"}
               </GlassButton>
             </div>
           </div>

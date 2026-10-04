@@ -19,7 +19,7 @@ export default function GlobalError({
         <h1 className="font-heading text-2xl font-bold">Ups, Terjadi Kesalahan!</h1>
         <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
           Ada gangguan saat memuat halaman ini. Coba lagi, dan jika masih
-          berlanjut hubungi tim MediaSoft.
+          berlanjut hubungi tim Outlixa.
         </p>
         {error.digest && (
           <p className="mt-2 font-data text-xs text-slate-400">Ref: {error.digest}</p>

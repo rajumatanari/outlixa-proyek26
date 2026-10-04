@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import moment from "moment-timezone";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassModal from "@/components/ui/GlassModal";
 import QrCode from "@/components/ui/QrCode";
 import { toastError, toastSuccess } from "@/components/ui/swal";
 import { rupiah } from "@/lib/types/transaksi";
+import { ambilJson, type ApiSukses } from "@/lib/queries";
 
 interface GantiShiftCardProps {
   kasir: string;
@@ -19,6 +21,7 @@ interface RingkasanHari {
 
 /** Tombol & struk Ganti Shift — tercatat ke historiprint_gantishift (Fase 5.4). */
 export default function GantiShiftCard({ kasir, namaToko }: GantiShiftCardProps) {
+  const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<{
     kode: string;
@@ -26,28 +29,39 @@ export default function GantiShiftCard({ kasir, namaToko }: GantiShiftCardProps)
     tgl: string;
   } | null>(null);
 
-  async function cetakGantiShift() {
-    try {
+  const gantiShiftMutasi = useMutation({
+    mutationFn: async () => {
       // Ringkasan penjualan hari ini
-      const resLap = await fetch("/api/laporan/penjualan");
-      const jsonLap = await resLap.json();
-      if (!jsonLap.ok) throw new Error("Gagal memuat ringkasan");
+      const jsonLap = await ambilJson<ApiSukses<RingkasanHari>>(
+        "/api/laporan/penjualan",
+        undefined,
+        "Gagal memuat ringkasan",
+      );
       const total: number = jsonLap.data.ringkasan.harian;
 
       // Catat histori ganti shift
-      const res = await fetch("/api/laporan/histori-print", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jenis: "gantishift" }),
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.pesan ?? "Gagal mencatat ganti shift");
+      const json = await ambilJson<ApiSukses<{ kode: string }>>(
+        "/api/laporan/histori-print",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jenis: "gantishift" }),
+        },
+        "Gagal mencatat ganti shift",
+      );
 
-      setData({ kode: json.data.kode, total, tgl: moment.tz("Asia/Jakarta").format("DD/MM/YYYY HH:mm") });
+      return { kode: json.data.kode, total };
+    },
+    onSuccess: (h) => {
+      setData({ kode: h.kode, total: h.total, tgl: moment.tz("Asia/Jakarta").format("DD/MM/YYYY HH:mm") });
       setOpen(true);
-    } catch (e) {
-      toastError(e instanceof Error ? e.message : "Gagal memproses ganti shift");
-    }
+      void qc.invalidateQueries({ queryKey: ["laporan"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  function cetakGantiShift() {
+    gantiShiftMutasi.mutate();
   }
 
   return (
@@ -77,7 +91,7 @@ export default function GantiShiftCard({ kasir, namaToko }: GantiShiftCardProps)
               </div>
               <div className="mt-3 flex items-center gap-3 border-t border-dashed border-black/40 pt-3">
                 <QrCode
-                  value={`SHIFT-MEDIASOFT|${namaToko}|NO:${data.kode}|KASIR:${kasir}|TOTAL:${data.total}|CETAK:${data.tgl}`}
+                  value={`SHIFT-OUTLIXA|${namaToko}|NO:${data.kode}|KASIR:${kasir}|TOTAL:${data.total}|CETAK:${data.tgl}`}
                   size={72}
                   ariaLabel="QR verifikasi ganti shift"
                 />

@@ -1,6 +1,6 @@
 # Dashboard Admin Page Overrides
 
-> **PROJECT:** MediaSoft POS Online
+> **PROJECT:** Outlixa
 > **Generated:** 2026-08-22 07:14:55
 > **Page Type:** Dashboard / Data View
 

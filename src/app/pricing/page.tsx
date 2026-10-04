@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Harga & Paket Langganan",
   description:
-    "Pilih paket langganan MediaSoft POS Online — Basic, Pro, Business. Semua paket termasuk trial gratis.",
+    "Pilih paket langganan Outlixa — Basic, Pro, Business. Semua paket termasuk trial gratis.",
 };
 
 function rupiah(nilai: string): string {
@@ -37,7 +37,7 @@ export default async function PricingPage() {
               <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
             </span>
             <span className="font-heading text-lg font-bold">
-              MediaSoft <span className="text-primary">POS</span> Online
+              Outlixa
             </span>
           </Link>
           <div className="flex items-center gap-3">

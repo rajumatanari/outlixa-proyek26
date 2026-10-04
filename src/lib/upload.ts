@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
+import { envServer } from "@/config/env";
 
 /**
  * Penyimpanan file upload yang aman (plan.md DoD #12):
@@ -8,10 +9,10 @@ import path from "path";
  * - DB hanya menyimpan path relatif, mis. "barang/1-BRG-0001-1724300000.jpg".
  * - Dilayani via API /api/file/** (validasi anti-traversal + CORS).
  */
-export const ROOT_UPLOAD = path.join(process.cwd(), "upload_data");
+export const ROOT_UPLOAD = path.join(process.cwd(), envServer().UPLOAD_PATH);
 
 const EKSTENSI_DIIZINKAN = ["jpg", "jpeg", "png", "webp", "pdf"];
-const MAKS_BYTE = 3 * 1024 * 1024;
+const MAKS_BYTE = envServer().MAX_UPLOAD_SIZE;
 
 export function ekstensiAman(namaFile: string): string | null {
   const ext = namaFile.split(".").pop()?.toLowerCase() ?? "";

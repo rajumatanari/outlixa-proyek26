@@ -12,10 +12,9 @@ import {
   saasToko,
 } from "@/drizzle/schema";
 import { hashPassword, signToken, SESSION_COOKIE } from "@/lib/auth";
+import { envPublik, envServer } from "@/config/env";
 import { MENU_CODES } from "@/lib/constants/menu";
 import { buatSlug, registerSchema } from "@/lib/validators/auth";
-
-const TRIAL_DAYS = Number(process.env.TRIAL_DAYS ?? 14);
 
 export async function POST(req: NextRequest) {
   try {
@@ -49,10 +48,10 @@ export async function POST(req: NextRequest) {
       slug = `${buatSlug(namaToko)}-${Math.floor(Math.random() * 900 + 100)}`;
     }
 
-    const now = moment.tz("Asia/Jakarta").toDate();
+    const now = moment.tz(envPublik.NEXT_PUBLIC_TIMEZONE).toDate();
     const trialEnd = moment
-      .tz("Asia/Jakarta")
-      .add(TRIAL_DAYS, "days")
+      .tz(envPublik.NEXT_PUBLIC_TIMEZONE)
+      .add(envServer().TRIAL_DAYS, "days")
       .toDate();
 
     // 1. Toko (tenant) → ambil ulang via slug unik

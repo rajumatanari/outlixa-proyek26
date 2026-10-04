@@ -1,8 +1,8 @@
-﻿# 📊 PROGRESS — MediaSoft POS Online
+﻿# 📊 PROGRESS — Outlixa
 
 > Tracker kemajuan proyek. Update setiap selesai/tambah item.
 > Rencana lengkap lihat **plan.md**.
-> Terakhir diperbarui: 22 Agustus 2026 (sesi 5 — Fase 3 tuntas)
+> Terakhir diperbarui: 4 Oktober 2026 (sesi 11 — hardening ENV + TanStack Query)
 
 ---
 
@@ -139,8 +139,24 @@
 
 ---
 
+## Fase 9 — Hardening (Oktober 2026)
+
+| # | Item | Status | Catatan |
+|---|---|---|---|
+| 9.1 | Konfigurasi pindah ke ENV per environment | ✅ | `.env.development` / `.env.production` / `.env.example`; `.env.local` tinggal override; ketiganya tidak ikut Git |
+| 9.2 | Validasi ENV terpusat Zod (`src/config/env.ts`) | ✅ | fail-fast; dipakai db, auth, middleware, upload, cron, register |
+| 9.3 | TanStack Query untuk seluruh CRUD | ✅ | satu `QueryClientProvider`; helper `src/lib/queries.ts` (`useApiList`, `ambilJson`); list/detail/create/update/delete + invalidate |
+| 9.4 | Bersihkan branding MediaSoft | ✅ | design system pindah ke `design-system/outlixa/`; nama tampilan Outlixa |
+| 9.5 | Dokumentasi disesuaikan source aktual | ✅ | README, plan.md, progress.md, design-system MD |
+
 ## 📝 Log Harian
 
+### 2026-10-04 (sesi 11 — hardening ENV + TanStack Query)
+- ENV: `.env.development`/`.env.production`/`.env.example` (credential tidak ikut Git), `.env.local` tinggal override; validasi Zod terpusat `src/config/env.ts` (fail-fast) menggantikan hardcode di db/auth/middleware/upload/cron/register.
+- Variabel baru terpakai: `JWT_EXPIRES_IN`, `UPLOAD_PATH`, `MAX_UPLOAD_SIZE`, `NEXT_PUBLIC_TIMEZONE`; zona waktu server (billing, tenant, kode generator, laporan) ikut `NEXT_PUBLIC_TIMEZONE`.
+- TanStack Query 5.104: satu `QueryClientProvider` di `Providers.tsx`, helper `src/lib/queries.ts`; ~20 komponen CRUD dimigrasi dari fetch+useEffect ke `useApiList`/`useMutation` + `invalidateQueries` (login/register tetap fetch biasa, bukan CRUD).
+- Branding: `design-system/mediasoft-pos-online/` → `design-system/outlixa/`, nama produk di docs → Outlixa (nama tabel/database `mediasoft_*` tetap, bagian skema).
+- Validasi: `tsc --noEmit` bersih; `npm run build` sukses.
 ### 2026-08-22 (sesi 10 — uji CRUD menyeluruh + perbaikan bug)
 - **Uji CRUD semua modul** via HTTP nyata (satuan, kategori, supplier, barang+foto, pengguna, grup, identitas, menu+urutan, hak akses toggle, setting harga draft→terapkan, penjualan+rollback stok, pembelian, penyetokkan, laporan, histori-print): mayoritas ✅.
 - **3 bug ketemu & diperbaiki**:
@@ -219,7 +235,7 @@
 ---
 ## 🏁 RINGKASAN AKHIR — 22 Agustus 2026
 
-**MediaSoft POS Online SELESAI DIKEMBANGKAN (Fase 0–8).**
+**Outlixa SELESAI DIKEMBANGKAN (Fase 0–8).**
 Dari aplikasi Android SQLite standalone → **website SaaS multi-toko berbayar** yang berjalan penuh:
 
 | Aspek | Hasil |

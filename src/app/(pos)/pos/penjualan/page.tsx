@@ -32,11 +32,11 @@ export default async function PenjualanPage() {
         </div>
         <GantiShiftCard
           kasir={session.namaLengkap}
-          namaToko={toko[0]?.namaToko ?? "MediaSoft POS"}
+          namaToko={toko[0]?.namaToko ?? "Outlixa"}
         />
       </div>
       <PenjualanTabs
-        namaToko={toko[0]?.namaToko ?? "MediaSoft POS"}
+        namaToko={toko[0]?.namaToko ?? "Outlixa"}
         kasir={session.namaLengkap}
         bolehHapus={bolehHapus}
       />

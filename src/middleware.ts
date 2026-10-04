@@ -7,9 +7,11 @@ const AUTH_PAGES = ["/login", "/register"];
 
 async function verifyEdge(token: string) {
   try {
-    const secretKey = new TextEncoder().encode(
-      process.env.JWT_SECRET ?? "dev-secret-jangan-dipakai-produksi",
-    );
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret || jwtSecret.length < 16) {
+      throw new Error("JWT_SECRET belum diisi atau terlalu pendek");
+    }
+    const secretKey = new TextEncoder().encode(jwtSecret);
     const { payload } = await jwtVerify(token, secretKey);
     return payload as unknown as {
       role?: string;

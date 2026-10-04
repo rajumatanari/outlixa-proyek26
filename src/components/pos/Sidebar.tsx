@@ -130,7 +130,7 @@ export default function Sidebar({ items, namaToko, namaLengkap }: SidebarProps) 
               <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
             </span>
             <span className="font-heading font-bold leading-tight">
-              MediaSoft POS
+              Outlixa
               <span className="block truncate text-xs font-normal text-slate-500 dark:text-slate-400">
                 {namaToko}
               </span>

@@ -53,7 +53,7 @@ export default function RegisterPage() {
               <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
             </span>
             <span className="font-heading text-xl font-bold">
-              MediaSoft <span className="text-primary">POS</span> Online
+              Outlixa
             </span>
           </Link>
         </div>

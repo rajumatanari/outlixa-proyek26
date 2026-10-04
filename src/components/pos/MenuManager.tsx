@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Sortable from "sortablejs";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +10,7 @@ import GlassModal from "@/components/ui/GlassModal";
 import { TextInput, SelectInput } from "@/components/ui/form/Inputs";
 import { SkeletonTable, EmptyState } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess } from "@/components/ui/swal";
+import { ambilJson, useApiList, type ApiSukses } from "@/lib/queries";
 
 interface MenuRow {
   id: number;
@@ -31,31 +33,35 @@ const editSchema = z.object({
 type EditInput = z.infer<typeof editSchema>;
 
 export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
-  const [items, setItems] = useState<MenuRow[] | null>(null);
+  const qc = useQueryClient();
+  const { data: items, isPending } = useApiList<MenuRow>(["menu"], "/api/menu");
   const [editTarget, setEditTarget] = useState<MenuRow | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const sortableRef = useRef<Sortable | null>(null);
   const itemsRef = useRef<MenuRow[]>([]);
 
-  const muat = useCallback(async () => {
-    try {
-      const res = await fetch("/api/menu");
-      const json = await res.json();
-      if (!json.ok) {
-        toastError("Gagal memuat menu");
-        return;
-      }
-      setItems(json.data);
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
-  }, []);
-
-  useEffect(() => {
-    void muat();
-  }, [muat]);
-
   itemsRef.current = items ?? [];
+
+  const urutanMutasi = useMutation({
+    mutationFn: async (baru: { id: number; urutan: number; parentId: number | null }[]) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/menu/urutan",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: baru }),
+        },
+        "Gagal menyimpan urutan",
+      ),
+    onSuccess: () => {
+      toastSuccess("Urutan menu tersimpan");
+      void qc.invalidateQueries({ queryKey: ["menu"] });
+    },
+    onError: (e) => {
+      toastError(e.message);
+      void qc.invalidateQueries({ queryKey: ["menu"] });
+    },
+  });
 
   // SortableJS drag & drop
   useEffect(() => {
@@ -65,7 +71,7 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
       animation: 150,
       handle: ".drag-handle",
       ghostClass: "opacity-30",
-      onEnd: async () => {
+      onEnd: () => {
         // Baca urutan DOM terbaru
         const domIds = Array.from(
           listRef.current?.querySelectorAll("[data-menu-id]") ?? [],
@@ -74,26 +80,15 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
           const it = itemsRef.current.find((x) => x.id === id);
           return { id, urutan: idx, parentId: it?.parentId ?? null };
         });
-        try {
-          const res = await fetch("/api/menu/urutan", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ items: baru }),
-          });
-          if (!res.ok) throw new Error();
-          toastSuccess("Urutan menu tersimpan");
-          void muat();
-        } catch {
-          toastError("Gagal menyimpan urutan");
-          void muat();
-        }
+        urutanMutasi.mutate(baru);
       },
     });
     return () => {
       sortableRef.current?.destroy();
       sortableRef.current = null;
     };
-  }, [items, bolehUbah, muat]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, bolehUbah]);
 
   const form = useForm<EditInput>({
     resolver: zodResolver(editSchema),
@@ -111,36 +106,43 @@ export default function MenuManager({ bolehUbah }: { bolehUbah: boolean }) {
     });
   }
 
-  async function simpanEdit(v: EditInput) {
-    if (!editTarget) return;
-    try {
-      const res = await fetch("/api/menu", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: editTarget.id,
-          label: v.label,
-          ikon: v.ikon,
-          url: v.url === "" ? null : v.url,
-          parentId: v.parentId === "" ? null : Number(v.parentId),
-          aktif: v.aktif,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        toastError(json.pesan ?? "Gagal menyimpan");
-        return;
-      }
+  const editMutasi = useMutation({
+    mutationFn: async (v: { id: number; input: EditInput }) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/menu",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: v.id,
+            label: v.input.label,
+            ikon: v.input.ikon,
+            url: v.input.url === "" ? null : v.input.url,
+            parentId: v.input.parentId === "" ? null : Number(v.input.parentId),
+            aktif: v.input.aktif,
+          }),
+        },
+        "Gagal menyimpan",
+      ),
+    onSuccess: () => {
       toastSuccess("Menu diperbarui");
       setEditTarget(null);
-      void muat();
+      void qc.invalidateQueries({ queryKey: ["menu"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  async function simpanEdit(v: EditInput): Promise<void> {
+    if (!editTarget) return;
+    try {
+      await editMutasi.mutateAsync({ id: editTarget.id, input: v });
     } catch {
-      toastError("Tidak dapat terhubung ke server");
+      // pesan sudah ditampilkan onError
     }
   }
 
-  if (items === null) return <SkeletonTable rows={8} cols={3} />;
-  if (items.length === 0) {
+  if (isPending) return <SkeletonTable rows={8} cols={3} />;
+  if (!items || items.length === 0) {
     return (
       <EmptyState
         icon="fa-solid fa-list-check"

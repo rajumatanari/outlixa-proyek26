@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassCard from "@/components/ui/GlassCard";
 import { EmptyState, SkeletonTable } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess, confirmHapus } from "@/components/ui/swal";
+import { ambilJson, useApiList, type ApiSukses } from "@/lib/queries";
 
 interface RekeningRow {
   id: number;
@@ -18,58 +20,46 @@ const kosong = { id: 0, namaBank: "", noRekening: "", atasNama: "", isActive: tr
 
 /** Kelola rekening pembayaran (CRUD). */
 export default function RekeningManager() {
-  const [data, setData] = useState<RekeningRow[] | null>(null);
+  const qc = useQueryClient();
+  const { data, isPending } = useApiList<RekeningRow>(["rekening"], "/api/platform/rekening");
   const [form, setForm] = useState<typeof kosong>(kosong);
 
-  const muat = useCallback(async () => {
-    try {
-      const res = await fetch("/api/platform/rekening");
-      const json = await res.json();
-      if (json.ok) setData(json.data);
-      else toastError("Gagal memuat rekening");
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
-  }, []);
-
-  useEffect(() => {
-    void muat();
-  }, [muat]);
-
-  async function simpan() {
-    try {
-      const metode = form.id ? "PATCH" : "POST";
-      const res = await fetch("/api/platform/rekening", {
-        method: metode,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menyimpan");
-        return;
-      }
+  const simpanMutasi = useMutation({
+    mutationFn: async (v: typeof kosong) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/platform/rekening",
+        {
+          method: v.id ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(v),
+        },
+        "Gagal menyimpan",
+      ),
+    onSuccess: () => {
       toastSuccess("Rekening tersimpan");
       setForm(kosong);
-      void muat();
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
-  }
+      void qc.invalidateQueries({ queryKey: ["rekening"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  const hapusMutasi = useMutation({
+    mutationFn: async (r: RekeningRow) =>
+      ambilJson<ApiSukses<unknown>>(
+        `/api/platform/rekening?id=${r.id}`,
+        { method: "DELETE" },
+        "Gagal menghapus",
+      ),
+    onSuccess: () => {
+      toastSuccess("Terhapus");
+      void qc.invalidateQueries({ queryKey: ["rekening"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
 
   async function hapus(r: RekeningRow) {
     if (!(await confirmHapus(`Hapus rekening ${r.namaBank} ${r.noRekening}?`))) return;
-    try {
-      const res = await fetch(`/api/platform/rekening?id=${r.id}`, { method: "DELETE" });
-      if (!(await res.json()).ok) {
-        toastError("Gagal menghapus");
-        return;
-      }
-      toastSuccess("Terhapus");
-      void muat();
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
+    hapusMutasi.mutate(r);
   }
 
   return (
@@ -102,7 +92,7 @@ export default function RekeningManager() {
             Aktif (tampil ke toko)
           </label>
           <div className="flex gap-2 pt-1">
-            <GlassButton ikon="fa-solid fa-floppy-disk" onClick={simpan}>
+            <GlassButton ikon="fa-solid fa-floppy-disk" onClick={() => simpanMutasi.mutate(form)}>
               Simpan
             </GlassButton>
             {form.id !== 0 && (
@@ -116,9 +106,9 @@ export default function RekeningManager() {
 
       {/* Daftar */}
       <div>
-        {data === null ? (
+        {isPending ? (
           <SkeletonTable rows={3} cols={3} />
-        ) : data.length === 0 ? (
+        ) : (data ?? []).length === 0 ? (
           <EmptyState icon="fa-solid fa-building-columns" title="Belum ada rekening" />
         ) : (
           <div className="overflow-x-auto rounded-2xl border border-white/20 bg-white/60 backdrop-blur-xl dark:border-white/10 dark:bg-white/5">
@@ -133,7 +123,7 @@ export default function RekeningManager() {
                 </tr>
               </thead>
               <tbody>
-                {data.map((r) => (
+                {(data ?? []).map((r) => (
                   <tr key={r.id} className="border-b border-black/5 last:border-b-0 dark:border-white/5">
                     <td className="px-4 py-2.5 font-semibold">{r.namaBank}</td>
                     <td className="px-4 py-2.5 font-data">{r.noRekening}</td>

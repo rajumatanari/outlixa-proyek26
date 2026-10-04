@@ -1,6 +1,7 @@
 import moment from "moment-timezone";
+import { envPublik } from "@/config/env";
 
-export const TZ = "Asia/Jakarta";
+export const TZ = envPublik.NEXT_PUBLIC_TIMEZONE;
 
 export function formatRupiah(nilai: number | string | null | undefined): string {
   const n = typeof nilai === "string" ? parseFloat(nilai) : (nilai ?? 0);

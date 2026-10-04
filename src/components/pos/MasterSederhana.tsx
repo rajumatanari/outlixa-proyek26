@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,6 +12,7 @@ import GlassModal from "@/components/ui/GlassModal";
 import { TextInput } from "@/components/ui/form/Inputs";
 import { SkeletonTable, EmptyState } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess, confirmHapus } from "@/components/ui/swal";
+import { ambilJson, useApiList, type ApiSukses } from "@/lib/queries";
 
 const skema = z.object({
   nama: z.string().trim().min(1, "Nama wajib diisi").max(50),
@@ -40,30 +42,22 @@ export default function MasterSederhana({
   bolehUbah,
   bolehHapus,
 }: MasterSederhanaProps) {
-  const [data, setData] = useState<BarisData[] | null>(null);
+  const queryClient = useQueryClient();
+  // Namespace "master" — hindari tabrakan cache dengan key opsi ["satuan"]/["kategori"] di BarangManager.
+  const queryKey = ["master", apiPath.replace(/^\/api\//, "")];
+  const { data, isPending } = useApiList<Record<string, unknown>, BarisData>(
+    queryKey,
+    apiPath,
+    {
+      peta: (rows) =>
+        rows.map((r) => ({
+          kd: Number(r.kd ?? r.kdSatuan ?? r.kdKategoriBarang),
+          nama: String(r.nama ?? r.namaSatuan ?? r.kategoriBarang),
+        })),
+    },
+  );
   const [modalOpen, setModalOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<BarisData | null>(null);
-
-  const muat = useCallback(async () => {
-    try {
-      const res = await fetch(apiPath);
-      const json = await res.json();
-      if (!json.ok) {
-        toastError("Gagal memuat data");
-        return;
-      }
-      setData(json.data.map((r: Record<string, unknown>) => ({
-        kd: Number(r.kd ?? r.kdSatuan ?? r.kdKategoriBarang),
-        nama: String(r.nama),
-      })));
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
-  }, [apiPath]);
-
-  useEffect(() => {
-    void muat();
-  }, [muat]);
 
   const form = useForm<FormInput>({
     resolver: zodResolver(skema),
@@ -82,43 +76,42 @@ export default function MasterSederhana({
     setModalOpen(true);
   }
 
-  async function simpan(v: FormInput) {
-    try {
+  const simpanMutasi = useMutation({
+    mutationFn: async (v: FormInput) => {
       const payload = editTarget
         ? { kd: editTarget.kd, nama: v.nama }
         : { nama: v.nama };
-      const res = await fetch(apiPath, {
-        method: editTarget ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        toastError(json.pesan ?? "Gagal menyimpan");
-        return;
-      }
+      return ambilJson<ApiSukses<unknown>>(
+        apiPath,
+        {
+          method: editTarget ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+        "Gagal menyimpan",
+      );
+    },
+    onSuccess: () => {
       toastSuccess(editTarget ? "Berhasil diubah" : "Berhasil ditambahkan");
       setModalOpen(false);
-      void muat();
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
-  }
+      void queryClient.invalidateQueries({ queryKey });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  const hapusMutasi = useMutation({
+    mutationFn: async (b: BarisData) =>
+      ambilJson<ApiSukses<unknown>>(`${apiPath}?kd=${b.kd}`, { method: "DELETE" }, "Gagal menghapus"),
+    onSuccess: () => {
+      toastSuccess("Terhapus");
+      void queryClient.invalidateQueries({ queryKey });
+    },
+    onError: (e) => toastError(e.message),
+  });
 
   async function hapus(b: BarisData) {
     if (!(await confirmHapus(`Hapus "${b.nama}"?`, "Tindakan ini tidak bisa dibatalkan."))) return;
-    try {
-      const res = await fetch(`${apiPath}?kd=${b.kd}`, { method: "DELETE" });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        toastError(json.pesan ?? "Gagal menghapus");
-        return;
-      }
-      toastSuccess("Terhapus");
-      void muat();
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
+    hapusMutasi.mutate(b);
   }
 
   const columns: ColumnDef<BarisData, unknown>[] = [
@@ -173,9 +166,9 @@ export default function MasterSederhana({
         )}
       </div>
 
-      {data === null ? (
+      {isPending ? (
         <SkeletonTable rows={5} cols={2} />
-      ) : data.length === 0 ? (
+      ) : (data ?? []).length === 0 ? (
         <EmptyState
           icon={menuCode === "nav_satuan" ? "fa-solid fa-layer-group" : "fa-solid fa-tags"}
           title="Data belum ada"
@@ -191,11 +184,11 @@ export default function MasterSederhana({
           ) : undefined}
         />
       ) : (
-        <DataTable columns={columns} data={data} pageSize={12} />
+        <DataTable columns={columns} data={data ?? []} pageSize={12} />
       )}
 
       <GlassModal open={modalOpen} onClose={() => setModalOpen(false)} title={editTarget ? `Ubah ${judulKolomNama}` : `Tambah ${judulKolomNama}`} size="sm">
-        <form onSubmit={form.handleSubmit(simpan)} className="space-y-4" noValidate>
+        <form onSubmit={form.handleSubmit((v) => simpanMutasi.mutate(v))} className="space-y-4" noValidate>
           <TextInput
             id="nama"
             label={judulKolomNama}
@@ -207,7 +200,7 @@ export default function MasterSederhana({
             <GlassButton varian="ghost" type="button" onClick={() => setModalOpen(false)}>
               Batal
             </GlassButton>
-            <GlassButton type="submit" disabled={form.formState.isSubmitting}>
+            <GlassButton type="submit" disabled={simpanMutasi.isPending}>
               Simpan
             </GlassButton>
           </div>

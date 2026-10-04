@@ -1,25 +1,26 @@
 import Link from "next/link";
 import GlassCard from "@/components/ui/GlassCard";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import { envPublik } from "@/config/env";
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Organization",
-      name: "MediaSoft Solusindo",
-      url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+      name: "Outlixa",
+      url: envPublik.NEXT_PUBLIC_SITE_URL,
       logo: "/icon.svg",
     },
     {
       "@type": "WebSite",
-      name: "MediaSoft POS Online",
-      url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+      name: "Outlixa",
+      url: envPublik.NEXT_PUBLIC_SITE_URL,
       inLanguage: "id-ID",
     },
     {
       "@type": "SoftwareApplication",
-      name: "MediaSoft POS Online",
+      name: "Outlixa",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       offers: [
@@ -86,7 +87,7 @@ export default function LandingPage() {
               <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
             </span>
             <span className="font-heading text-lg font-bold tracking-tight">
-              MediaSoft <span className="text-primary">POS</span> Online
+              Outlixa
             </span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
@@ -124,7 +125,7 @@ export default function LandingPage() {
           <p className="animate__animated animate__fadeInUp animate__delay-1s mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
             Kelola penjualan, pembelian, stok, harga, hingga laporan keuangan
             dari satu dashboard. Multi-pengguna dengan hak akses per menu —
-            warisan kemudahan MediaSoft POS yang kini berbasis web.
+            Outlixa, Smart Business for Every Outlet.
           </p>
           <div className="animate__animated animate__fadeInUp animate__delay-2s mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
@@ -228,7 +229,7 @@ export default function LandingPage() {
 
       <footer className="border-t border-white/15 py-8 text-center text-sm text-slate-500 dark:border-white/5 dark:text-slate-400">
         <p>
-          © 2026 MediaSoft Solusindo ·{" "}
+          © 2026 Outlixa ·{" "}
           <Link href="/pricing" className="hover:text-primary hover:underline">
             Harga
           </Link>{" "}

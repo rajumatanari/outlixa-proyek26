@@ -9,9 +9,10 @@ import {
   saasToko,
 } from "@/drizzle/schema";
 import { getSession } from "@/lib/auth";
+import { envPublik, envServer } from "@/config/env";
 import { buatInvoice, catatLog } from "@/lib/services/billing";
 
-const TZ = "Asia/Jakarta";
+const TZ = envPublik.NEXT_PUBLIC_TIMEZONE;
 
 /**
  * Cron harian (Fase 6.3). Dipanggil Windows Task Scheduler / cron eksternal:
@@ -72,7 +73,7 @@ async function jalankanCron() {
 }
 
 export async function POST(req: NextRequest) {
-  const secret = process.env.CRON_SECRET ?? "";
+  const secret = envServer().CRON_SECRET;
   if (secret && req.headers.get("x-cron-secret") === secret) {
     const hasil = await jalankanCron();
     return NextResponse.json({ ok: true, data: hasil });

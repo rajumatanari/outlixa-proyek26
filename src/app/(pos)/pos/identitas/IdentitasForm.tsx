@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -9,6 +10,7 @@ import GlassCard from "@/components/ui/GlassCard";
 import { TextInput } from "@/components/ui/form/Inputs";
 import { Skeleton } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess } from "@/components/ui/swal";
+import { ambilJson, type ApiSukses } from "@/lib/queries";
 
 const skema = z.object({
   namatoko: z.string().trim().min(2, "Nama toko wajib diisi").max(255),
@@ -19,56 +21,77 @@ const skema = z.object({
 });
 type FormInput = z.infer<typeof skema>;
 
+interface IdentitasRow {
+  namatoko: string | null;
+  alamattoko: string | null;
+  nomortelptoko: string | null;
+  nomorwaowner: string | null;
+  alamatemailowner: string | null;
+}
+
 export default function IdentitasForm() {
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const form = useForm<FormInput>({
     resolver: zodResolver(skema),
     defaultValues: { namatoko: "", alamattoko: "", nomortelptoko: "", nomorwaowner: "", alamatemailowner: "" },
   });
 
-  const muat = useCallback(async () => {
-    try {
-      const res = await fetch("/api/identitas");
-      const json = await res.json();
-      if (json.ok && json.data) {
-        form.reset({
-          namatoko: json.data.namatoko ?? "",
-          alamattoko: json.data.alamattoko ?? "",
-          nomortelptoko: json.data.nomortelptoko ?? "",
-          nomorwaowner: json.data.nomorwaowner ?? "",
-          alamatemailowner: json.data.alamatemailowner ?? "",
-        });
+  const { data, isPending } = useQuery<IdentitasRow | null>({
+    queryKey: ["identitas"],
+    queryFn: async () => {
+      try {
+        const json = await ambilJson<ApiSukses<IdentitasRow | null>>(
+          "/api/identitas",
+          undefined,
+          "Gagal memuat identitas",
+        );
+        return json.data;
+      } catch (e) {
+        toastError(e instanceof Error && e.message ? e.message : "Gagal memuat identitas");
+        throw e;
       }
-    } catch {
-      toastError("Gagal memuat identitas");
-    } finally {
-      setLoading(false);
-    }
-  }, [form]);
+    },
+  });
 
   useEffect(() => {
-    void muat();
-  }, [muat]);
+    if (data) {
+      form.reset({
+        namatoko: data.namatoko ?? "",
+        alamattoko: data.alamattoko ?? "",
+        nomortelptoko: data.nomortelptoko ?? "",
+        nomorwaowner: data.nomorwaowner ?? "",
+        alamatemailowner: data.alamatemailowner ?? "",
+      });
+    }
+  }, [data, form]);
+
+  const simpanMutasi = useMutation({
+    mutationFn: async (v: FormInput) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/identitas",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(v),
+        },
+        "Gagal menyimpan",
+      ),
+    onSuccess: () => {
+      toastSuccess("Identitas toko tersimpan — dipakai di struk & laporan");
+      void queryClient.invalidateQueries({ queryKey: ["identitas"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
 
   async function simpan(v: FormInput) {
     try {
-      const res = await fetch("/api/identitas", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(v),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menyimpan");
-        return;
-      }
-      toastSuccess("Identitas toko tersimpan — dipakai di struk & laporan");
+      await simpanMutasi.mutateAsync(v);
     } catch {
-      toastError("Tidak dapat terhubung ke server");
+      // pesan sudah ditampilkan onError
     }
   }
 
-  if (loading) {
+  if (isPending) {
     return (
       <div className="space-y-4">
         {[1, 2, 3].map((i) => (

@@ -6,7 +6,7 @@
 
 ---
 
-**Project:** MediaSoft POS Online
+**Project:** Outlixa
 **Generated:** 2026-08-22 07:14:55
 **Category:** Smart Home/IoT Dashboard
 

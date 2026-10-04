@@ -53,7 +53,7 @@ export default function LoginPage() {
               <i className="fa-solid fa-cart-shopping" aria-hidden="true" />
             </span>
             <span className="font-heading text-xl font-bold">
-              MediaSoft <span className="text-primary">POS</span> Online
+              Outlixa
             </span>
           </Link>
         </div>
@@ -109,7 +109,7 @@ export default function LoginPage() {
 
         <div className="mt-5 rounded-xl border border-dashed border-slate-300 bg-white/30 p-3 text-center text-xs text-slate-500 backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
           Demo: owner@toko-demo.test / password123 · Platform:
-          superadmin@mediasoft.test / superadmin123
+          superadmin@outlixa.test / superadmin123
         </div>
       </div>
     </div>

@@ -7,6 +7,7 @@ import {
   saasToko,
 } from "@/drizzle/schema";
 import { getSession } from "@/lib/auth";
+import { TZ } from "@/lib/format";
 import { cekIzin, loadIzinGrup } from "@/lib/menu";
 import type { Izin } from "@/lib/menu";
 
@@ -86,7 +87,7 @@ export async function cekLangganan(tokoId: number): Promise<InfoLangganan> {
       namaPaket: null,
       tglBerakhir: null,
       sisaHari: null,
-      pesan: "Akun toko ditangguhkan. Hubungi MediaSoft.",
+      pesan: "Akun toko ditangguhkan. Hubungi Outlixa.",
     };
   }
 
@@ -109,9 +110,9 @@ export async function cekLangganan(tokoId: number): Promise<InfoLangganan> {
     };
   }
 
-  const hariIni = moment.tz("Asia/Jakarta").startOf("day");
+  const hariIni = moment.tz(TZ).startOf("day");
   const berakhir = moment
-    .tz(terakhir.l.tglBerakhir, "Asia/Jakarta")
+    .tz(terakhir.l.tglBerakhir, TZ)
     .startOf("day");
   const sisaHari = berakhir.diff(hariIni, "days");
 

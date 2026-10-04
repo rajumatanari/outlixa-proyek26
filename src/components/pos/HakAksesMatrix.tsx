@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SkeletonTable, EmptyState } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess } from "@/components/ui/swal";
 import GlassButton from "@/components/ui/GlassButton";
+import { ambilJson, type ApiSukses } from "@/lib/queries";
 
 interface Grup {
   id: number;
@@ -40,91 +42,116 @@ const KOLOM: Array<{ field: IzinKey; label: string; keterangan: string }> = [
 ];
 
 export default function HakAksesMatrix() {
-  const [data, setData] = useState<DataMatrix | null>(null);
+  const qc = useQueryClient();
   const [grup, setGrup] = useState<string>("");
-  const [loading, setLoading] = useState(true);
   const [grupBaru, setGrupBaru] = useState("");
+  const kunci = ["hakAkses", { grup }];
 
-  const muat = useCallback(async (namaGrup?: string) => {
-    try {
-      const res = await fetch(`/api/hak-akses${namaGrup ? `?grup=${encodeURIComponent(namaGrup)}` : ""}`);
-      const json = await res.json();
-      if (!json.ok) {
-        toastError("Gagal memuat data hak akses");
-        return;
+  const { data, isPending } = useQuery<DataMatrix>({
+    queryKey: kunci,
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      try {
+        const json = await ambilJson<ApiSukses<DataMatrix>>(
+          `/api/hak-akses${grup ? `?grup=${encodeURIComponent(grup)}` : ""}`,
+          undefined,
+          "Gagal memuat data hak akses",
+        );
+        return json.data;
+      } catch (e) {
+        toastError(e instanceof Error ? e.message : "Gagal memuat data hak akses");
+        throw e;
       }
-      setData(json.data);
-      setGrup(json.data.grupAktif ?? "");
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+  });
 
-  useEffect(() => {
-    void muat();
-  }, [muat]);
+  const toggleMutasi = useMutation({
+    mutationFn: (v: { idGrup: number; menuCode: string; field: IzinKey; value: boolean }) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/hak-akses",
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(v),
+        },
+        "Gagal menyimpan izin",
+      ),
+    onSuccess: (_json, v) => {
+      toastSuccess(`Izin ${v.field} "${v.menuCode}" tersimpan`);
+    },
+    onError: (e) => {
+      toastError(e.message);
+      void qc.invalidateQueries({ queryKey: ["hakAkses"] });
+    },
+  });
 
-  async function toggle(menuCode: string, field: IzinKey, value: boolean) {
+  const tambahGrupMutasi = useMutation({
+    mutationFn: (nama: string) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/grup",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ namaGrup: nama }),
+        },
+        "Gagal menambah grup",
+      ),
+    onSuccess: (_json, nama) => {
+      toastSuccess(`Grup "${nama}" dibuat — atur izinnya di bawah`);
+      setGrupBaru("");
+      setGrup(nama);
+      void qc.invalidateQueries({ queryKey: ["hakAkses"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  const hapusGrupMutasi = useMutation({
+    mutationFn: (g: { id: number; namaGrup: string }) =>
+      ambilJson<ApiSukses<unknown>>(`/api/grup?id=${g.id}`, { method: "DELETE" }, "Gagal menghapus grup"),
+    onSuccess: (_json, g) => {
+      toastSuccess("Grup dihapus");
+      if (grup === g.namaGrup) setGrup("");
+      void qc.invalidateQueries({ queryKey: ["hakAkses"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  function toggle(menuCode: string, field: IzinKey, value: boolean) {
     if (!data) return;
-    const g = data.grups.find((x) => x.namaGrup === grup);
+    const g = data.grups.find((x) => x.namaGrup === (data.grupAktif ?? ""));
     if (!g) return;
 
     // Optimistic update
-    setData({
-      ...data,
-      rows: {
-        ...data.rows,
-        [menuCode]: {
-          ...(data.rows[menuCode] ?? { tampil: false, simpan: false, ubah: false, hapus: false }),
-          [field]: value,
-        },
-      },
-    });
+    qc.setQueryData<DataMatrix>(kunci, (old) =>
+      old
+        ? {
+            ...old,
+            rows: {
+              ...old.rows,
+              [menuCode]: {
+                ...(old.rows[menuCode] ?? { tampil: false, simpan: false, ubah: false, hapus: false }),
+                [field]: value,
+              },
+            },
+          }
+        : old,
+    );
 
-    try {
-      const res = await fetch("/api/hak-akses", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idGrup: g.id, menuCode, field, value }),
-      });
-      if (!res.ok) throw new Error();
-      toastSuccess(`Izin ${field} "${menuCode}" tersimpan`);
-    } catch {
-      toastError("Gagal menyimpan izin");
-      void muat(grup);
-    }
+    toggleMutasi.mutate({ idGrup: g.id, menuCode, field, value });
   }
 
-  if (loading) return <SkeletonTable rows={8} cols={5} />;
+  if (isPending) return <SkeletonTable rows={8} cols={5} />;
   if (!data || data.grups.length === 0) {
     return <EmptyState icon="fa-solid fa-user-shield" title="Belum ada grup pengguna" description="Buat grup terlebih dahulu di halaman Pengguna." />;
   }
 
-  async function tambahGrup() {
+  function tambahGrup() {
     const nama = grupBaru.trim();
     if (nama.length < 2) {
       toastError("Nama grup minimal 2 karakter");
       return;
     }
-    try {
-      const res = await fetch("/api/grup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ namaGrup: nama }),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menambah grup");
-        return;
-      }
-      toastSuccess(`Grup "${nama}" dibuat — atur izinnya di bawah`);
-      setGrupBaru("");
-      void muat(nama);
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
+    tambahGrupMutasi.mutate(nama);
   }
 
   async function hapusGrup(g: { id: number; namaGrup: string }) {
@@ -134,18 +161,7 @@ export default function HakAksesMatrix() {
     }
     const { confirmHapus } = await import("@/components/ui/swal");
     if (!(await confirmHapus(`Hapus grup "${g.namaGrup}"?`, "Pindahkan dulu penggunanya ke grup lain."))) return;
-    try {
-      const res = await fetch(`/api/grup?id=${g.id}`, { method: "DELETE" });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal menghapus grup");
-        return;
-      }
-      toastSuccess("Grup dihapus");
-      void muat(data!.grupAktif === g.namaGrup ? undefined : data!.grupAktif ?? undefined);
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
+    hapusGrupMutasi.mutate(g);
   }
 
   const renderBaris = (
@@ -195,9 +211,9 @@ export default function HakAksesMatrix() {
           <span key={g.id} className="inline-flex items-center overflow-hidden rounded-xl border border-black/10 dark:border-white/10">
             <button
               type="button"
-              onClick={() => void muat(g.namaGrup)}
+              onClick={() => setGrup(g.namaGrup)}
               className={`cursor-pointer px-4 py-2 text-sm font-semibold transition ${
-                g.namaGrup === grup
+                g.namaGrup === (data.grupAktif ?? "")
                   ? "bg-primary text-white shadow-lg shadow-primary/30"
                   : "bg-white/60 hover:bg-white dark:bg-white/5 dark:hover:bg-white/10"
               }`}

@@ -1,7 +1,7 @@
-# 🛒 MediaSoft POS Online
+# 🛒 Outlixa
 
-> **Aplikasi kasir (POS) berbasis web untuk banyak toko sekaligus.**
-> Ini adalah "versi lanjutan" dari aplikasi Android *MediaSoft POS Standalone* yang dulu datanya tersimpan lokal di SQLite. Sekarang menjadi website SaaS penuh: satu aplikasi dipakai banyak toko, tiap toko punya banyak pengguna dengan hak akses rinci, dan sistemnya berbayar per bulan — lengkap dari trial sampai verifikasi pembayaran.
+> **Outlixa — Smart Business for Every Outlet.**
+> SaaS POS untuk Toko, Cafe, Multi Outlet: satu aplikasi dipakai banyak outlet/branch, tiap outlet punya banyak pengguna dengan hak akses rinci, sistem berbayar per bulan — trial sampai verifikasi pembayaran.
 
 ---
 
@@ -30,7 +30,7 @@ Selama development, ini akun yang bisa langsung dicoba:
 | Email | Password | Peran |
 |---|---|---|
 | `owner@toko-demo.test` | `password123` | Pemilik Toko Demo (grup Developer = akses semua menu) |
-| `superadmin@mediasoft.test` | `superadmin123` | Panel Platform — kelola semua toko, paket, rekening & verifikasi pembayaran |
+| `superadmin@outlixa.test` | `superadmin123` | Panel Platform — kelola semua toko, paket, rekening & verifikasi pembayaran |
 
 > Kamu juga bisa daftar toko baru lewat halaman **Register** — otomatis dapat trial 14 hari paket Pro.
 
@@ -44,12 +44,13 @@ Selama development, ini akun yang bisa langsung dicoba:
 # 1. Pasang dependencies
 npm install
 
-# 2. Siapkan .env.local (contoh isi):
+# 2. Siapkan ENV (sekali saja):
+cp .env.example .env.development
+#    Lalu isi minimal:
 #    DATABASE_URL="mysql://root@127.0.0.1:3306/mediasoft_pos_online"
 #    JWT_SECRET="ganti-dengan-secret-acak-panjang"
 #    CRON_SECRET="secret-untuk-endpoint-cron"
-#    NEXT_PUBLIC_APP_NAME="MediaSoft POS Online"
-#    TRIAL_DAYS=14
+#    NEXT_PUBLIC_SITE_URL="http://localhost:3000"
 
 # 3. Buat databasenya (sekali saja):
 #    CREATE DATABASE mediasoft_pos_online CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -77,6 +78,23 @@ Bisa juga dipicu manual dari panel Platform.
 
 ---
 
+## ⚙️ Konfigurasi ENV
+
+Konfigurasi dipisah per environment dan divalidasi Zod (fail-fast) di [`src/config/env.ts`](src/config/env.ts):
+
+| File | Isi | Ikut Git? |
+|---|---|---|
+| `.env.example` | Template tanpa secret | ✅ ya |
+| `.env.development` | ENV dev (localhost, DB lokal, secret dev) | ❌ tidak |
+| `.env.production` | ENV produksi — **isi semua** sebelum deploy | ❌ tidak |
+| `.env.local` | Override lokal saja (opsional) | ❌ tidak |
+
+Variabel utama: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `TRIAL_DAYS`, `CRON_SECRET`, `UPLOAD_PATH`, `MAX_UPLOAD_SIZE`, `APP_URL`, `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_TIMEZONE`. Nilai `NEXT_PUBLIC_*` saja yang dikirim ke browser.
+
+Deployment produksi: `cp .env.example .env.production`, isi credentials asli, lalu `npm run build && npm start`.
+
+---
+
 ## 🗄️ Struktur Database (29 Tabel)
 
 Database **`mediasoft_pos_online`** (MariaDB, utf8mb4) terbagi dua lapisan. Skema lengkap ada di [`src/drizzle/schema.ts`](src/drizzle/schema.ts).
@@ -90,7 +108,7 @@ Database **`mediasoft_pos_online`** (MariaDB, utf8mb4) terbagi dua lapisan. Skem
 | `saas_langganan` | Riwayat langganan: mulai, berakhir, status, paket. |
 | `saas_invoice` | Tagihan bulanan: nomor `INV-YYYYMM-0001`, periode, jatuh tempo, status pembayaran, file bukti transfer. |
 | `saas_rekening` | Rekening bank tujuan pembayaran yang tampil ke toko. |
-| `saas_admin_platform` | Akun superadmin MediaSoft — tidak terikat toko manapun. |
+| `saas_admin_platform` | Akun superadmin Outlixa — tidak terikat toko manapun. |
 | `saas_log_aktivitas` | Jejak audit aksi penting level platform. |
 
 ### Lapisan POS (21 tabel) — warisan SQLite lama
@@ -108,21 +126,23 @@ Semua tabel punya kolom tambahan **`id_toko`** sebagai penanda milik siapa.
 ## 📁 Struktur Folder
 
 ```
-MediaSof_POS_SaaS/
+Outlixa_POS_SaaS/
 ├── plan.md · progress.md            ← blueprint & tracker kemajuan proyek
-├── design-system/mediasoft-pos-online/   design system (hasil skill ui-ux-pro-max)
-├── drizzle.config.ts · .env.local
+├── design-system/outlixa/           design system (hasil skill ui-ux-pro-max)
+├── drizzle.config.ts · .env.example
 ├── upload_data/                     ← file upload DI LUAR public (aman)
 │   ├── barang/                      ← foto barang
 │   └── bukti-bayar/                 ← bukti transfer invoice
 └── src/
     ├── middleware.ts                guard /pos /platform /billing
+    ├── config/env.ts                validasi ENV terpusat (Zod)
     ├── drizzle/                     schema.ts (29 tabel), relations.ts, seed.ts
     ├── lib/
     │   ├── db.ts                    Drizzle client + pool MySQL
     │   ├── auth.ts                  JWT, bcrypt, chain hash legacy
     │   ├── tenant.ts                isolasi tenant + cek langganan
     │   ├── menu.ts                  izin 4 aksi & tree menu dari DB
+    │   ├── queries.ts               helper TanStack Query (useApiList, ambilJson)
     │   ├── upload.ts                penyimpanan aman upload_data/
     │   ├── services/billing.ts      invoice, perpanjangan, log aktivitas
     │   ├── format.ts                rupiah & tanggal WIB (moment-timezone)
@@ -172,6 +192,7 @@ MediaSof_POS_SaaS/
 | **Flatpickr** | Kalender single/range/month locale Indonesia |
 | **FontAwesome** | Semua ikon |
 | **@tanstack/react-table** | Tabel desktop: sort/filter/pagination + empty state |
+| **@tanstack/react-query** | Cache data seluruh CRUD: `useApiList`/`useMutation` + invalidate otomatis setelah simpan/hapus |
 | **CompressorJS** | Kompres gambar saat upload (dropdown ukuran asli vs kompres; kalau hasil malah lebih besar, pakai asli) |
 | **Recharts** | Grafik tren dashboard & laporan |
 | **qrcode** | QR verifikasi pada laporan cetak |
@@ -199,7 +220,7 @@ Semua dikerjakan pada **22 Agustus 2026** dalam 9 sesi — dari analisis sampai 
 
 ## ⚠️ Sebelum Go-Live
 
-- Ganti `JWT_SECRET` dan `CRON_SECRET` di `.env.local`.
+- Salin `.env.example` ke `.env.production`, lalu ganti `JWT_SECRET`, `CRON_SECRET`, `DATABASE_URL`, dan `NEXT_PUBLIC_SITE_URL` dengan nilai produksi asli.
 - Matikan/hapus **toko demo** & akun demo.
 - Isi **rekening pembayaran asli** dari panel Platform (default seed masih nonaktif/sampel).
 - Jalankan cron harian (lihat atas) agar status langganan & invoice berjalan sendiri.
@@ -207,4 +228,4 @@ Semua dikerjakan pada **22 Agustus 2026** dalam 9 sesi — dari analisis sampai 
 
 ---
 
-*Dibuat dengan ❤️ oleh MediaSoft Solusindo — © 2026*
+*Dibuat dengan ❤️ oleh Outlixa — © 2026*

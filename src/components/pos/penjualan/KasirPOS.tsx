@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import moment from "moment-timezone";
 import BayarModal from "./BayarModal";
 import KasirGrid from "./KasirGrid";
 import KeranjangPOS from "./KeranjangPOS";
 import StrukModal, { type DataStruk } from "./StrukModal";
-import { toastError } from "@/components/ui/swal";
+import { TZ } from "@/lib/format";
+import { useApiList } from "@/lib/queries";
 import type { BarangKasir, KeranjangItem } from "@/lib/types/transaksi";
 
 interface KasirPOSProps {
@@ -16,24 +18,11 @@ interface KasirPOSProps {
 
 /** Orkestrator kasir: grid barang + keranjang + bayar + struk. */
 export default function KasirPOS({ namaToko, kasir }: KasirPOSProps) {
-  const [barang, setBarang] = useState<BarangKasir[] | null>(null);
+  const queryClient = useQueryClient();
+  const { data: barang } = useApiList<BarangKasir>(["kasirBarang"], "/api/kasir/barang");
   const [keranjang, setKeranjang] = useState<KeranjangItem[]>([]);
   const [bayarOpen, setBayarOpen] = useState(false);
   const [struk, setStruk] = useState<DataStruk | null>(null);
-
-  const muat = useCallback(async () => {
-    try {
-      const res = await fetch("/api/kasir/barang");
-      const json = await res.json();
-      if (json.ok) setBarang(json.data);
-    } catch {
-      toastError("Gagal memuat daftar barang");
-    }
-  }, []);
-
-  useEffect(() => {
-    void muat();
-  }, [muat]);
 
   function tambah(b: BarangKasir) {
     setKeranjang((prev) => {
@@ -79,7 +68,7 @@ export default function KasirPOS({ namaToko, kasir }: KasirPOSProps) {
     const bayar = total + hasil.kembalian;
     setStruk({
       kode: hasil.kode,
-      tanggal: moment.tz("Asia/Jakarta").format("DD/MM/YYYY HH:mm"),
+      tanggal: moment.tz(TZ).format("DD/MM/YYYY HH:mm"),
       kasir,
       items,
       total,
@@ -89,12 +78,13 @@ export default function KasirPOS({ namaToko, kasir }: KasirPOSProps) {
       namaToko,
     });
     setKeranjang([]);
-    void muat(); // refresh stok
+    void queryClient.invalidateQueries({ queryKey: ["kasirBarang"] });
+    void queryClient.invalidateQueries({ queryKey: ["barang"] });
   }
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
-      <KasirGrid barang={barang} onPilih={tambah} />
+      <KasirGrid barang={barang ?? null} onPilih={tambah} />
       <div className="lg:sticky lg:top-20 lg:self-start">
         <KeranjangPOS
           items={keranjang}

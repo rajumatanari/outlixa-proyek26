@@ -2,6 +2,7 @@ import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
+import { envServer } from "@/config/env";
 
 export const SESSION_COOKIE = "ms_session";
 
@@ -17,7 +18,7 @@ export interface SessionPayload {
 }
 
 function secret(): string {
-  return process.env.JWT_SECRET ?? "dev-secret-jangan-dipakai-produksi";
+  return envServer().JWT_SECRET;
 }
 
 /* ---------- Password ---------- */
@@ -64,7 +65,8 @@ export async function verifyPassword(
 /* ---------- JWT ---------- */
 
 export function signToken(payload: SessionPayload): string {
-  return jwt.sign(payload, secret(), { expiresIn: "7d" });
+  const expiresIn = envServer().JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"];
+  return jwt.sign(payload, secret(), { expiresIn });
 }
 
 export function verifyToken(token: string): SessionPayload | null {

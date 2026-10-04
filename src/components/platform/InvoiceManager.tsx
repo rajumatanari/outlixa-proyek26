@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import DataTable from "@/components/ui/DataTable";
 import GlassButton from "@/components/ui/GlassButton";
@@ -8,6 +9,7 @@ import GlassModal from "@/components/ui/GlassModal";
 import { TextInput } from "@/components/ui/form/Inputs";
 import { SkeletonTable } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess, confirmAksi } from "@/components/ui/swal";
+import { ambilJson, useApiList, type ApiSukses } from "@/lib/queries";
 
 interface InvoiceRow {
   id: number;
@@ -31,43 +33,36 @@ const STATUS_BADGE: Record<string, string> = {
 
 /** Verifikasi pembayaran invoice + generate manual. */
 export default function InvoiceManager() {
-  const [data, setData] = useState<InvoiceRow[] | null>(null);
+  const qc = useQueryClient();
+  const { data, isPending } = useApiList<InvoiceRow>(["invoice"], "/api/platform/invoice");
   const [bukti, setBukti] = useState<string | null>(null);
   const [tolakTarget, setTolakTarget] = useState<InvoiceRow | null>(null);
   const [alasan, setAlasan] = useState("");
 
-  const muat = useCallback(async () => {
-    try {
-      const res = await fetch("/api/platform/invoice");
-      const json = await res.json();
-      if (json.ok) setData(json.data);
-      else toastError("Gagal memuat invoice");
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
-  }, []);
+  const aksiMutasi = useMutation({
+    mutationFn: async (v: { body: Record<string, unknown>; suksesMsg: string }) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/platform/invoice",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(v.body),
+        },
+        "Gagal",
+      ),
+    onSuccess: (_d, v) => {
+      toastSuccess(v.suksesMsg);
+      void qc.invalidateQueries({ queryKey: ["invoice"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
 
-  useEffect(() => {
-    void muat();
-  }, [muat]);
-
-  async function aksi(body: Record<string, unknown>, suksesMsg: string) {
+  async function aksi(body: Record<string, unknown>, suksesMsg: string): Promise<boolean> {
     try {
-      const res = await fetch("/api/platform/invoice", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const json = await res.json();
-      if (!json.ok) {
-        toastError(json.pesan ?? "Gagal");
-        return false;
-      }
-      toastSuccess(suksesMsg);
-      void muat();
+      await aksiMutasi.mutateAsync({ body, suksesMsg });
       return true;
     } catch {
-      toastError("Tidak dapat terhubung ke server");
+      // pesan sudah ditampilkan onError
       return false;
     }
   }
@@ -171,10 +166,10 @@ export default function InvoiceManager() {
 
   return (
     <>
-      {data === null ? (
+      {isPending ? (
         <SkeletonTable rows={6} cols={6} />
       ) : (
-        <DataTable columns={columns} data={data} pageSize={12} emptyTitle="Belum ada invoice" />
+        <DataTable columns={columns} data={data ?? []} pageSize={12} emptyTitle="Belum ada invoice" />
       )}
 
       {/* Modal lihat bukti */}

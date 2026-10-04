@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import GlassCard from "@/components/ui/GlassCard";
 import { EmptyState, SkeletonTable } from "@/components/ui/skeleton/Skeleton";
-import { toastError } from "@/components/ui/swal";
+import { useApiList } from "@/lib/queries";
 
 interface LogRow {
   id: number;
@@ -15,25 +14,11 @@ interface LogRow {
 }
 
 function PlatformLogTable() {
-  const [data, setData] = useState<LogRow[] | null>(null);
+  const { data, isPending } = useApiList<LogRow>(["log"], "/api/platform/log");
 
-  const muat = useCallback(async () => {
-    try {
-      const res = await fetch("/api/platform/log");
-      const json = await res.json();
-      if (json.ok) setData(json.data);
-      else toastError("Gagal memuat log");
-    } catch {
-      toastError("Tidak dapat terhubung ke server");
-    }
-  }, []);
-
-  useEffect(() => {
-    void muat();
-  }, [muat]);
-
-  if (data === null) return <SkeletonTable rows={8} cols={4} />;
-  if (data.length === 0)
+  if (isPending) return <SkeletonTable rows={8} cols={4} />;
+  const baris = data ?? [];
+  if (baris.length === 0)
     return <EmptyState icon="fa-solid fa-clipboard-list" title="Belum ada aktivitas" />;
 
   return (
@@ -48,7 +33,7 @@ function PlatformLogTable() {
           </tr>
         </thead>
         <tbody>
-          {data.map((l) => (
+          {baris.map((l) => (
             <tr key={l.id} className="border-b border-black/5 last:border-b-0 dark:border-white/5">
               <td className="whitespace-nowrap px-4 py-2.5 font-data text-xs">
                 {l.createdAt ? new Date(l.createdAt).toLocaleString("id-ID") : "-"}
