@@ -4,9 +4,9 @@ import { z } from "zod";
 import moment from "moment-timezone";
 import { db } from "@/lib/db";
 import {
-  mediasoftHistoriprintGantishift,
-  mediasoftHistoriprintPemasukan,
-  mediasoftHistoriprintPengeluaran,
+  outlixaHistoriprintGantishift,
+  outlixaHistoriprintPemasukan,
+  outlixaHistoriprintPengeluaran,
 } from "@/drizzle/schema";
 import { getSession } from "@/lib/auth";
 import { cekIzin } from "@/lib/menu";
@@ -25,23 +25,23 @@ export async function GET(req: NextRequest) {
   if (jenis === "pemasukan") {
     rows = await db
       .select()
-      .from(mediasoftHistoriprintPemasukan)
-      .where(eq(mediasoftHistoriprintPemasukan.idToko, tokoId))
-      .orderBy(desc(mediasoftHistoriprintPemasukan.id))
+      .from(outlixaHistoriprintPemasukan)
+      .where(eq(outlixaHistoriprintPemasukan.idToko, tokoId))
+      .orderBy(desc(outlixaHistoriprintPemasukan.id))
       .limit(100);
   } else if (jenis === "pengeluaran") {
     rows = await db
       .select()
-      .from(mediasoftHistoriprintPengeluaran)
-      .where(eq(mediasoftHistoriprintPengeluaran.idToko, tokoId))
-      .orderBy(desc(mediasoftHistoriprintPengeluaran.id))
+      .from(outlixaHistoriprintPengeluaran)
+      .where(eq(outlixaHistoriprintPengeluaran.idToko, tokoId))
+      .orderBy(desc(outlixaHistoriprintPengeluaran.id))
       .limit(100);
   } else if (jenis === "gantishift") {
     rows = await db
       .select()
-      .from(mediasoftHistoriprintGantishift)
-      .where(eq(mediasoftHistoriprintGantishift.idToko, tokoId))
-      .orderBy(desc(mediasoftHistoriprintGantishift.id))
+      .from(outlixaHistoriprintGantishift)
+      .where(eq(outlixaHistoriprintGantishift.idToko, tokoId))
+      .orderBy(desc(outlixaHistoriprintGantishift.id))
       .limit(100);
   }
   return NextResponse.json({ ok: true, data: rows });
@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
     const now = moment.tz("Asia/Jakarta").toDate();
     if (jenis === "gantishift") {
       const kd = await nextKode("print_shift", tokoId);
-      await db.insert(mediasoftHistoriprintGantishift).values({
+      await db.insert(outlixaHistoriprintGantishift).values({
         idToko: tokoId,
         kdPrintGantiShift: kd,
         tglWktPrint: now,
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
 
     if (jenis === "pemasukan") {
       const kd = await nextKode("print_masuk", tokoId);
-      await db.insert(mediasoftHistoriprintPemasukan).values({
+      await db.insert(outlixaHistoriprintPemasukan).values({
         idToko: tokoId,
         kdPrintMasuk: kd,
         tglWktPrint: now,
@@ -101,7 +101,7 @@ export async function POST(req: NextRequest) {
     }
 
     const kd = await nextKode("print_keluar", tokoId);
-    await db.insert(mediasoftHistoriprintPengeluaran).values({
+    await db.insert(outlixaHistoriprintPengeluaran).values({
       idToko: tokoId,
       kdPrintKeluar: kd,
       tglWktPrint: now,

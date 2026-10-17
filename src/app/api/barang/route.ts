@@ -4,10 +4,10 @@ import { z } from "zod";
 import moment from "moment-timezone";
 import { db } from "@/lib/db";
 import {
-  mediasoftBarang,
-  mediasoftHarga,
-  mediasoftKategoriBarang,
-  mediasoftSatuan,
+  outlixaBarang,
+  outlixaHarga,
+  outlixaKategoriBarang,
+  outlixaSatuan,
 } from "@/drizzle/schema";
 import { guardAksi, guardBaca } from "@/lib/api-guard";
 import { barangSchema } from "@/lib/validators/master";
@@ -26,33 +26,33 @@ export async function GET() {
   if (g.error) return g.error;
   const rows = await db
     .select({
-      id: mediasoftBarang.id,
-      kdBarang: mediasoftBarang.kdBarang,
-      namaBarang: mediasoftBarang.namaBarang,
-      deskripsiBarang: mediasoftBarang.deskripsiBarang,
-      fotoBarang: mediasoftBarang.fotoBarang,
-      stok: mediasoftBarang.stok,
-      satuan: mediasoftSatuan.namaSatuan,
-      kategori: mediasoftKategoriBarang.kategoriBarang,
-      hargaJual: mediasoftHarga.hargaBarang,
-      potongan: mediasoftHarga.potongan,
-      hargaModal: mediasoftHarga.hargaModal,
+      id: outlixaBarang.id,
+      kdBarang: outlixaBarang.kdBarang,
+      namaBarang: outlixaBarang.namaBarang,
+      deskripsiBarang: outlixaBarang.deskripsiBarang,
+      fotoBarang: outlixaBarang.fotoBarang,
+      stok: outlixaBarang.stok,
+      satuan: outlixaSatuan.namaSatuan,
+      kategori: outlixaKategoriBarang.kategoriBarang,
+      hargaJual: outlixaHarga.hargaBarang,
+      potongan: outlixaHarga.potongan,
+      hargaModal: outlixaHarga.hargaModal,
     })
-    .from(mediasoftBarang)
-    .leftJoin(mediasoftSatuan, eq(mediasoftBarang.kdSatuan, mediasoftSatuan.kdSatuan))
+    .from(outlixaBarang)
+    .leftJoin(outlixaSatuan, eq(outlixaBarang.kdSatuan, outlixaSatuan.kdSatuan))
     .leftJoin(
-      mediasoftKategoriBarang,
-      eq(mediasoftBarang.kdKategoriBarang, mediasoftKategoriBarang.kdKategoriBarang),
+      outlixaKategoriBarang,
+      eq(outlixaBarang.kdKategoriBarang, outlixaKategoriBarang.kdKategoriBarang),
     )
     .leftJoin(
-      mediasoftHarga,
+      outlixaHarga,
       and(
-        eq(mediasoftHarga.idBarang, mediasoftBarang.id),
-        eq(mediasoftHarga.idToko, g.tokoId!),
+        eq(outlixaHarga.idBarang, outlixaBarang.id),
+        eq(outlixaHarga.idToko, g.tokoId!),
       ),
     )
-    .where(eq(mediasoftBarang.idToko, g.tokoId!))
-    .orderBy(desc(mediasoftBarang.id));
+    .where(eq(outlixaBarang.idToko, g.tokoId!))
+    .orderBy(desc(outlixaBarang.id));
 
   // Path relatif di DB → URL via /api/file (aman, di luar public)
   const data = rows.map((r) => ({
@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
     const now = moment.tz("Asia/Jakarta").toDate();
     const [baru] = (
       await db
-        .insert(mediasoftBarang)
+        .insert(outlixaBarang)
         .values({
           idToko: tokoId,
           kdBarang: kode,
@@ -120,7 +120,7 @@ export async function POST(req: NextRequest) {
     ) as Array<{ id: number }>;
 
     // Harga awal agar modul setting-harga & transaksi langsung jalan
-    await db.insert(mediasoftHarga).values({
+    await db.insert(outlixaHarga).values({
       idToko: tokoId,
       idBarang: baru!.id,
       hargaBarang: "0",
@@ -151,9 +151,9 @@ export async function PATCH(req: NextRequest) {
     // Pastikan barang milik toko ini
     const milik = (
       await db
-        .select({ id: mediasoftBarang.id })
-        .from(mediasoftBarang)
-        .where(and(eq(mediasoftBarang.id, id), eq(mediasoftBarang.idToko, g.tokoId!)))
+        .select({ id: outlixaBarang.id })
+        .from(outlixaBarang)
+        .where(and(eq(outlixaBarang.id, id), eq(outlixaBarang.idToko, g.tokoId!)))
     )[0];
     if (!milik) {
       return NextResponse.json({ ok: false, pesan: "Barang tidak ditemukan." }, { status: 404 });
@@ -186,7 +186,7 @@ export async function PATCH(req: NextRequest) {
       update.fotoBarang = fotoPath;
     }
 
-    await db.update(mediasoftBarang).set(update).where(eq(mediasoftBarang.id, id));
+    await db.update(outlixaBarang).set(update).where(eq(outlixaBarang.id, id));
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("barang PATCH:", err);
@@ -205,7 +205,7 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ ok: false, pesan: "id wajib diisi" }, { status: 400 });
   }
   try {
-    await db.delete(mediasoftBarang).where(eq(mediasoftBarang.id, id));
+    await db.delete(outlixaBarang).where(eq(outlixaBarang.id, id));
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

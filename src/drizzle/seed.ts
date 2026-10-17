@@ -10,9 +10,9 @@ import { db } from "../lib/db";
 import { envServer } from "../config/env";
 import { TZ } from "../lib/format";
 import {
-  mediasoftGrupPengguna,
-  mediasoftGrupPenggunaHakAkses,
-  mediasoftPengguna,
+  outlixaGrupPengguna,
+  outlixaGrupPenggunaHakAkses,
+  outlixaPengguna,
   saasAdminPlatform,
   saasLangganan,
   saasMenu,
@@ -164,12 +164,12 @@ function izinDefault(namaGrup: string, kode: string) {
 export async function ensureIzinToko(tokoId: number): Promise<number> {
   const grups = await db
     .select()
-    .from(mediasoftGrupPengguna)
-    .where(eq(mediasoftGrupPengguna.idToko, tokoId));
+    .from(outlixaGrupPengguna)
+    .where(eq(outlixaGrupPengguna.idToko, tokoId));
   const rows = await db
     .select()
-    .from(mediasoftGrupPenggunaHakAkses)
-    .where(eq(mediasoftGrupPenggunaHakAkses.idToko, tokoId));
+    .from(outlixaGrupPenggunaHakAkses)
+    .where(eq(outlixaGrupPenggunaHakAkses.idToko, tokoId));
   const sudah = new Set(rows.map((r) => `${r.idGrup}:${r.menuCode}`));
 
   let dibuat = 0;
@@ -177,7 +177,7 @@ export async function ensureIzinToko(tokoId: number): Promise<number> {
     for (const kode of MENU_CODES) {
       if (sudah.has(`${g.id}:${kode}`)) continue;
       const iz = izinDefault(g.namaGrup, kode);
-      await db.insert(mediasoftGrupPenggunaHakAkses).values({
+      await db.insert(outlixaGrupPenggunaHakAkses).values({
         idToko: tokoId,
         idGrup: g.id,
         menuCode: kode,
@@ -273,7 +273,7 @@ async function seed() {
   const adminAda = await db
     .select()
     .from(saasAdminPlatform)
-    .where(inArray(saasAdminPlatform.email, [emailSuper, "superadmin@mediasoft.test"]));
+    .where(inArray(saasAdminPlatform.email, [emailSuper, "superadmin@outlixa.test"]));
   if (adminAda.length === 0) {
     await db.insert(saasAdminPlatform).values({
       nama: "Super Admin Platform",
@@ -289,8 +289,8 @@ async function seed() {
   const emailDemo = "owner@toko-demo.test";
   const demoAda = await db
     .select()
-    .from(mediasoftPengguna)
-    .where(eq(mediasoftPengguna.email, emailDemo));
+    .from(outlixaPengguna)
+    .where(eq(outlixaPengguna.email, emailDemo));
 
   if (demoAda.length === 0 && process.env.NODE_ENV !== "production") {
     const now = moment.tz(TZ).toDate();
@@ -312,7 +312,7 @@ async function seed() {
     if (!tokoDemo) throw new Error("Gagal membuat toko demo");
     const tokoId = tokoDemo.id;
 
-    await db.insert(mediasoftPengguna).values({
+    await db.insert(outlixaPengguna).values({
       idToko: tokoId,
       namaPengguna: "owner",
       email: emailDemo,
@@ -324,13 +324,13 @@ async function seed() {
     });
 
     // Identitas toko demo (dipakai kop struk & laporan)
-    const { mediasoftIdentitas } = await import("./schema");
+    const { outlixaIdentitas } = await import("./schema");
     const idtAda = await db
       .select()
-      .from(mediasoftIdentitas)
-      .where(eq(mediasoftIdentitas.idToko, tokoId));
+      .from(outlixaIdentitas)
+      .where(eq(outlixaIdentitas.idToko, tokoId));
     if (idtAda.length === 0) {
-      await db.insert(mediasoftIdentitas).values({
+      await db.insert(outlixaIdentitas).values({
         idToko: tokoId,
         namatoko: "Toko Demo Outlixa",
         alamattoko: "Jl. Contoh No. 1, Jakarta",
@@ -341,7 +341,7 @@ async function seed() {
 
     // Grup default per toko (pola sistem lama)
     const NAMA_GRUP_DEFAULT = ["Developer", "admin", "OP", "KASIR"];
-    await db.insert(mediasoftGrupPengguna).values(
+    await db.insert(outlixaGrupPengguna).values(
       NAMA_GRUP_DEFAULT.map((g) => ({ idToko: tokoId, namaGrup: g })),
     );
 

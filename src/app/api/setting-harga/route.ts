@@ -4,11 +4,11 @@ import { z } from "zod";
 import moment from "moment-timezone";
 import { db } from "@/lib/db";
 import {
-  mediasoftBarang,
-  mediasoftHarga,
-  mediasoftHargaTemp,
-  mediasoftHistoriHarga,
-  mediasoftSatuan,
+  outlixaBarang,
+  outlixaHarga,
+  outlixaHargaTemp,
+  outlixaHistoriHarga,
+  outlixaSatuan,
 } from "@/drizzle/schema";
 import { guardAksi, guardBaca } from "@/lib/api-guard";
 
@@ -23,28 +23,28 @@ export async function GET() {
 
   const rows = await db
     .select({
-      idBarang: mediasoftBarang.id,
-      kdBarang: mediasoftBarang.kdBarang,
-      namaBarang: mediasoftBarang.namaBarang,
-      satuan: mediasoftSatuan.namaSatuan,
-      hargaAktif: mediasoftHarga.hargaBarang,
-      potonganAktif: mediasoftHarga.potongan,
-      hargaModal: mediasoftHarga.hargaModal,
+      idBarang: outlixaBarang.id,
+      kdBarang: outlixaBarang.kdBarang,
+      namaBarang: outlixaBarang.namaBarang,
+      satuan: outlixaSatuan.namaSatuan,
+      hargaAktif: outlixaHarga.hargaBarang,
+      potonganAktif: outlixaHarga.potongan,
+      hargaModal: outlixaHarga.hargaModal,
     })
-    .from(mediasoftBarang)
-    .leftJoin(mediasoftSatuan, eq(mediasoftBarang.kdSatuan, mediasoftSatuan.kdSatuan))
+    .from(outlixaBarang)
+    .leftJoin(outlixaSatuan, eq(outlixaBarang.kdSatuan, outlixaSatuan.kdSatuan))
     .leftJoin(
-      mediasoftHarga,
-      and(eq(mediasoftHarga.idBarang, mediasoftBarang.id), eq(mediasoftHarga.idToko, tokoId)),
+      outlixaHarga,
+      and(eq(outlixaHarga.idBarang, outlixaBarang.id), eq(outlixaHarga.idToko, tokoId)),
     )
-    .where(eq(mediasoftBarang.idToko, tokoId))
-    .orderBy(asc(mediasoftBarang.namaBarang));
+    .where(eq(outlixaBarang.idToko, tokoId))
+    .orderBy(asc(outlixaBarang.namaBarang));
 
   const drafts = await db
     .select()
-    .from(mediasoftHargaTemp)
-    .where(eq(mediasoftHargaTemp.idToko, tokoId))
-    .orderBy(desc(mediasoftHargaTemp.tglWktSimpan));
+    .from(outlixaHargaTemp)
+    .where(eq(outlixaHargaTemp.idToko, tokoId))
+    .orderBy(desc(outlixaHargaTemp.tglWktSimpan));
 
   const draftTerbaru = new Map<number, (typeof drafts)[number]>();
   for (const d of drafts) {
@@ -90,27 +90,27 @@ export async function PUT(req: NextRequest) {
     await db.transaction(async (tx) => {
       // Pola sistem lama §2.2: hapus draft lama barang tersebut lalu simpan terbaru
       await tx
-        .delete(mediasoftHargaTemp)
-        .where(and(eq(mediasoftHargaTemp.idToko, tokoId), eq(mediasoftHargaTemp.idBarang, p.data.idBarang)));
+        .delete(outlixaHargaTemp)
+        .where(and(eq(outlixaHargaTemp.idToko, tokoId), eq(outlixaHargaTemp.idBarang, p.data.idBarang)));
 
       // Pastikan barang milik toko
       const milik = (
         await tx
-          .select({ id: mediasoftBarang.id })
-          .from(mediasoftBarang)
-          .where(and(eq(mediasoftBarang.id, p.data.idBarang), eq(mediasoftBarang.idToko, tokoId)))
+          .select({ id: outlixaBarang.id })
+          .from(outlixaBarang)
+          .where(and(eq(outlixaBarang.id, p.data.idBarang), eq(outlixaBarang.idToko, tokoId)))
       )[0];
       if (!milik) throw new Error("Barang tidak ditemukan.");
 
       // Harga modal ikut dari harga aktif saat ini (readonly di UI)
       const aktif = (
         await tx
-          .select({ hargaModal: mediasoftHarga.hargaModal })
-          .from(mediasoftHarga)
-          .where(and(eq(mediasoftHarga.idBarang, p.data.idBarang), eq(mediasoftHarga.idToko, tokoId)))
+          .select({ hargaModal: outlixaHarga.hargaModal })
+          .from(outlixaHarga)
+          .where(and(eq(outlixaHarga.idBarang, p.data.idBarang), eq(outlixaHarga.idToko, tokoId)))
       )[0];
 
-      await tx.insert(mediasoftHargaTemp).values({
+      await tx.insert(outlixaHargaTemp).values({
         idToko: tokoId,
         idBarang: p.data.idBarang,
         hargaBarang: p.data.hargaBarang.toFixed(2),
@@ -147,9 +147,9 @@ export async function PATCH(req: NextRequest) {
       const draft = (
         await tx
           .select()
-          .from(mediasoftHargaTemp)
-          .where(and(eq(mediasoftHargaTemp.idToko, tokoId), eq(mediasoftHargaTemp.idBarang, idBarang)))
-          .orderBy(desc(mediasoftHargaTemp.tglWktSimpan))
+          .from(outlixaHargaTemp)
+          .where(and(eq(outlixaHargaTemp.idToko, tokoId), eq(outlixaHargaTemp.idBarang, idBarang)))
+          .orderBy(desc(outlixaHargaTemp.tglWktSimpan))
       )[0];
       if (!draft) throw new Error("Tidak ada draft untuk diterapkan.");
 
@@ -157,19 +157,19 @@ export async function PATCH(req: NextRequest) {
       const aktif = (
         await tx
           .select()
-          .from(mediasoftHarga)
-          .where(and(eq(mediasoftHarga.idBarang, idBarang), eq(mediasoftHarga.idToko, tokoId)))
+          .from(outlixaHarga)
+          .where(and(eq(outlixaHarga.idBarang, idBarang), eq(outlixaHarga.idToko, tokoId)))
       )[0];
 
       let hargaModal = "0";
       if (aktif) {
         hargaModal = aktif.hargaModal;
         await tx
-          .update(mediasoftHarga)
+          .update(outlixaHarga)
           .set({ hargaBarang: draft.hargaBarang, potongan: draft.potongan })
-          .where(eq(mediasoftHarga.id, aktif.id));
+          .where(eq(outlixaHarga.id, aktif.id));
       } else {
-        await tx.insert(mediasoftHarga).values({
+        await tx.insert(outlixaHarga).values({
           idToko: tokoId,
           idBarang,
           hargaBarang: draft.hargaBarang,
@@ -180,7 +180,7 @@ export async function PATCH(req: NextRequest) {
       }
 
       // Tulis histori penetapan (pola sistem lama)
-      await tx.insert(mediasoftHistoriHarga).values({
+      await tx.insert(outlixaHistoriHarga).values({
         idToko: tokoId,
         idBarang,
         tglPenetappan: moment.tz("Asia/Jakarta").toDate(),
@@ -191,8 +191,8 @@ export async function PATCH(req: NextRequest) {
 
       // Hapus draft setelah diterapkan
       await tx
-        .delete(mediasoftHargaTemp)
-        .where(and(eq(mediasoftHargaTemp.idToko, tokoId), eq(mediasoftHargaTemp.idBarang, idBarang)));
+        .delete(outlixaHargaTemp)
+        .where(and(eq(outlixaHargaTemp.idToko, tokoId), eq(outlixaHargaTemp.idBarang, idBarang)));
     });
 
     return NextResponse.json({ ok: true });

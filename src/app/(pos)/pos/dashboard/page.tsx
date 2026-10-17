@@ -4,9 +4,9 @@ import GlassCard from "@/components/ui/GlassCard";
 import GrafikBatang from "@/components/charts/GrafikBatang";
 import WidgetStat from "@/components/dashboard/WidgetStat";
 import {
-  mediasoftBarang,
-  mediasoftPenjualan,
-  mediasoftPengguna,
+  outlixaBarang,
+  outlixaPenjualan,
+  outlixaPengguna,
 } from "@/drizzle/schema";
 import { db } from "@/lib/db";
 import { requireTenant } from "@/lib/tenant";
@@ -31,45 +31,45 @@ export default async function DashboardPage() {
     await Promise.all([
       db
         .select({ n: sql<number>`count(*)` })
-        .from(mediasoftBarang)
-        .where(eq(mediasoftBarang.idToko, tokoId)),
+        .from(outlixaBarang)
+        .where(eq(outlixaBarang.idToko, tokoId)),
       db
         .select({ n: sql<number>`count(*)` })
-        .from(mediasoftPengguna)
-        .where(eq(mediasoftPengguna.idToko, tokoId)),
+        .from(outlixaPengguna)
+        .where(eq(outlixaPengguna.idToko, tokoId)),
       db
         .select({
           n: sql<number>`count(*)`,
-          total: sql<string>`coalesce(sum(${mediasoftPenjualan.subTotal}),0)`,
+          total: sql<string>`coalesce(sum(${outlixaPenjualan.subTotal}),0)`,
         })
-        .from(mediasoftPenjualan)
+        .from(outlixaPenjualan)
         .where(
           and(
-            eq(mediasoftPenjualan.idToko, tokoId),
-            gte(mediasoftPenjualan.tglWktTransaksi, hariIni),
+            eq(outlixaPenjualan.idToko, tokoId),
+            gte(outlixaPenjualan.tglWktTransaksi, hariIni),
           ),
         ),
       db
         .select({
-          total: sql<string>`coalesce(sum(${mediasoftPenjualan.subTotal}),0)`,
+          total: sql<string>`coalesce(sum(${outlixaPenjualan.subTotal}),0)`,
         })
-        .from(mediasoftPenjualan)
+        .from(outlixaPenjualan)
         .where(
           and(
-            eq(mediasoftPenjualan.idToko, tokoId),
-            gte(mediasoftPenjualan.tglWktTransaksi, awalBulan),
+            eq(outlixaPenjualan.idToko, tokoId),
+            gte(outlixaPenjualan.tglWktTransaksi, awalBulan),
           ),
         ),
       db
         .select({
-          tgl: mediasoftPenjualan.tglWktTransaksi,
-          total: mediasoftPenjualan.subTotal,
+          tgl: outlixaPenjualan.tglWktTransaksi,
+          total: outlixaPenjualan.subTotal,
         })
-        .from(mediasoftPenjualan)
+        .from(outlixaPenjualan)
         .where(
           and(
-            eq(mediasoftPenjualan.idToko, tokoId),
-            gte(mediasoftPenjualan.tglWktTransaksi, awal12Bulan),
+            eq(outlixaPenjualan.idToko, tokoId),
+            gte(outlixaPenjualan.tglWktTransaksi, awal12Bulan),
           ),
         ),
     ]);

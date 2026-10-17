@@ -3,10 +3,10 @@ import moment from "moment-timezone";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
-  mediasoftGrupPengguna,
-  mediasoftGrupPenggunaHakAkses,
-  mediasoftIdentitas,
-  mediasoftPengguna,
+  outlixaGrupPengguna,
+  outlixaGrupPenggunaHakAkses,
+  outlixaIdentitas,
+  outlixaPengguna,
   saasLangganan,
   saasPaket,
   saasToko,
@@ -31,8 +31,8 @@ export async function POST(req: NextRequest) {
     // Email harus unik global
     const emailDipakai = await db
       .select()
-      .from(mediasoftPengguna)
-      .where(eq(mediasoftPengguna.email, emailOwner));
+      .from(outlixaPengguna)
+      .where(eq(outlixaPengguna.email, emailOwner));
     if (emailDipakai.length > 0) {
       return NextResponse.json(
         { ok: false, pesan: "Email sudah terdaftar. Gunakan email lain." },
@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Owner → ambil ulang via email unik
-    await db.insert(mediasoftPengguna).values({
+    await db.insert(outlixaPengguna).values({
       idToko: toko.id,
       namaPengguna: "owner",
       email: emailOwner,
@@ -87,8 +87,8 @@ export async function POST(req: NextRequest) {
     const owner = (
       await db
         .select()
-        .from(mediasoftPengguna)
-        .where(eq(mediasoftPengguna.email, emailOwner))
+        .from(outlixaPengguna)
+        .where(eq(outlixaPengguna.email, emailOwner))
     )[0];
     if (!owner) {
       return NextResponse.json(
@@ -99,16 +99,16 @@ export async function POST(req: NextRequest) {
 
     // 3. Grup default + hak akses (pola sistem lama; owner masuk Developer = full)
     const NAMA_GRUP_DEFAULT = ["Developer", "admin", "OP", "KASIR"];
-    await db.insert(mediasoftGrupPengguna).values(
+    await db.insert(outlixaGrupPengguna).values(
       NAMA_GRUP_DEFAULT.map((g) => ({ idToko: toko.id, namaGrup: g })),
     );
     const grupRows = await db
       .select()
-      .from(mediasoftGrupPengguna)
-      .where(eq(mediasoftGrupPengguna.idToko, toko.id));
+      .from(outlixaGrupPengguna)
+      .where(eq(outlixaGrupPengguna.idToko, toko.id));
 
     for (const g of grupRows) {
-      await db.insert(mediasoftGrupPenggunaHakAkses).values(
+      await db.insert(outlixaGrupPenggunaHakAkses).values(
         MENU_CODES.map((m) => ({
           idToko: toko.id,
           idGrup: g.id,
@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 4. Identitas toko awal
-    await db.insert(mediasoftIdentitas).values({
+    await db.insert(outlixaIdentitas).values({
       idToko: toko.id,
       namatoko: namaToko,
       alamatemailowner: emailOwner,

@@ -3,9 +3,9 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import {
-  mediasoftGrupPengguna,
-  mediasoftGrupPenggunaHakAkses,
-  mediasoftPengguna,
+  outlixaGrupPengguna,
+  outlixaGrupPenggunaHakAkses,
+  outlixaPengguna,
 } from "@/drizzle/schema";
 import { getSession } from "@/lib/auth";
 
@@ -31,8 +31,8 @@ export async function GET() {
   }
   const rows = await db
     .select()
-    .from(mediasoftGrupPengguna)
-    .where(eq(mediasoftGrupPengguna.idToko, session.tokoId));
+    .from(outlixaGrupPengguna)
+    .where(eq(outlixaGrupPengguna.idToko, session.tokoId));
   return NextResponse.json({ ok: true, data: rows });
 }
 
@@ -67,14 +67,14 @@ export async function POST(req: NextRequest) {
   const ada = (
     await db
       .select()
-      .from(mediasoftGrupPengguna)
-      .where(and(eq(mediasoftGrupPengguna.idToko, tokoId), eq(mediasoftGrupPengguna.namaGrup, p.data.namaGrup)))
+      .from(outlixaGrupPengguna)
+      .where(and(eq(outlixaGrupPengguna.idToko, tokoId), eq(outlixaGrupPengguna.namaGrup, p.data.namaGrup)))
   )[0];
   if (ada) {
     return NextResponse.json({ ok: false, pesan: "Nama grup sudah dipakai." }, { status: 409 });
   }
 
-  await db.insert(mediasoftGrupPengguna).values({ idToko: tokoId, namaGrup: p.data.namaGrup });
+  await db.insert(outlixaGrupPengguna).values({ idToko: tokoId, namaGrup: p.data.namaGrup });
   return NextResponse.json({ ok: true });
 }
 
@@ -95,8 +95,8 @@ export async function DELETE(req: NextRequest) {
 
   try {
     await db
-      .delete(mediasoftGrupPengguna)
-      .where(and(eq(mediasoftGrupPengguna.id, id), eq(mediasoftGrupPengguna.idToko, tokoId)));
+      .delete(outlixaGrupPengguna)
+      .where(and(eq(outlixaGrupPengguna.id, id), eq(outlixaGrupPengguna.idToko, tokoId)));
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

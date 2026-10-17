@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
-  mediasoftIdentitas,
+  outlixaIdentitas,
   saasInvoice,
   saasLangganan,
   saasPaket,
@@ -34,7 +34,7 @@ export async function GET() {
       .orderBy(desc(saasInvoice.dibuatPada)),
     db.select().from(saasRekening).where(eq(saasRekening.isActive, true)),
     cekLangganan(tokoId),
-    db.select().from(mediasoftIdentitas).where(eq(mediasoftIdentitas.idToko, tokoId)),
+    db.select().from(outlixaIdentitas).where(eq(outlixaIdentitas.idToko, tokoId)),
   ]);
 
   return NextResponse.json({

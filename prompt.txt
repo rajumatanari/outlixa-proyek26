@@ -1,0 +1,556 @@
+Gunakan **Caveman Lite**. Hemat token. Kerjakan langsung pada project existing **Outlixa_POS_SaaS**.
+
+## TARGET
+
+1. Rapikan semua konfigurasi penting ke ENV.
+2. Pisahkan ENV Development dan Production.
+3. Terapkan TanStack Query ke seluruh CRUD existing.
+4. Update seluruh dokumentasi sesuai source aktual.
+5. Bersihkan sisa branding MediaSoft.
+6. Test, commit, lalu push ke repository existing.
+
+Jangan mengubah business logic, database, route, auth, role, permission, atau UI tanpa kebutuhan.
+
+---
+
+# 1. STRUKTUR PROJECT SAAT INI
+
+Gunakan struktur existing, terutama:
+
+```text
+Outlixa_POS_SaaS/
+├── .opencode/
+├── db/
+├── design-system/
+│   └── outlixa/
+│       ├── pages/
+│       │   ├── dashboard-admin.md
+│       │   └── dashboard-toko.md
+│       └── MASTER.md
+├── src/
+├── upload_data/
+├── .env.example
+├── .env.development   (gitignored, lokal)
+├── .env.production    (gitignored, lokal)
+├── .env.local         (gitignored, override lokal)
+├── .gitignore
+├── drizzle.config.ts
+├── next-env.d.ts
+├── next.config.mjs
+├── package.json
+├── package-lock.json
+├── plan.md
+├── progress.md
+├── prompt.txt
+├── README.md
+└── ...
+```
+
+Jangan membuat struktur baru jika existing sudah cukup.
+
+---
+
+# 2. ENV
+
+Audit seluruh:
+
+```text
+src/
+db/
+drizzle.config.ts
+next.config.mjs
+package.json
+```
+
+Cari konfigurasi hardcoded seperti:
+
+```text
+APP_NAME
+APP_URL
+API_URL
+
+DB_HOST
+DB_PORT
+DB_NAME
+DB_USER
+DB_PASSWORD
+DATABASE_URL
+
+JWT_SECRET
+JWT_EXPIRES_IN
+SESSION_SECRET
+
+UPLOAD_PATH
+MAX_UPLOAD_SIZE
+
+SMTP_HOST
+SMTP_PORT
+SMTP_USER
+SMTP_PASSWORD
+SMTP_FROM
+
+WHATSAPP_API_URL
+WHATSAPP_TOKEN
+
+PAGINATION_LIMIT
+TIMEZONE
+```
+
+Tambahkan variabel lain hanya jika memang ditemukan pada source.
+
+Buat/gunakan:
+
+```text
+.env.development
+.env.production
+.env.example
+```
+
+Audit `.env.local`.
+
+Jika `.env.local` masih diperlukan untuk override lokal, pertahankan tetapi jangan jadikan sumber konfigurasi utama.
+
+Development:
+
+```env
+NODE_ENV=development
+APP_NAME="Outlixa"
+APP_URL="http://localhost:3000"
+TIMEZONE="Asia/Jakarta"
+```
+
+Production:
+
+```env
+NODE_ENV=production
+APP_NAME="Outlixa"
+APP_URL="https://DOMAIN_PRODUCTION"
+TIMEZONE="Asia/Jakarta"
+```
+
+Gunakan placeholder untuk credential production.
+
+Jangan mengarang password/token/secret.
+
+Pastikan:
+
+```text
+.env.local
+.env.development
+.env.production
+```
+
+yang berisi credential asli tidak ikut Git.
+
+`.env.example` boleh di-commit tanpa secret.
+
+Gunakan `NEXT_PUBLIC_*` hanya untuk nilai yang aman dikirim ke browser.
+
+Jika cocok, buat validasi terpusat:
+
+```text
+src/config/env.ts
+```
+
+Gunakan **Zod existing** untuk validasi ENV.
+
+Fail-fast jika ENV wajib tidak tersedia.
+
+---
+
+# 3. TANSTACK QUERY
+
+Gunakan:
+
+```text
+@tanstack/react-query
+```
+
+Jika belum ada, install versi stabil yang kompatibel.
+
+Pastikan hanya ada satu:
+
+```text
+QueryClientProvider
+```
+
+Audit seluruh CRUD dalam `src/`.
+
+Migrasikan seluruh:
+
+```text
+LIST
+DETAIL
+CREATE
+UPDATE
+DELETE
+```
+
+ke pola:
+
+```text
+useQuery
+useMutation
+queryClient.invalidateQueries
+```
+
+Contoh query key:
+
+```ts
+["products"]
+["products", id]
+
+["customers"]
+["customers", id]
+
+["users"]
+["branches"]
+["outlets"]
+["transactions"]
+```
+
+Gunakan nama modul yang benar-benar ada pada project.
+
+Untuk server-side table:
+
+```ts
+["products", {
+  page,
+  limit,
+  search,
+  sort,
+  filter
+}]
+```
+
+Pertahankan server-side:
+
+```text
+pagination
+search
+filter
+sorting
+```
+
+Mutation:
+
+```text
+CREATE/UPDATE/DELETE
+→ sukses
+→ invalidate query terkait
+→ data otomatis refresh
+```
+
+Jangan gunakan `window.location.reload()` atau full reload jika TanStack Query sudah cukup.
+
+Pertahankan existing:
+
+```text
+React Hook Form
+Zod
+toast
+modal/dialog
+API
+auth
+role
+permission
+```
+
+Jika fetch CRUD berulang, rapikan sederhana menggunakan existing structure atau:
+
+```text
+hooks/
+queries/
+services/
+```
+
+Jangan over-engineering.
+
+---
+
+# 4. BRANDING OUTLIXA
+
+Scan seluruh project untuk:
+
+```text
+MediaSoft
+MediaSoft POS
+mediasoft
+mediasoft-pos-online
+```
+
+Brand final:
+
+```text
+Outlixa
+Smart Business for Every Outlet
+```
+
+Jika folder:
+
+```text
+design-system/mediasoft-pos-online/
+```
+
+hanya merupakan dokumentasi/design-system dan aman untuk diganti, rename menjadi:
+
+```text
+design-system/outlixa/
+```
+
+lalu update seluruh referensinya.
+
+Jangan rename jika ternyata digunakan oleh tooling tertentu tanpa terlebih dahulu memperbaiki seluruh referensi.
+
+Pastikan tidak ada branding MediaSoft yang tampil kepada user.
+
+---
+
+# 5. DOKUMENTASI
+
+Update SEMUA dokumentasi existing yang terdampak.
+
+Wajib audit:
+
+```text
+README.md
+plan.md
+progress.md
+
+design-system/**/MASTER.md
+design-system/**/pages/*.md
+```
+
+Audit juga seluruh:
+
+```text
+**/*.md
+```
+
+Jika `prompt.txt` berisi dokumentasi/instruksi project yang masih relevan, update juga agar tidak bertentangan dengan kondisi terbaru.
+
+Dokumentasi harus sesuai implementasi nyata:
+
+```text
+Outlixa
+struktur project
+ENV Development
+ENV Production
+.env.example
+setup development
+setup production
+database
+TanStack Query
+CRUD
+multi-user
+multi-branch
+multi-outlet
+toko
+cafe
+security ENV
+build
+deployment
+```
+
+Untuk `progress.md`, catat pekerjaan yang benar-benar sudah selesai.
+
+Untuk `plan.md`, tandai/update rencana sesuai kondisi terbaru.
+
+Jangan menulis status selesai jika implementasinya belum selesai.
+
+Gunakan **Bahasa Indonesia yang natural, manusiawi, singkat, dan teknis**.
+
+Hindari bahasa AI seperti:
+
+```text
+"Tentu saja..."
+"Berikut adalah..."
+"Sebagai AI..."
+```
+
+Jangan membuat dokumentasi penuh teori.
+
+---
+
+# 6. CLEANUP
+
+Cari ulang:
+
+```text
+localhost
+127.0.0.1
+MediaSoft
+mediasoft
+password
+secret
+token
+database credential
+API URL
+SMTP
+JWT
+upload path
+```
+
+Pastikan hardcoded penting sudah dipindahkan ke ENV bila memang konfigurasi.
+
+Hapus:
+
+```text
+unused imports
+duplicate fetch
+dead code akibat migrasi
+dependency tidak digunakan
+```
+
+Jangan hapus code aktif.
+
+---
+
+# 7. JANGAN UBAH
+
+Tanpa kebutuhan jangan ubah:
+
+```text
+schema database
+nama tabel
+nama kolom
+Drizzle schema
+API contract
+route
+authentication
+authorization
+role
+permission
+business logic
+fitur existing
+layout/UI utama
+upload_data
+```
+
+---
+
+# 8. TEST
+
+Test minimal:
+
+```text
+login
+logout
+role/permission
+
+list
+detail
+create
+update
+delete
+
+search
+filter
+sorting
+pagination
+
+multi-user
+multi-branch
+multi-outlet
+```
+
+Jalankan script yang tersedia:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm test
+```
+
+Hanya jalankan script yang memang tersedia di `package.json`.
+
+Jangan mengarang script.
+
+Perbaiki error akibat perubahan ini.
+
+Jika menemukan error lama yang tidak terkait, catat saja kecuali menghalangi build.
+
+---
+
+# 9. GIT
+
+Sebelum commit:
+
+```bash
+git status
+git diff
+```
+
+Pastikan tidak ikut commit:
+
+```text
+credential
+password
+token
+secret
+.env berisi credential
+file debug
+file sementara
+.next/
+node_modules/
+```
+
+Update `.gitignore` jika diperlukan.
+
+Commit menggunakan Bahasa Indonesia yang manusiawi, contoh:
+
+```text
+feat: rapikan konfigurasi env dan integrasi TanStack Query
+```
+
+Setelah valid:
+
+```bash
+git push
+```
+
+Gunakan branch dan remote existing.
+
+Jangan:
+
+```text
+force push
+membuat repo baru
+membuat branch baru tanpa kebutuhan
+```
+
+---
+
+# OUTPUT AKHIR
+
+Laporkan ringkas:
+
+```text
+Branding:
+- sisa MediaSoft yang diperbarui
+
+ENV:
+- file ENV
+- config yang dipindahkan
+- ENV production yang perlu diisi
+
+TanStack Query:
+- modul CRUD yang dimigrasikan
+
+Dokumentasi:
+- file MD/TXT yang diperbarui
+
+Validasi:
+- lint
+- typecheck
+- build
+- test
+
+Git:
+- branch
+- commit
+- push
+```
+
+Kerjakan sampai **Outlixa berjalan normal pada Development dan siap dikonfigurasi untuk Production**.

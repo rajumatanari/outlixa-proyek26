@@ -1,139 +1,139 @@
 import { relations } from "drizzle-orm";
 import {
-  mediasoftBarang,
-  mediasoftGrupPengguna,
-  mediasoftGrupPenggunaHakAkses,
-  mediasoftHarga,
-  mediasoftPembelian,
-  mediasoftPembelianDetail,
-  mediasoftPenjualan,
-  mediasoftPenjualanDetail,
-  mediasoftPengguna,
-  mediasoftPenyetokkan,
-  mediasoftPenyetokkanDetail,
+  outlixaBarang,
+  outlixaGrupPengguna,
+  outlixaGrupPenggunaHakAkses,
+  outlixaHarga,
+  outlixaPembelian,
+  outlixaPembelianDetail,
+  outlixaPenjualan,
+  outlixaPenjualanDetail,
+  outlixaPengguna,
+  outlixaPenyetokkan,
+  outlixaPenyetokkanDetail,
   saasInvoice,
   saasLangganan,
   saasToko,
 } from "./schema";
 
 export const tokoRelations = relations(saasToko, ({ many, one }) => ({
-  pengguna: many(mediasoftPengguna),
-  grup: many(mediasoftGrupPengguna),
-  barang: many(mediasoftBarang),
-  penjualan: many(mediasoftPenjualan),
-  pembelian: many(mediasoftPembelian),
+  pengguna: many(outlixaPengguna),
+  grup: many(outlixaGrupPengguna),
+  barang: many(outlixaBarang),
+  penjualan: many(outlixaPenjualan),
+  pembelian: many(outlixaPembelian),
   langganan: many(saasLangganan),
   invoice: many(saasInvoice),
 }));
 
-export const penggunaRelations = relations(mediasoftPengguna, ({ one }) => ({
+export const penggunaRelations = relations(outlixaPengguna, ({ one }) => ({
   toko: one(saasToko, {
-    fields: [mediasoftPengguna.idToko],
+    fields: [outlixaPengguna.idToko],
     references: [saasToko.id],
   }),
 }));
 
 export const grupRelations = relations(
-  mediasoftGrupPengguna,
+  outlixaGrupPengguna,
   ({ one, many }) => ({
     toko: one(saasToko, {
-      fields: [mediasoftGrupPengguna.idToko],
+      fields: [outlixaGrupPengguna.idToko],
       references: [saasToko.id],
     }),
-    hakAkses: many(mediasoftGrupPenggunaHakAkses),
+    hakAkses: many(outlixaGrupPenggunaHakAkses),
   }),
 );
 
 export const grupHakAksesRelations = relations(
-  mediasoftGrupPenggunaHakAkses,
+  outlixaGrupPenggunaHakAkses,
   ({ one }) => ({
-    grup: one(mediasoftGrupPengguna, {
-      fields: [mediasoftGrupPenggunaHakAkses.idGrup],
-      references: [mediasoftGrupPengguna.id],
+    grup: one(outlixaGrupPengguna, {
+      fields: [outlixaGrupPenggunaHakAkses.idGrup],
+      references: [outlixaGrupPengguna.id],
     }),
   }),
 );
 
-export const barangRelations = relations(mediasoftBarang, ({ one, many }) => ({
+export const barangRelations = relations(outlixaBarang, ({ one, many }) => ({
   toko: one(saasToko, {
-    fields: [mediasoftBarang.idToko],
+    fields: [outlixaBarang.idToko],
     references: [saasToko.id],
   }),
-  hargaAktif: one(mediasoftHarga, {
-    fields: [mediasoftBarang.id],
-    references: [mediasoftHarga.idBarang],
+  hargaAktif: one(outlixaHarga, {
+    fields: [outlixaBarang.id],
+    references: [outlixaHarga.idBarang],
   }),
-  detailJual: many(mediasoftPenjualanDetail),
-  detailBeli: many(mediasoftPembelianDetail),
-  detailNyetok: many(mediasoftPenyetokkanDetail),
+  detailJual: many(outlixaPenjualanDetail),
+  detailBeli: many(outlixaPembelianDetail),
+  detailNyetok: many(outlixaPenyetokkanDetail),
 }));
 
-export const hargaRelations = relations(mediasoftHarga, ({ one }) => ({
-  barang: one(mediasoftBarang, {
-    fields: [mediasoftHarga.idBarang],
-    references: [mediasoftBarang.id],
+export const hargaRelations = relations(outlixaHarga, ({ one }) => ({
+  barang: one(outlixaBarang, {
+    fields: [outlixaHarga.idBarang],
+    references: [outlixaBarang.id],
   }),
 }));
 
 export const penjualanRelations = relations(
-  mediasoftPenjualan,
+  outlixaPenjualan,
   ({ many }) => ({
-    detail: many(mediasoftPenjualanDetail),
+    detail: many(outlixaPenjualanDetail),
   }),
 );
 
 export const penjualanDetailRelations = relations(
-  mediasoftPenjualanDetail,
+  outlixaPenjualanDetail,
   ({ one }) => ({
-    penjualan: one(mediasoftPenjualan, {
-      fields: [mediasoftPenjualanDetail.idPenjualan],
-      references: [mediasoftPenjualan.id],
+    penjualan: one(outlixaPenjualan, {
+      fields: [outlixaPenjualanDetail.idPenjualan],
+      references: [outlixaPenjualan.id],
     }),
-    barang: one(mediasoftBarang, {
-      fields: [mediasoftPenjualanDetail.idBarang],
-      references: [mediasoftBarang.id],
+    barang: one(outlixaBarang, {
+      fields: [outlixaPenjualanDetail.idBarang],
+      references: [outlixaBarang.id],
     }),
   }),
 );
 
 export const pembelianRelations = relations(
-  mediasoftPembelian,
+  outlixaPembelian,
   ({ many }) => ({
-    detail: many(mediasoftPembelianDetail),
+    detail: many(outlixaPembelianDetail),
   }),
 );
 
 export const pembelianDetailRelations = relations(
-  mediasoftPembelianDetail,
+  outlixaPembelianDetail,
   ({ one }) => ({
-    pembelian: one(mediasoftPembelian, {
-      fields: [mediasoftPembelianDetail.idPembelian],
-      references: [mediasoftPembelian.id],
+    pembelian: one(outlixaPembelian, {
+      fields: [outlixaPembelianDetail.idPembelian],
+      references: [outlixaPembelian.id],
     }),
-    barang: one(mediasoftBarang, {
-      fields: [mediasoftPembelianDetail.idBarang],
-      references: [mediasoftBarang.id],
+    barang: one(outlixaBarang, {
+      fields: [outlixaPembelianDetail.idBarang],
+      references: [outlixaBarang.id],
     }),
   }),
 );
 
 export const penyetokkanRelations = relations(
-  mediasoftPenyetokkan,
+  outlixaPenyetokkan,
   ({ many }) => ({
-    detail: many(mediasoftPenyetokkanDetail),
+    detail: many(outlixaPenyetokkanDetail),
   }),
 );
 
 export const penyetokkanDetailRelations = relations(
-  mediasoftPenyetokkanDetail,
+  outlixaPenyetokkanDetail,
   ({ one }) => ({
-    penyetokkan: one(mediasoftPenyetokkan, {
-      fields: [mediasoftPenyetokkanDetail.idPenyetokkan],
-      references: [mediasoftPenyetokkan.id],
+    penyetokkan: one(outlixaPenyetokkan, {
+      fields: [outlixaPenyetokkanDetail.idPenyetokkan],
+      references: [outlixaPenyetokkan.id],
     }),
-    barang: one(mediasoftBarang, {
-      fields: [mediasoftPenyetokkanDetail.idBarang],
-      references: [mediasoftBarang.id],
+    barang: one(outlixaBarang, {
+      fields: [outlixaPenyetokkanDetail.idBarang],
+      references: [outlixaBarang.id],
     }),
   }),
 );

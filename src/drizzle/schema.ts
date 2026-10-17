@@ -189,8 +189,8 @@ export const saasMenu = mysqlTable(
 
 /* ---------- Master Data ---------- */
 
-export const mediasoftPengguna = mysqlTable(
-  "mediasoft_pengguna",
+export const outlixaPengguna = mysqlTable(
+  "outlixa_pengguna",
   {
     id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -217,8 +217,8 @@ export const mediasoftPengguna = mysqlTable(
   ],
 );
 
-export const mediasoftGrupPengguna = mysqlTable(
-  "mediasoft_grup_pengguna",
+export const outlixaGrupPengguna = mysqlTable(
+  "outlixa_grup_pengguna",
   {
     id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -234,8 +234,8 @@ export const mediasoftGrupPengguna = mysqlTable(
   ],
 );
 
-export const mediasoftGrupPenggunaHakAkses = mysqlTable(
-  "mediasoft_grup_pengguna_hak_akses",
+export const outlixaGrupPenggunaHakAkses = mysqlTable(
+  "outlixa_grup_pengguna_hak_akses",
   {
     id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -257,13 +257,13 @@ export const mediasoftGrupPenggunaHakAkses = mysqlTable(
     foreignKey({
       name: "fk_gpha_grup",
       columns: [t.idGrup],
-      foreignColumns: [mediasoftGrupPengguna.id],
+      foreignColumns: [outlixaGrupPengguna.id],
     }),
   ],
 );
 
-export const mediasoftPenggunaHakAkses = mysqlTable(
-  "mediasoft_pengguna_hak_akses",
+export const outlixaPenggunaHakAkses = mysqlTable(
+  "outlixa_pengguna_hak_akses",
   {
     id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -281,13 +281,13 @@ export const mediasoftPenggunaHakAkses = mysqlTable(
     foreignKey({
       name: "fk_pha_pengguna",
       columns: [t.idPengguna],
-      foreignColumns: [mediasoftPengguna.id],
+      foreignColumns: [outlixaPengguna.id],
     }),
   ],
 );
 
-export const mediasoftIdentitas = mysqlTable(
-  "mediasoft_identitas",
+export const outlixaIdentitas = mysqlTable(
+  "outlixa_identitas",
   {
     id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -309,8 +309,8 @@ export const mediasoftIdentitas = mysqlTable(
 
 /* ---------- Barang & Inventory ---------- */
 
-export const mediasoftSatuan = mysqlTable(
-  "mediasoft_satuan",
+export const outlixaSatuan = mysqlTable(
+  "outlixa_satuan",
   {
     kdSatuan: int("kd_satuan").autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -326,8 +326,8 @@ export const mediasoftSatuan = mysqlTable(
   ],
 );
 
-export const mediasoftKategoriBarang = mysqlTable(
-  "mediasoft_kategori_barang",
+export const outlixaKategoriBarang = mysqlTable(
+  "outlixa_kategori_barang",
   {
     kdKategoriBarang: int("kd_kategori_barang").autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -343,8 +343,8 @@ export const mediasoftKategoriBarang = mysqlTable(
   ],
 );
 
-export const mediasoftBarang = mysqlTable(
-  "mediasoft_barang",
+export const outlixaBarang = mysqlTable(
+  "outlixa_barang",
   {
     id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -373,8 +373,8 @@ export const mediasoftBarang = mysqlTable(
   ],
 );
 
-export const mediasoftHarga = mysqlTable(
-  "mediasoft_harga",
+export const outlixaHarga = mysqlTable(
+  "outlixa_harga",
   {
     id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -397,13 +397,13 @@ export const mediasoftHarga = mysqlTable(
     foreignKey({
       name: "fk_harga_barang",
       columns: [t.idBarang],
-      foreignColumns: [mediasoftBarang.id],
+      foreignColumns: [outlixaBarang.id],
     }),
   ],
 );
 
-export const mediasoftHargaTemp = mysqlTable(
-  "mediasoft_harga_temp",
+export const outlixaHargaTemp = mysqlTable(
+  "outlixa_harga_temp",
   {
     kdHargaTemp: bigint("kd_harga_temp", { mode: "number" })
       .autoincrement()
@@ -430,13 +430,13 @@ export const mediasoftHargaTemp = mysqlTable(
     foreignKey({
       name: "fk_htemp_barang",
       columns: [t.idBarang],
-      foreignColumns: [mediasoftBarang.id],
+      foreignColumns: [outlixaBarang.id],
     }),
   ],
 );
 
-export const mediasoftHistoriHarga = mysqlTable(
-  "mediasoft_histori_harga",
+export const outlixaHistoriHarga = mysqlTable(
+  "outlixa_histori_harga",
   {
     kdHistoriHarga: bigint("kd_histori_harga", { mode: "number" })
       .autoincrement()
@@ -462,15 +462,15 @@ export const mediasoftHistoriHarga = mysqlTable(
     foreignKey({
       name: "fk_hhist_barang",
       columns: [t.idBarang],
-      foreignColumns: [mediasoftBarang.id],
+      foreignColumns: [outlixaBarang.id],
     }),
   ],
 );
 
 /* ---------- Supplier & Penyetokan ---------- */
 
-export const mediasoftSupplier = mysqlTable(
-  "mediasoft_supplier",
+export const outlixaSupplier = mysqlTable(
+  "outlixa_supplier",
   {
     id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -492,8 +492,8 @@ export const mediasoftSupplier = mysqlTable(
   ],
 );
 
-export const mediasoftPenyetokkan = mysqlTable(
-  "mediasoft_penyetokkan",
+export const outlixaPenyetokkan = mysqlTable(
+  "outlixa_penyetokkan",
   {
     id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -512,8 +512,8 @@ export const mediasoftPenyetokkan = mysqlTable(
   ],
 );
 
-export const mediasoftPenyetokkanDetail = mysqlTable(
-  "mediasoft_penyetokkan_detail",
+export const outlixaPenyetokkanDetail = mysqlTable(
+  "outlixa_penyetokkan_detail",
   {
     kdNyetokDetail: bigint("kd_nyetok_detail", { mode: "number" })
       .autoincrement()
@@ -539,20 +539,20 @@ export const mediasoftPenyetokkanDetail = mysqlTable(
     foreignKey({
       name: "fk_nyd_header",
       columns: [t.idPenyetokkan],
-      foreignColumns: [mediasoftPenyetokkan.id],
+      foreignColumns: [outlixaPenyetokkan.id],
     }),
     foreignKey({
       name: "fk_nyd_barang",
       columns: [t.idBarang],
-      foreignColumns: [mediasoftBarang.id],
+      foreignColumns: [outlixaBarang.id],
     }),
   ],
 );
 
 /* ---------- Transaksi Penjualan ---------- */
 
-export const mediasoftPenjualan = mysqlTable(
-  "mediasoft_penjualan",
+export const outlixaPenjualan = mysqlTable(
+  "outlixa_penjualan",
   {
     id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -585,8 +585,8 @@ export const mediasoftPenjualan = mysqlTable(
   ],
 );
 
-export const mediasoftPenjualanDetail = mysqlTable(
-  "mediasoft_penjualan_detail",
+export const outlixaPenjualanDetail = mysqlTable(
+  "outlixa_penjualan_detail",
   {
     kdTransJualDetail: bigint("kd_trans_jual_detail", { mode: "number" })
       .autoincrement()
@@ -623,20 +623,20 @@ export const mediasoftPenjualanDetail = mysqlTable(
     foreignKey({
       name: "fk_jd_header",
       columns: [t.idPenjualan],
-      foreignColumns: [mediasoftPenjualan.id],
+      foreignColumns: [outlixaPenjualan.id],
     }),
     foreignKey({
       name: "fk_jd_barang",
       columns: [t.idBarang],
-      foreignColumns: [mediasoftBarang.id],
+      foreignColumns: [outlixaBarang.id],
     }),
   ],
 );
 
 /* ---------- Transaksi Pembelian ---------- */
 
-export const mediasoftPembelian = mysqlTable(
-  "mediasoft_pembelian",
+export const outlixaPembelian = mysqlTable(
+  "outlixa_pembelian",
   {
     id: bigint("id", { mode: "number" }).autoincrement().primaryKey(),
     idToko: bigint("id_toko", { mode: "number" }).notNull(),
@@ -667,13 +667,13 @@ export const mediasoftPembelian = mysqlTable(
     foreignKey({
       name: "fk_beli_supplier",
       columns: [t.idSuplier],
-      foreignColumns: [mediasoftSupplier.id],
+      foreignColumns: [outlixaSupplier.id],
     }),
   ],
 );
 
-export const mediasoftPembelianDetail = mysqlTable(
-  "mediasoft_pembelian_detail",
+export const outlixaPembelianDetail = mysqlTable(
+  "outlixa_pembelian_detail",
   {
     kdTransBeliDetail: bigint("kd_trans_beli_detail", { mode: "number" })
       .autoincrement()
@@ -707,12 +707,12 @@ export const mediasoftPembelianDetail = mysqlTable(
     foreignKey({
       name: "fk_bd_header",
       columns: [t.idPembelian],
-      foreignColumns: [mediasoftPembelian.id],
+      foreignColumns: [outlixaPembelian.id],
     }),
     foreignKey({
       name: "fk_bd_barang",
       columns: [t.idBarang],
-      foreignColumns: [mediasoftBarang.id],
+      foreignColumns: [outlixaBarang.id],
     }),
   ],
 );
@@ -726,8 +726,8 @@ const historiPrintCols = {
   usernamePrint: varchar("username_print", { length: 50 }),
 };
 
-export const mediasoftHistoriprintPemasukan = mysqlTable(
-  "mediasoft_historiprint_pemasukan",
+export const outlixaHistoriprintPemasukan = mysqlTable(
+  "outlixa_historiprint_pemasukan",
   {
     ...historiPrintCols,
     kdPrintMasuk: varchar("kd_print_masuk", { length: 25 }).notNull(),
@@ -744,8 +744,8 @@ export const mediasoftHistoriprintPemasukan = mysqlTable(
   ],
 );
 
-export const mediasoftHistoriprintPengeluaran = mysqlTable(
-  "mediasoft_historiprint_pengeluaran",
+export const outlixaHistoriprintPengeluaran = mysqlTable(
+  "outlixa_historiprint_pengeluaran",
   {
     ...historiPrintCols,
     kdPrintKeluar: varchar("kd_print_keluar", { length: 25 }).notNull(),
@@ -762,8 +762,8 @@ export const mediasoftHistoriprintPengeluaran = mysqlTable(
   ],
 );
 
-export const mediasoftHistoriprintGantishift = mysqlTable(
-  "mediasoft_historiprint_gantishift",
+export const outlixaHistoriprintGantishift = mysqlTable(
+  "outlixa_historiprint_gantishift",
   {
     ...historiPrintCols,
     kdPrintGantiShift: varchar("kd_print_ganti_shift", {
@@ -789,9 +789,9 @@ export type SaasInvoice = typeof saasInvoice.$inferSelect;
 export type SaasRekening = typeof saasRekening.$inferSelect;
 export type SaasAdminPlatform = typeof saasAdminPlatform.$inferSelect;
 export type SaasMenu = typeof saasMenu.$inferSelect;
-export type IzinGrupMenu = typeof mediasoftGrupPenggunaHakAkses.$inferSelect;
-export type Pengguna = typeof mediasoftPengguna.$inferSelect;
-export type Barang = typeof mediasoftBarang.$inferSelect;
-export type Penjualan = typeof mediasoftPenjualan.$inferSelect;
-export type Pembelian = typeof mediasoftPembelian.$inferSelect;
-export type Supplier = typeof mediasoftSupplier.$inferSelect;
+export type IzinGrupMenu = typeof outlixaGrupPenggunaHakAkses.$inferSelect;
+export type Pengguna = typeof outlixaPengguna.$inferSelect;
+export type Barang = typeof outlixaBarang.$inferSelect;
+export type Penjualan = typeof outlixaPenjualan.$inferSelect;
+export type Pembelian = typeof outlixaPembelian.$inferSelect;
+export type Supplier = typeof outlixaSupplier.$inferSelect;

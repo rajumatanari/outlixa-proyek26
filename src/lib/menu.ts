@@ -1,8 +1,8 @@
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
-  mediasoftGrupPengguna,
-  mediasoftGrupPenggunaHakAkses,
+  outlixaGrupPengguna,
+  outlixaGrupPenggunaHakAkses,
   saasMenu,
 } from "@/drizzle/schema";
 import { GRUP_BYPASS } from "@/lib/constants/menu";
@@ -52,11 +52,11 @@ export async function loadIzinGrup(
   const grup = (
     await db
       .select()
-      .from(mediasoftGrupPengguna)
+      .from(outlixaGrupPengguna)
       .where(
         and(
-          eq(mediasoftGrupPengguna.idToko, tokoId),
-          eq(mediasoftGrupPengguna.namaGrup, namaGrup),
+          eq(outlixaGrupPengguna.idToko, tokoId),
+          eq(outlixaGrupPengguna.namaGrup, namaGrup),
         ),
       )
   )[0];
@@ -64,8 +64,8 @@ export async function loadIzinGrup(
 
   const rows = await db
     .select()
-    .from(mediasoftGrupPenggunaHakAkses)
-    .where(eq(mediasoftGrupPenggunaHakAkses.idGrup, grup.id));
+    .from(outlixaGrupPenggunaHakAkses)
+    .where(eq(outlixaGrupPenggunaHakAkses.idGrup, grup.id));
   for (const r of rows) {
     map.set(r.menuCode, {
       tampil: r.tampil === "True",

@@ -4,9 +4,9 @@ import { z } from "zod";
 import moment from "moment-timezone";
 import { db } from "@/lib/db";
 import {
-  mediasoftGrupPengguna,
-  mediasoftGrupPenggunaHakAkses,
-  mediasoftPengguna,
+  outlixaGrupPengguna,
+  outlixaGrupPenggunaHakAkses,
+  outlixaPengguna,
 } from "@/drizzle/schema";
 import { guardAksi, guardBaca } from "@/lib/api-guard";
 import { hashPassword } from "@/lib/auth";
@@ -18,23 +18,23 @@ export async function GET() {
   if (g.error) return g.error;
   const rows = await db
     .select({
-      id: mediasoftPengguna.id,
-      namaPengguna: mediasoftPengguna.namaPengguna,
-      email: mediasoftPengguna.email,
-      namaLengkap: mediasoftPengguna.namaLengkap,
-      grup: mediasoftPengguna.grup,
-      statusUser: mediasoftPengguna.statusUser,
-      terakhirLogin: mediasoftPengguna.terakhirLogin,
+      id: outlixaPengguna.id,
+      namaPengguna: outlixaPengguna.namaPengguna,
+      email: outlixaPengguna.email,
+      namaLengkap: outlixaPengguna.namaLengkap,
+      grup: outlixaPengguna.grup,
+      statusUser: outlixaPengguna.statusUser,
+      terakhirLogin: outlixaPengguna.terakhirLogin,
     })
-    .from(mediasoftPengguna)
-    .where(eq(mediasoftPengguna.idToko, g.tokoId!))
-    .orderBy(asc(mediasoftPengguna.id));
+    .from(outlixaPengguna)
+    .where(eq(outlixaPengguna.idToko, g.tokoId!))
+    .orderBy(asc(outlixaPengguna.id));
 
   const grups = await db
     .select()
-    .from(mediasoftGrupPengguna)
-    .where(eq(mediasoftGrupPengguna.idToko, g.tokoId!))
-    .orderBy(asc(mediasoftGrupPengguna.id));
+    .from(outlixaGrupPengguna)
+    .where(eq(outlixaGrupPengguna.idToko, g.tokoId!))
+    .orderBy(asc(outlixaGrupPengguna.id));
 
   return NextResponse.json({ ok: true, data: rows, grups });
 }
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
 
   // Email global unik
   const emailAda = (
-    await db.select().from(mediasoftPengguna).where(eq(mediasoftPengguna.email, p.data.email))
+    await db.select().from(outlixaPengguna).where(eq(outlixaPengguna.email, p.data.email))
   )[0];
   if (emailAda) {
     return NextResponse.json(
@@ -74,15 +74,15 @@ export async function POST(req: NextRequest) {
   const grup = (
     await db
       .select()
-      .from(mediasoftGrupPengguna)
-      .where(and(eq(mediasoftGrupPengguna.idToko, tokoId), eq(mediasoftGrupPengguna.namaGrup, p.data.grup)))
+      .from(outlixaGrupPengguna)
+      .where(and(eq(outlixaGrupPengguna.idToko, tokoId), eq(outlixaGrupPengguna.namaGrup, p.data.grup)))
   )[0];
   if (!grup) {
     return NextResponse.json({ ok: false, pesan: "Grup tidak ditemukan." }, { status: 400 });
   }
 
   try {
-    await db.insert(mediasoftPengguna).values({
+    await db.insert(outlixaPengguna).values({
       idToko: tokoId,
       namaPengguna: p.data.namaPengguna,
       email: p.data.email,
@@ -126,8 +126,8 @@ export async function PATCH(req: NextRequest) {
   const target = (
     await db
       .select()
-      .from(mediasoftPengguna)
-      .where(and(eq(mediasoftPengguna.id, id), eq(mediasoftPengguna.idToko, tokoId)))
+      .from(outlixaPengguna)
+      .where(and(eq(outlixaPengguna.id, id), eq(outlixaPengguna.idToko, tokoId)))
   )[0];
   if (!target) {
     return NextResponse.json({ ok: false, pesan: "Pengguna tidak ditemukan." }, { status: 404 });
@@ -148,7 +148,7 @@ export async function PATCH(req: NextRequest) {
   };
   if (kataSandiBaru) set.kataSandi = await hashPassword(kataSandiBaru);
 
-  await db.update(mediasoftPengguna).set(set).where(eq(mediasoftPengguna.id, id));
+  await db.update(outlixaPengguna).set(set).where(eq(outlixaPengguna.id, id));
   return NextResponse.json({ ok: true });
 }
 
@@ -162,8 +162,8 @@ export async function DELETE(req: NextRequest) {
   }
   try {
     await db
-      .delete(mediasoftPengguna)
-      .where(and(eq(mediasoftPengguna.id, id), eq(mediasoftPengguna.idToko, tokoId)));
+      .delete(outlixaPengguna)
+      .where(and(eq(outlixaPengguna.id, id), eq(outlixaPengguna.idToko, tokoId)));
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

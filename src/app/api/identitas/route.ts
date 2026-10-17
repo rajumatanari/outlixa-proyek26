@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { mediasoftIdentitas } from "@/drizzle/schema";
+import { outlixaIdentitas } from "@/drizzle/schema";
 import { getSession } from "@/lib/auth";
 
 export async function GET() {
@@ -11,7 +11,7 @@ export async function GET() {
     return NextResponse.json({ ok: false, pesan: "Belum login." }, { status: 401 });
   }
   const row = (
-    await db.select().from(mediasoftIdentitas).where(eq(mediasoftIdentitas.idToko, session.tokoId))
+    await db.select().from(outlixaIdentitas).where(eq(outlixaIdentitas.idToko, session.tokoId))
   )[0];
   return NextResponse.json({ ok: true, data: row ?? null });
 }
@@ -62,12 +62,12 @@ export async function PATCH(req: NextRequest) {
 
   // Upsert: toko lama belum tentu punya baris identitas
   const ada = (
-    await db.select().from(mediasoftIdentitas).where(eq(mediasoftIdentitas.idToko, tokoId))
+    await db.select().from(outlixaIdentitas).where(eq(outlixaIdentitas.idToko, tokoId))
   )[0];
   if (ada) {
-    await db.update(mediasoftIdentitas).set(nilai).where(eq(mediasoftIdentitas.id, ada.id));
+    await db.update(outlixaIdentitas).set(nilai).where(eq(outlixaIdentitas.id, ada.id));
   } else {
-    await db.insert(mediasoftIdentitas).values({ idToko: tokoId, ...nilai });
+    await db.insert(outlixaIdentitas).values({ idToko: tokoId, ...nilai });
   }
 
   return NextResponse.json({ ok: true });

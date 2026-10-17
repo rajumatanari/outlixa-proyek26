@@ -3,7 +3,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import moment from "moment-timezone";
 import { db } from "@/lib/db";
 import {
-  mediasoftPengguna,
+  outlixaPengguna,
   saasInvoice,
   saasLangganan,
   saasToko,

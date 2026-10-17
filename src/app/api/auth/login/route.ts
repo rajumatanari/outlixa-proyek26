@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import moment from "moment-timezone";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { mediasoftPengguna, saasAdminPlatform, saasToko } from "@/drizzle/schema";
+import { outlixaPengguna, saasAdminPlatform, saasToko } from "@/drizzle/schema";
 import { SESSION_COOKIE, signToken, verifyPassword } from "@/lib/auth";
 import { loginSchema } from "@/lib/validators/auth";
 
@@ -65,8 +65,8 @@ export async function POST(req: NextRequest) {
     const user = (
       await db
         .select()
-        .from(mediasoftPengguna)
-        .where(eq(mediasoftPengguna.email, email))
+        .from(outlixaPengguna)
+        .where(eq(outlixaPengguna.email, email))
     )[0];
 
     if (!user || !(await verifyPassword(password, user.kataSandi))) {
@@ -88,9 +88,9 @@ export async function POST(req: NextRequest) {
 
     // Update terakhir_login (pola sistem lama)
     await db
-      .update(mediasoftPengguna)
+      .update(outlixaPengguna)
       .set({ terakhirLogin: moment.tz("Asia/Jakarta").toDate() })
-      .where(eq(mediasoftPengguna.id, user.id));
+      .where(eq(outlixaPengguna.id, user.id));
 
     const token = signToken({
       userId: user.id,

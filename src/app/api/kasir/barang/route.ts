@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
-  mediasoftBarang,
-  mediasoftHarga,
-  mediasoftKategoriBarang,
-  mediasoftSatuan,
+  outlixaBarang,
+  outlixaHarga,
+  outlixaKategoriBarang,
+  outlixaSatuan,
 } from "@/drizzle/schema";
 import { guardBaca } from "@/lib/api-guard";
 
@@ -15,28 +15,28 @@ export async function GET() {
   if (g.error) return g.error;
   const rows = await db
     .select({
-      id: mediasoftBarang.id,
-      kdBarang: mediasoftBarang.kdBarang,
-      namaBarang: mediasoftBarang.namaBarang,
-      fotoBarang: mediasoftBarang.fotoBarang,
-      stok: mediasoftBarang.stok,
-      satuan: mediasoftSatuan.namaSatuan,
-      kategori: mediasoftKategoriBarang.kategoriBarang,
-      hargaJual: mediasoftHarga.hargaBarang,
-      potongan: mediasoftHarga.potongan,
+      id: outlixaBarang.id,
+      kdBarang: outlixaBarang.kdBarang,
+      namaBarang: outlixaBarang.namaBarang,
+      fotoBarang: outlixaBarang.fotoBarang,
+      stok: outlixaBarang.stok,
+      satuan: outlixaSatuan.namaSatuan,
+      kategori: outlixaKategoriBarang.kategoriBarang,
+      hargaJual: outlixaHarga.hargaBarang,
+      potongan: outlixaHarga.potongan,
     })
-    .from(mediasoftBarang)
-    .leftJoin(mediasoftSatuan, eq(mediasoftBarang.kdSatuan, mediasoftSatuan.kdSatuan))
+    .from(outlixaBarang)
+    .leftJoin(outlixaSatuan, eq(outlixaBarang.kdSatuan, outlixaSatuan.kdSatuan))
     .leftJoin(
-      mediasoftKategoriBarang,
-      eq(mediasoftBarang.kdKategoriBarang, mediasoftKategoriBarang.kdKategoriBarang),
+      outlixaKategoriBarang,
+      eq(outlixaBarang.kdKategoriBarang, outlixaKategoriBarang.kdKategoriBarang),
     )
     .leftJoin(
-      mediasoftHarga,
-      and(eq(mediasoftHarga.idBarang, mediasoftBarang.id), eq(mediasoftHarga.idToko, g.tokoId!)),
+      outlixaHarga,
+      and(eq(outlixaHarga.idBarang, outlixaBarang.id), eq(outlixaHarga.idToko, g.tokoId!)),
     )
-    .where(eq(mediasoftBarang.idToko, g.tokoId!))
-    .orderBy(asc(mediasoftBarang.namaBarang));
+    .where(eq(outlixaBarang.idToko, g.tokoId!))
+    .orderBy(asc(outlixaBarang.namaBarang));
 
   const data = rows.map((r) => ({
     ...r,

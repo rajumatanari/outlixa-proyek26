@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { mediasoftSatuan } from "@/drizzle/schema";
+import { outlixaSatuan } from "@/drizzle/schema";
 import { guardAksi, guardBaca } from "@/lib/api-guard";
 import { satuanSchema } from "@/lib/validators/master";
 
@@ -13,9 +13,9 @@ export async function GET() {
   if (g.error) return g.error;
   const rows = await db
     .select()
-    .from(mediasoftSatuan)
-    .where(eq(mediasoftSatuan.idToko, g.tokoId!))
-    .orderBy(asc(mediasoftSatuan.namaSatuan));
+    .from(outlixaSatuan)
+    .where(eq(outlixaSatuan.idToko, g.tokoId!))
+    .orderBy(asc(outlixaSatuan.namaSatuan));
   return NextResponse.json({ ok: true, data: rows });
 }
 
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     );
   }
-  await db.insert(mediasoftSatuan).values({
+  await db.insert(outlixaSatuan).values({
     idToko: g.tokoId!,
     namaSatuan: p.data.namaSatuan,
   });
@@ -48,9 +48,9 @@ export async function PATCH(req: NextRequest) {
     );
   }
   await db
-    .update(mediasoftSatuan)
+    .update(outlixaSatuan)
     .set({ namaSatuan: p.data.namaSatuan })
-    .where(eq(mediasoftSatuan.kdSatuan, p.data.kdSatuan));
+    .where(eq(outlixaSatuan.kdSatuan, p.data.kdSatuan));
   return NextResponse.json({ ok: true });
 }
 
@@ -62,7 +62,7 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ ok: false, pesan: "kd wajib diisi" }, { status: 400 });
   }
   try {
-    await db.delete(mediasoftSatuan).where(eq(mediasoftSatuan.kdSatuan, kd));
+    await db.delete(outlixaSatuan).where(eq(outlixaSatuan.kdSatuan, kd));
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

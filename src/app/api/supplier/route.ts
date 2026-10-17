@@ -3,7 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import moment from "moment-timezone";
 import { db } from "@/lib/db";
-import { mediasoftSupplier } from "@/drizzle/schema";
+import { outlixaSupplier } from "@/drizzle/schema";
 import { guardAksi, guardBaca } from "@/lib/api-guard";
 import { supplierSchema } from "@/lib/validators/master";
 import { nextKode } from "@/lib/kode-generator";
@@ -15,9 +15,9 @@ export async function GET() {
   if (g.error) return g.error;
   const rows = await db
     .select()
-    .from(mediasoftSupplier)
-    .where(eq(mediasoftSupplier.idToko, g.tokoId!))
-    .orderBy(desc(mediasoftSupplier.id));
+    .from(outlixaSupplier)
+    .where(eq(outlixaSupplier.idToko, g.tokoId!))
+    .orderBy(desc(outlixaSupplier.id));
   return NextResponse.json({ ok: true, data: rows });
 }
 
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     );
   }
   const kd = await nextKode("sup", g.tokoId!);
-  await db.insert(mediasoftSupplier).values({
+  await db.insert(outlixaSupplier).values({
     idToko: g.tokoId!,
     kdSuplier: kd,
     namaSuplier: p.data.namaSuplier,
@@ -56,14 +56,14 @@ export async function PATCH(req: NextRequest) {
     );
   }
   await db
-    .update(mediasoftSupplier)
+    .update(outlixaSupplier)
     .set({
       namaSuplier: p.data.namaSuplier,
       alamatSuplier: p.data.alamatSuplier || null,
       noTelpHp: p.data.noTelpHp || null,
       tglWktEdit: moment.tz("Asia/Jakarta").toDate(),
     })
-    .where(eq(mediasoftSupplier.id, p.data.id));
+    .where(eq(outlixaSupplier.id, p.data.id));
   return NextResponse.json({ ok: true });
 }
 
@@ -75,7 +75,7 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ ok: false, pesan: "id wajib diisi" }, { status: 400 });
   }
   try {
-    await db.delete(mediasoftSupplier).where(eq(mediasoftSupplier.id, id));
+    await db.delete(outlixaSupplier).where(eq(outlixaSupplier.id, id));
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

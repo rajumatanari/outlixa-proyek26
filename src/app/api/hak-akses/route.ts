@@ -3,8 +3,8 @@ import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import {
-  mediasoftGrupPengguna,
-  mediasoftGrupPenggunaHakAkses,
+  outlixaGrupPengguna,
+  outlixaGrupPenggunaHakAkses,
   saasMenu,
 } from "@/drizzle/schema";
 import { getSession } from "@/lib/auth";
@@ -21,9 +21,9 @@ export async function GET(req: NextRequest) {
 
   const grups = await db
     .select()
-    .from(mediasoftGrupPengguna)
-    .where(eq(mediasoftGrupPengguna.idToko, tokoId))
-    .orderBy(asc(mediasoftGrupPengguna.id));
+    .from(outlixaGrupPengguna)
+    .where(eq(outlixaGrupPengguna.idToko, tokoId))
+    .orderBy(asc(outlixaGrupPengguna.id));
 
   const menus = (
     await db.select().from(saasMenu).orderBy(asc(saasMenu.urutan), asc(saasMenu.id))
@@ -48,11 +48,11 @@ export async function GET(req: NextRequest) {
   if (grupAktif) {
     const izinRows = await db
       .select()
-      .from(mediasoftGrupPenggunaHakAkses)
+      .from(outlixaGrupPenggunaHakAkses)
       .where(
         and(
-          eq(mediasoftGrupPenggunaHakAkses.idToko, tokoId),
-          eq(mediasoftGrupPenggunaHakAkses.idGrup, grupAktif.id),
+          eq(outlixaGrupPenggunaHakAkses.idToko, tokoId),
+          eq(outlixaGrupPenggunaHakAkses.idGrup, grupAktif.id),
         ),
       );
     for (const r of izinRows) {
@@ -115,11 +115,11 @@ export async function PUT(req: NextRequest) {
     const grup = (
       await db
         .select()
-        .from(mediasoftGrupPengguna)
+        .from(outlixaGrupPengguna)
         .where(
           and(
-            eq(mediasoftGrupPengguna.id, idGrup),
-            eq(mediasoftGrupPengguna.idToko, tokoId),
+            eq(outlixaGrupPengguna.id, idGrup),
+            eq(outlixaGrupPengguna.idToko, tokoId),
           ),
         )
     )[0];
@@ -130,22 +130,22 @@ export async function PUT(req: NextRequest) {
     const existing = (
       await db
         .select()
-        .from(mediasoftGrupPenggunaHakAkses)
+        .from(outlixaGrupPenggunaHakAkses)
         .where(
           and(
-            eq(mediasoftGrupPenggunaHakAkses.idGrup, idGrup),
-            eq(mediasoftGrupPenggunaHakAkses.menuCode, menuCode),
+            eq(outlixaGrupPenggunaHakAkses.idGrup, idGrup),
+            eq(outlixaGrupPenggunaHakAkses.menuCode, menuCode),
           ),
         )
     )[0];
 
     if (existing) {
       await db
-        .update(mediasoftGrupPenggunaHakAkses)
+        .update(outlixaGrupPenggunaHakAkses)
         .set({ [field]: value ? "True" : "False" })
-        .where(eq(mediasoftGrupPenggunaHakAkses.id, existing.id));
+        .where(eq(outlixaGrupPenggunaHakAkses.id, existing.id));
     } else {
-      await db.insert(mediasoftGrupPenggunaHakAkses).values({
+      await db.insert(outlixaGrupPenggunaHakAkses).values({
         idToko: tokoId,
         idGrup,
         menuCode,

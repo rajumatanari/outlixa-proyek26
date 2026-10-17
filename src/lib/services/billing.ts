@@ -2,7 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import moment from "moment-timezone";
 import { envPublik } from "@/config/env";
 import { db } from "@/lib/db";
-import { mediasoftPengguna, saasInvoice, saasLangganan, saasLogAktivitas, saasPaket, saasToko } from "@/drizzle/schema";
+import { outlixaPengguna, saasInvoice, saasLangganan, saasLogAktivitas, saasPaket, saasToko } from "@/drizzle/schema";
 
 const TZ = envPublik.NEXT_PUBLIC_TIMEZONE;
 
@@ -109,8 +109,8 @@ export async function perpanjangLangganan(
 /** Jumlah pengguna sebuah toko. */
 export async function hitungUserToko(tokoId: number): Promise<number> {
   const r = await db
-    .select({ id: mediasoftPengguna.id })
-    .from(mediasoftPengguna)
-    .where(eq(mediasoftPengguna.idToko, tokoId));
+    .select({ id: outlixaPengguna.id })
+    .from(outlixaPengguna)
+    .where(eq(outlixaPengguna.idToko, tokoId));
   return r.length;
 }

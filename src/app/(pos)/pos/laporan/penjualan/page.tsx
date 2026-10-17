@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import LaporanTransaksi from "@/components/pos/laporan/LaporanTransaksi";
 import { db } from "@/lib/db";
-import { mediasoftIdentitas } from "@/drizzle/schema";
+import { outlixaIdentitas } from "@/drizzle/schema";
 import { requireTenant } from "@/lib/tenant";
 import { cekIzin } from "@/lib/menu";
 
@@ -17,9 +17,9 @@ export default async function LaporanPenjualanPage() {
 
   const identitas = (
     await db
-      .select({ alamat: mediasoftIdentitas.alamattoko, telp: mediasoftIdentitas.nomortelptoko })
-      .from(mediasoftIdentitas)
-      .where(eq(mediasoftIdentitas.idToko, tokoId))
+      .select({ alamat: outlixaIdentitas.alamattoko, telp: outlixaIdentitas.nomortelptoko })
+      .from(outlixaIdentitas)
+      .where(eq(outlixaIdentitas.idToko, tokoId))
   )[0];
 
   return (

@@ -47,13 +47,13 @@ npm install
 # 2. Siapkan ENV (sekali saja):
 cp .env.example .env.development
 #    Lalu isi minimal:
-#    DATABASE_URL="mysql://root@127.0.0.1:3306/mediasoft_pos_online"
+#    DATABASE_URL="mysql://root@127.0.0.1:3306/outlixa_pos_online"
 #    JWT_SECRET="ganti-dengan-secret-acak-panjang"
 #    CRON_SECRET="secret-untuk-endpoint-cron"
 #    NEXT_PUBLIC_SITE_URL="http://localhost:3000"
 
 # 3. Buat databasenya (sekali saja):
-#    CREATE DATABASE mediasoft_pos_online CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+#    CREATE DATABASE outlixa_pos_online CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 npm run db:seed     # 4. Data awal: paket, menu, grup+hak akses, toko demo, superadmin
 npm run dev         # 5. Jalankan → http://localhost:3000
@@ -97,7 +97,7 @@ Deployment produksi: `cp .env.example .env.production`, isi credentials asli, la
 
 ## 🗄️ Struktur Database (29 Tabel)
 
-Database **`mediasoft_pos_online`** (MariaDB, utf8mb4) terbagi dua lapisan. Skema lengkap ada di [`src/drizzle/schema.ts`](src/drizzle/schema.ts).
+Database **`outlixa_pos_online`** (MariaDB, utf8mb4) terbagi dua lapisan. Skema lengkap ada di [`src/drizzle/schema.ts`](src/drizzle/schema.ts).
 
 ### Lapisan SaaS (7 tabel) — urusan langganan & platform
 
@@ -115,7 +115,7 @@ Database **`mediasoft_pos_online`** (MariaDB, utf8mb4) terbagi dua lapisan. Skem
 
 Semua tabel punya kolom tambahan **`id_toko`** sebagai penanda milik siapa.
 
-- **Pengguna & Hak Akses**: `mediasoft_pengguna` (login via email, password bcrypt), `_grup_pengguna`, `_grup_pengguna_hak_akses` (matriks 4 izin per menu), `_pengguna_hak_akses`, `_identitas` (kop struk/laporan).
+- **Pengguna & Hak Akses**: `outlixa_pengguna` (login via email, password bcrypt), `_grup_pengguna`, `_grup_pengguna_hak_akses` (matriks 4 izin per menu), `_pengguna_hak_akses`, `_identitas` (kop struk/laporan).
 - **Barang & Harga**: `_barang`, `_satuan`, `_kategori_barang`, `_harga` (aktif), `_harga_temp` (draft), `_histori_harga`.
 - **Transaksi**: `_penjualan` (+detail), `_pembelian` (+detail) — detail menyimpan harga modal saat itu.
 - **Supplier & Stok**: `_supplier`, `_penyetokkan` (+detail).

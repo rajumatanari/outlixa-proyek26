@@ -4,10 +4,10 @@ import { z } from "zod";
 import moment from "moment-timezone";
 import { db } from "@/lib/db";
 import {
-  mediasoftBarang,
-  mediasoftHarga,
-  mediasoftPenjualan,
-  mediasoftPenjualanDetail,
+  outlixaBarang,
+  outlixaHarga,
+  outlixaPenjualan,
+  outlixaPenjualanDetail,
 } from "@/drizzle/schema";
 import { guardAksi, guardBaca } from "@/lib/api-guard";
 import { nextKode } from "@/lib/kode-generator";
@@ -51,17 +51,17 @@ export async function POST(req: NextRequest) {
         const row = (
           await tx
             .select({
-              id: mediasoftBarang.id,
-              nama: mediasoftBarang.namaBarang,
-              stok: mediasoftBarang.stok,
-              harga: mediasoftHarga.hargaBarang,
+              id: outlixaBarang.id,
+              nama: outlixaBarang.namaBarang,
+              stok: outlixaBarang.stok,
+              harga: outlixaHarga.hargaBarang,
             })
-            .from(mediasoftBarang)
+            .from(outlixaBarang)
             .leftJoin(
-              mediasoftHarga,
-              and(eq(mediasoftHarga.idBarang, mediasoftBarang.id), eq(mediasoftHarga.idToko, tokoId)),
+              outlixaHarga,
+              and(eq(outlixaHarga.idBarang, outlixaBarang.id), eq(outlixaHarga.idToko, tokoId)),
             )
-            .where(and(eq(mediasoftBarang.id, it.idBarang), eq(mediasoftBarang.idToko, tokoId)))
+            .where(and(eq(outlixaBarang.id, it.idBarang), eq(outlixaBarang.idToko, tokoId)))
         )[0];
         if (!row) throw new Error(`Barang #${it.idBarang} tidak ditemukan.`);
         const harga = parseFloat(row.harga ?? "0");
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
 
       const [header] = (
         await tx
-          .insert(mediasoftPenjualan)
+          .insert(outlixaPenjualan)
           .values({
             idToko: tokoId,
             kdTansaksiJual: kd,
@@ -112,7 +112,7 @@ export async function POST(req: NextRequest) {
         subTotal += total;
         totalQty += it.qty;
 
-        await tx.insert(mediasoftPenjualanDetail).values({
+        await tx.insert(outlixaPenjualanDetail).values({
           idToko: tokoId,
           idPenjualan: header.id,
           kdTansaksiJual: kd,
@@ -128,20 +128,20 @@ export async function POST(req: NextRequest) {
         });
 
         await tx
-          .update(mediasoftBarang)
-          .set({ stok: sql`${mediasoftBarang.stok} - ${it.qty}` })
-          .where(and(eq(mediasoftBarang.id, it.idBarang), eq(mediasoftBarang.idToko, tokoId)));
+          .update(outlixaBarang)
+          .set({ stok: sql`${outlixaBarang.stok} - ${it.qty}` })
+          .where(and(eq(outlixaBarang.id, it.idBarang), eq(outlixaBarang.idToko, tokoId)));
       }
 
       const kembalian = Math.max(yangDibayar - subTotal, 0);
       await tx
-        .update(mediasoftPenjualan)
+        .update(outlixaPenjualan)
         .set({
           totalQty,
           subTotal: subTotal.toFixed(2),
           kembalian: kembalian.toFixed(2),
         })
-        .where(eq(mediasoftPenjualan.id, header.id));
+        .where(eq(outlixaPenjualan.id, header.id));
 
       return { kode: kd, subTotal, kembalian };
     });
@@ -162,15 +162,15 @@ export async function GET(req: NextRequest) {
   const dari = req.nextUrl.searchParams.get("dari");
   const sampai = req.nextUrl.searchParams.get("sampai");
 
-  const kondisi = [eq(mediasoftPenjualan.idToko, g.tokoId!)];
-  if (dari) kondisi.push(gte(mediasoftPenjualan.tglWktTransaksi, new Date(`${dari}T00:00:00Z`)));
-  if (sampai) kondisi.push(lte(mediasoftPenjualan.tglWktTransaksi, new Date(`${sampai}T23:59:59Z`)));
+  const kondisi = [eq(outlixaPenjualan.idToko, g.tokoId!)];
+  if (dari) kondisi.push(gte(outlixaPenjualan.tglWktTransaksi, new Date(`${dari}T00:00:00Z`)));
+  if (sampai) kondisi.push(lte(outlixaPenjualan.tglWktTransaksi, new Date(`${sampai}T23:59:59Z`)));
 
   const rows = await db
     .select()
-    .from(mediasoftPenjualan)
+    .from(outlixaPenjualan)
     .where(and(...kondisi))
-    .orderBy(desc(mediasoftPenjualan.id))
+    .orderBy(desc(outlixaPenjualan.id))
     .limit(200);
   return NextResponse.json({ ok: true, data: rows });
 }
@@ -191,24 +191,24 @@ export async function DELETE(req: NextRequest) {
       const header = (
         await tx
           .select()
-          .from(mediasoftPenjualan)
-          .where(and(eq(mediasoftPenjualan.id, id), eq(mediasoftPenjualan.idToko, tokoId)))
+          .from(outlixaPenjualan)
+          .where(and(eq(outlixaPenjualan.id, id), eq(outlixaPenjualan.idToko, tokoId)))
       )[0];
       if (!header) throw new Error("Transaksi tidak ditemukan.");
 
       const details = await tx
         .select()
-        .from(mediasoftPenjualanDetail)
-        .where(eq(mediasoftPenjualanDetail.idPenjualan, id));
+        .from(outlixaPenjualanDetail)
+        .where(eq(outlixaPenjualanDetail.idPenjualan, id));
 
       // Kembalikan stok
       for (const d of details) {
         await tx
-          .update(mediasoftBarang)
-          .set({ stok: sql`${mediasoftBarang.stok} + ${d.qty}` })
-          .where(and(eq(mediasoftBarang.id, d.idBarang), eq(mediasoftBarang.idToko, tokoId)));
+          .update(outlixaBarang)
+          .set({ stok: sql`${outlixaBarang.stok} + ${d.qty}` })
+          .where(and(eq(outlixaBarang.id, d.idBarang), eq(outlixaBarang.idToko, tokoId)));
       }
-      await tx.delete(mediasoftPenjualan).where(eq(mediasoftPenjualan.id, id));
+      await tx.delete(outlixaPenjualan).where(eq(outlixaPenjualan.id, id));
     });
     return NextResponse.json({ ok: true });
   } catch (err) {

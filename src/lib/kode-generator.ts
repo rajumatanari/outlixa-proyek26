@@ -3,14 +3,14 @@ import moment from "moment-timezone";
 import { envPublik } from "@/config/env";
 import { db } from "@/lib/db";
 import {
-  mediasoftBarang,
-  mediasoftPembelian,
-  mediasoftPenjualan,
-  mediasoftPenyetokkan,
-  mediasoftSupplier,
-  mediasoftHistoriprintPemasukan,
-  mediasoftHistoriprintPengeluaran,
-  mediasoftHistoriprintGantishift,
+  outlixaBarang,
+  outlixaPembelian,
+  outlixaPenjualan,
+  outlixaPenyetokkan,
+  outlixaSupplier,
+  outlixaHistoriprintPemasukan,
+  outlixaHistoriprintPengeluaran,
+  outlixaHistoriprintGantishift,
 } from "@/drizzle/schema";
 
 const TZ = envPublik.NEXT_PUBLIC_TIMEZONE;
@@ -54,22 +54,22 @@ export async function nextKode(
 
   // Peta jenis -> kolom kd tabel terkait
   const kolom = {
-    jual: mediasoftPenjualan.kdTansaksiJual,
-    beli: mediasoftPembelian.kdTansaksiBeli,
-    sup: mediasoftSupplier.kdSuplier,
-    nyetok: mediasoftPenyetokkan.kdPenyetokkan,
-    print_masuk: mediasoftHistoriprintPemasukan.kdPrintMasuk,
-    print_keluar: mediasoftHistoriprintPengeluaran.kdPrintKeluar,
-    print_shift: mediasoftHistoriprintGantishift.kdPrintGantiShift,
+    jual: outlixaPenjualan.kdTansaksiJual,
+    beli: outlixaPembelian.kdTansaksiBeli,
+    sup: outlixaSupplier.kdSuplier,
+    nyetok: outlixaPenyetokkan.kdPenyetokkan,
+    print_masuk: outlixaHistoriprintPemasukan.kdPrintMasuk,
+    print_keluar: outlixaHistoriprintPengeluaran.kdPrintKeluar,
+    print_shift: outlixaHistoriprintGantishift.kdPrintGantiShift,
   }[jenis];
   const tabel = {
-    jual: mediasoftPenjualan,
-    beli: mediasoftPembelian,
-    sup: mediasoftSupplier,
-    nyetok: mediasoftPenyetokkan,
-    print_masuk: mediasoftHistoriprintPemasukan,
-    print_keluar: mediasoftHistoriprintPengeluaran,
-    print_shift: mediasoftHistoriprintGantishift,
+    jual: outlixaPenjualan,
+    beli: outlixaPembelian,
+    sup: outlixaSupplier,
+    nyetok: outlixaPenyetokkan,
+    print_masuk: outlixaHistoriprintPemasukan,
+    print_keluar: outlixaHistoriprintPengeluaran,
+    print_shift: outlixaHistoriprintGantishift,
   }[jenis];
 
   const rows = await db
@@ -88,9 +88,9 @@ export async function nextKode(
 /** Kode barang: BRG-{max+1} unik per toko. */
 export async function nextKodeBarang(idToko: number): Promise<string> {
   const rows = await db
-    .select({ kd: mediasoftBarang.kdBarang })
-    .from(mediasoftBarang)
-    .where(and(eq(mediasoftBarang.idToko, idToko), like(mediasoftBarang.kdBarang, "BRG-%")));
+    .select({ kd: outlixaBarang.kdBarang })
+    .from(outlixaBarang)
+    .where(and(eq(outlixaBarang.idToko, idToko), like(outlixaBarang.kdBarang, "BRG-%")));
 
   let max = 0;
   for (const r of rows) {

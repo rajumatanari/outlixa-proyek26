@@ -3,10 +3,10 @@ import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import moment from "moment-timezone";
 import { db } from "@/lib/db";
 import {
-  mediasoftIdentitas,
-  mediasoftPembelian,
-  mediasoftPenjualan,
-  mediasoftSupplier,
+  outlixaIdentitas,
+  outlixaPembelian,
+  outlixaPenjualan,
+  outlixaSupplier,
 } from "@/drizzle/schema";
 import { getSession } from "@/lib/auth";
 import { cekIzin } from "@/lib/menu";
@@ -41,11 +41,11 @@ export async function GET(
   }
 
   const isJual = jenis === "penjualan";
-  const tabel = isJual ? mediasoftPenjualan : mediasoftPembelian;
+  const tabel = isJual ? outlixaPenjualan : outlixaPembelian;
   const kolomTgl = tabel.tglWktTransaksi;
   const kolomTotal = isJual
-    ? mediasoftPenjualan.subTotal
-    : mediasoftPembelian.subTotal;
+    ? outlixaPenjualan.subTotal
+    : outlixaPembelian.subTotal;
 
   const sekarang = moment.tz(TZ);
 
@@ -99,30 +99,30 @@ export async function GET(
   const daftarRaw = isJual
     ? await db
         .select({
-          id: mediasoftPenjualan.id,
-          kode: mediasoftPenjualan.kdTansaksiJual,
-          tgl: mediasoftPenjualan.tglWktTransaksi,
-          totalQty: mediasoftPenjualan.totalQty,
-          subTotal: mediasoftPenjualan.subTotal,
-          pihak: mediasoftPenjualan.jenisPembayaran,
+          id: outlixaPenjualan.id,
+          kode: outlixaPenjualan.kdTansaksiJual,
+          tgl: outlixaPenjualan.tglWktTransaksi,
+          totalQty: outlixaPenjualan.totalQty,
+          subTotal: outlixaPenjualan.subTotal,
+          pihak: outlixaPenjualan.jenisPembayaran,
         })
-        .from(mediasoftPenjualan)
+        .from(outlixaPenjualan)
         .where(and(...kondisi))
-        .orderBy(desc(mediasoftPenjualan.tglWktTransaksi))
+        .orderBy(desc(outlixaPenjualan.tglWktTransaksi))
         .limit(300)
     : await db
         .select({
-          id: mediasoftPembelian.id,
-          kode: mediasoftPembelian.kdTansaksiBeli,
-          tgl: mediasoftPembelian.tglWktTransaksi,
-          totalQty: mediasoftPembelian.totalQty,
-          subTotal: mediasoftPembelian.subTotal,
-          pihak: sql<string>`coalesce(${mediasoftSupplier.namaSuplier}, 'Tanpa Supplier')`,
+          id: outlixaPembelian.id,
+          kode: outlixaPembelian.kdTansaksiBeli,
+          tgl: outlixaPembelian.tglWktTransaksi,
+          totalQty: outlixaPembelian.totalQty,
+          subTotal: outlixaPembelian.subTotal,
+          pihak: sql<string>`coalesce(${outlixaSupplier.namaSuplier}, 'Tanpa Supplier')`,
         })
-        .from(mediasoftPembelian)
-        .leftJoin(mediasoftSupplier, eq(mediasoftPembelian.idSuplier, mediasoftSupplier.id))
+        .from(outlixaPembelian)
+        .leftJoin(outlixaSupplier, eq(outlixaPembelian.idSuplier, outlixaSupplier.id))
         .where(and(...kondisi))
-        .orderBy(desc(mediasoftPembelian.tglWktTransaksi))
+        .orderBy(desc(outlixaPembelian.tglWktTransaksi))
         .limit(300);
 
   const daftar = daftarRaw.map((d) => ({
@@ -132,7 +132,7 @@ export async function GET(
 
   // Identitas toko untuk kop laporan cetak
   const identitas = (
-    await db.select().from(mediasoftIdentitas).where(eq(mediasoftIdentitas.idToko, tokoId))
+    await db.select().from(outlixaIdentitas).where(eq(outlixaIdentitas.idToko, tokoId))
   )[0];
 
   return NextResponse.json({

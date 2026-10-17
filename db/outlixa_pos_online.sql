@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Waktu pembuatan: 07 Sep 2026 pada 19.23
+-- Waktu pembuatan: 04 Okt 2026 pada 21.06
 -- Versi server: 10.11.18-MariaDB-log
 -- Versi PHP: 8.1.10
 
@@ -18,19 +18,19 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Basis data: `mediasoft_pos_online`
+-- Basis data: `outlixa_pos_online`
 --
-CREATE DATABASE IF NOT EXISTS `mediasoft_pos_online` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `mediasoft_pos_online`;
+CREATE DATABASE IF NOT EXISTS `outlixa_pos_online` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `outlixa_pos_online`;
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_barang`
+-- Struktur dari tabel `outlixa_barang`
 --
 
-DROP TABLE IF EXISTS `mediasoft_barang`;
-CREATE TABLE `mediasoft_barang` (
+DROP TABLE IF EXISTS `outlixa_barang`;
+CREATE TABLE `outlixa_barang` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `kd_barang` varchar(25) NOT NULL,
@@ -47,31 +47,31 @@ CREATE TABLE `mediasoft_barang` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_barang`
+-- Dumping data untuk tabel `outlixa_barang`
 --
 
-INSERT INTO `mediasoft_barang` (`id`, `id_toko`, `kd_barang`, `nama_barang`, `tgl_wkt_simpan`, `tgl_wkt_ubah`, `foto_barang`, `deskripsi_barang`, `nama_pengguna`, `stok`, `kd_satuan`, `jenis_transaksi`, `kd_kategori_barang`) VALUES
+INSERT INTO `outlixa_barang` (`id`, `id_toko`, `kd_barang`, `nama_barang`, `tgl_wkt_simpan`, `tgl_wkt_ubah`, `foto_barang`, `deskripsi_barang`, `nama_pengguna`, `stok`, `kd_satuan`, `jenis_transaksi`, `kd_kategori_barang`) VALUES
 (1, 1, 'BRG-0001', 'Indomie Goreng', '2026-08-22 04:13:24', '2026-08-22 04:13:24', NULL, NULL, 'Developer', 73, 1, 'INCOME', 1),
 (2, 1, 'BRG-0002', 'Susu Kotak 1L', '2026-08-22 05:53:19', '2026-08-22 05:53:19', 'barang/1-BRG-0002-1787377999776.png', NULL, 'Developer', 45, 1, 'INCOME', 1);
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_grup_pengguna`
+-- Struktur dari tabel `outlixa_grup_pengguna`
 --
 
-DROP TABLE IF EXISTS `mediasoft_grup_pengguna`;
-CREATE TABLE `mediasoft_grup_pengguna` (
+DROP TABLE IF EXISTS `outlixa_grup_pengguna`;
+CREATE TABLE `outlixa_grup_pengguna` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `nama_grup` varchar(50) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_grup_pengguna`
+-- Dumping data untuk tabel `outlixa_grup_pengguna`
 --
 
-INSERT INTO `mediasoft_grup_pengguna` (`id`, `id_toko`, `nama_grup`) VALUES
+INSERT INTO `outlixa_grup_pengguna` (`id`, `id_toko`, `nama_grup`) VALUES
 (2, 1, 'admin'),
 (1, 1, 'Developer'),
 (9, 1, 'Gudang'),
@@ -85,11 +85,11 @@ INSERT INTO `mediasoft_grup_pengguna` (`id`, `id_toko`, `nama_grup`) VALUES
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_grup_pengguna_hak_akses`
+-- Struktur dari tabel `outlixa_grup_pengguna_hak_akses`
 --
 
-DROP TABLE IF EXISTS `mediasoft_grup_pengguna_hak_akses`;
-CREATE TABLE `mediasoft_grup_pengguna_hak_akses` (
+DROP TABLE IF EXISTS `outlixa_grup_pengguna_hak_akses`;
+CREATE TABLE `outlixa_grup_pengguna_hak_akses` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `id_grup` bigint(20) NOT NULL,
@@ -101,10 +101,10 @@ CREATE TABLE `mediasoft_grup_pengguna_hak_akses` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_grup_pengguna_hak_akses`
+-- Dumping data untuk tabel `outlixa_grup_pengguna_hak_akses`
 --
 
-INSERT INTO `mediasoft_grup_pengguna_hak_akses` (`id`, `id_toko`, `id_grup`, `menu_code`, `tampil`, `simpan`, `ubah`, `hapus`) VALUES
+INSERT INTO `outlixa_grup_pengguna_hak_akses` (`id`, `id_toko`, `id_grup`, `menu_code`, `tampil`, `simpan`, `ubah`, `hapus`) VALUES
 (1, 1, 1, 'nav_dashboard', 'True', 'False', 'False', 'False'),
 (2, 1, 1, 'nav_barang', 'True', 'False', 'False', 'False'),
 (3, 1, 1, 'nav_kategori_barang', 'True', 'False', 'False', 'False'),
@@ -285,11 +285,11 @@ INSERT INTO `mediasoft_grup_pengguna_hak_akses` (`id`, `id_toko`, `id_grup`, `me
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_harga`
+-- Struktur dari tabel `outlixa_harga`
 --
 
-DROP TABLE IF EXISTS `mediasoft_harga`;
-CREATE TABLE `mediasoft_harga` (
+DROP TABLE IF EXISTS `outlixa_harga`;
+CREATE TABLE `outlixa_harga` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `id_barang` bigint(20) NOT NULL,
@@ -299,21 +299,21 @@ CREATE TABLE `mediasoft_harga` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_harga`
+-- Dumping data untuk tabel `outlixa_harga`
 --
 
-INSERT INTO `mediasoft_harga` (`id`, `id_toko`, `id_barang`, `harga_barang`, `potongan`, `harga_modal`) VALUES
+INSERT INTO `outlixa_harga` (`id`, `id_toko`, `id_barang`, `harga_barang`, `potongan`, `harga_modal`) VALUES
 (1, 1, 1, 4000.00, 5, 3000.00),
 (2, 1, 2, 15000.00, 0, 9000.00);
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_harga_temp`
+-- Struktur dari tabel `outlixa_harga_temp`
 --
 
-DROP TABLE IF EXISTS `mediasoft_harga_temp`;
-CREATE TABLE `mediasoft_harga_temp` (
+DROP TABLE IF EXISTS `outlixa_harga_temp`;
+CREATE TABLE `outlixa_harga_temp` (
   `kd_harga_temp` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `id_barang` bigint(20) NOT NULL,
@@ -327,11 +327,11 @@ CREATE TABLE `mediasoft_harga_temp` (
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_historiprint_gantishift`
+-- Struktur dari tabel `outlixa_historiprint_gantishift`
 --
 
-DROP TABLE IF EXISTS `mediasoft_historiprint_gantishift`;
-CREATE TABLE `mediasoft_historiprint_gantishift` (
+DROP TABLE IF EXISTS `outlixa_historiprint_gantishift`;
+CREATE TABLE `outlixa_historiprint_gantishift` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `tgl_wkt_print` datetime DEFAULT NULL,
@@ -340,10 +340,10 @@ CREATE TABLE `mediasoft_historiprint_gantishift` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_historiprint_gantishift`
+-- Dumping data untuk tabel `outlixa_historiprint_gantishift`
 --
 
-INSERT INTO `mediasoft_historiprint_gantishift` (`id`, `id_toko`, `tgl_wkt_print`, `username_print`, `kd_print_ganti_shift`) VALUES
+INSERT INTO `outlixa_historiprint_gantishift` (`id`, `id_toko`, `tgl_wkt_print`, `username_print`, `kd_print_ganti_shift`) VALUES
 (1, 1, '2026-08-22 05:53:54', 'Pemilik Toko Demo', 'PRN-S-2608-00001'),
 (2, 1, '2026-08-22 07:17:12', 'Pemilik Toko Demo', 'PRN-S-2608-00002'),
 (3, 1, '2026-08-22 07:17:12', 'Pemilik Toko Demo', 'PRN-S-2608-00003');
@@ -351,11 +351,11 @@ INSERT INTO `mediasoft_historiprint_gantishift` (`id`, `id_toko`, `tgl_wkt_print
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_historiprint_pemasukan`
+-- Struktur dari tabel `outlixa_historiprint_pemasukan`
 --
 
-DROP TABLE IF EXISTS `mediasoft_historiprint_pemasukan`;
-CREATE TABLE `mediasoft_historiprint_pemasukan` (
+DROP TABLE IF EXISTS `outlixa_historiprint_pemasukan`;
+CREATE TABLE `outlixa_historiprint_pemasukan` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `tgl_wkt_print` datetime DEFAULT NULL,
@@ -366,20 +366,20 @@ CREATE TABLE `mediasoft_historiprint_pemasukan` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_historiprint_pemasukan`
+-- Dumping data untuk tabel `outlixa_historiprint_pemasukan`
 --
 
-INSERT INTO `mediasoft_historiprint_pemasukan` (`id`, `id_toko`, `tgl_wkt_print`, `username_print`, `kd_print_masuk`, `dari_tanggal`, `sampai_tanggal`) VALUES
+INSERT INTO `outlixa_historiprint_pemasukan` (`id`, `id_toko`, `tgl_wkt_print`, `username_print`, `kd_print_masuk`, `dari_tanggal`, `sampai_tanggal`) VALUES
 (1, 1, '2026-08-22 05:53:54', 'Pemilik Toko Demo', 'PRN-M-2608-00001', '2026-08-01', '2026-08-22');
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_historiprint_pengeluaran`
+-- Struktur dari tabel `outlixa_historiprint_pengeluaran`
 --
 
-DROP TABLE IF EXISTS `mediasoft_historiprint_pengeluaran`;
-CREATE TABLE `mediasoft_historiprint_pengeluaran` (
+DROP TABLE IF EXISTS `outlixa_historiprint_pengeluaran`;
+CREATE TABLE `outlixa_historiprint_pengeluaran` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `tgl_wkt_print` datetime DEFAULT NULL,
@@ -392,11 +392,11 @@ CREATE TABLE `mediasoft_historiprint_pengeluaran` (
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_histori_harga`
+-- Struktur dari tabel `outlixa_histori_harga`
 --
 
-DROP TABLE IF EXISTS `mediasoft_histori_harga`;
-CREATE TABLE `mediasoft_histori_harga` (
+DROP TABLE IF EXISTS `outlixa_histori_harga`;
+CREATE TABLE `outlixa_histori_harga` (
   `kd_histori_harga` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `id_barang` bigint(20) NOT NULL,
@@ -407,21 +407,21 @@ CREATE TABLE `mediasoft_histori_harga` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_histori_harga`
+-- Dumping data untuk tabel `outlixa_histori_harga`
 --
 
-INSERT INTO `mediasoft_histori_harga` (`kd_histori_harga`, `id_toko`, `id_barang`, `tgl_penetappan`, `harga_modal`, `harga_jual`, `disc`) VALUES
+INSERT INTO `outlixa_histori_harga` (`kd_histori_harga`, `id_toko`, `id_barang`, `tgl_penetappan`, `harga_modal`, `harga_jual`, `disc`) VALUES
 (1, 1, 1, '2026-08-22 05:10:52', 3000.00, 4000.00, 5),
 (2, 1, 2, '2026-08-22 07:09:34', 0.00, 15000.00, 0);
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_identitas`
+-- Struktur dari tabel `outlixa_identitas`
 --
 
-DROP TABLE IF EXISTS `mediasoft_identitas`;
-CREATE TABLE `mediasoft_identitas` (
+DROP TABLE IF EXISTS `outlixa_identitas`;
+CREATE TABLE `outlixa_identitas` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `namatoko` varchar(255) NOT NULL,
@@ -432,41 +432,41 @@ CREATE TABLE `mediasoft_identitas` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_identitas`
+-- Dumping data untuk tabel `outlixa_identitas`
 --
 
-INSERT INTO `mediasoft_identitas` (`id`, `id_toko`, `namatoko`, `alamattoko`, `nomortelptoko`, `nomorwaowner`, `alamatemailowner`) VALUES
+INSERT INTO `outlixa_identitas` (`id`, `id_toko`, `namatoko`, `alamattoko`, `nomortelptoko`, `nomorwaowner`, `alamatemailowner`) VALUES
 (1, 2, 'Toko Uji Coba Riko', NULL, NULL, NULL, 'uji@rikotest.com'),
-(2, 1, 'Toko Demo MediaSoft Jaya', NULL, NULL, NULL, 'demo@mediasoft.test');
+(2, 1, 'Toko Demo Outlixa Jaya', NULL, NULL, NULL, 'demo@outlixa.test');
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_kategori_barang`
+-- Struktur dari tabel `outlixa_kategori_barang`
 --
 
-DROP TABLE IF EXISTS `mediasoft_kategori_barang`;
-CREATE TABLE `mediasoft_kategori_barang` (
+DROP TABLE IF EXISTS `outlixa_kategori_barang`;
+CREATE TABLE `outlixa_kategori_barang` (
   `kd_kategori_barang` int(11) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `kategori_barang` varchar(50) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_kategori_barang`
+-- Dumping data untuk tabel `outlixa_kategori_barang`
 --
 
-INSERT INTO `mediasoft_kategori_barang` (`kd_kategori_barang`, `id_toko`, `kategori_barang`) VALUES
+INSERT INTO `outlixa_kategori_barang` (`kd_kategori_barang`, `id_toko`, `kategori_barang`) VALUES
 (1, 1, 'Makanan');
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_pembelian`
+-- Struktur dari tabel `outlixa_pembelian`
 --
 
-DROP TABLE IF EXISTS `mediasoft_pembelian`;
-CREATE TABLE `mediasoft_pembelian` (
+DROP TABLE IF EXISTS `outlixa_pembelian`;
+CREATE TABLE `outlixa_pembelian` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `kd_tansaksi_beli` varchar(50) NOT NULL,
@@ -481,21 +481,21 @@ CREATE TABLE `mediasoft_pembelian` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_pembelian`
+-- Dumping data untuk tabel `outlixa_pembelian`
 --
 
-INSERT INTO `mediasoft_pembelian` (`id`, `id_toko`, `kd_tansaksi_beli`, `tgl_wkt_transaksi`, `deskripsi`, `id_suplier`, `username_transaksi`, `total_qty`, `sub_total`, `yang_dibayar`, `kembalian`) VALUES
+INSERT INTO `outlixa_pembelian` (`id`, `id_toko`, `kd_tansaksi_beli`, `tgl_wkt_transaksi`, `deskripsi`, `id_suplier`, `username_transaksi`, `total_qty`, `sub_total`, `yang_dibayar`, `kembalian`) VALUES
 (1, 1, 'BELI-2608-00001', '2026-08-22 04:53:42', NULL, 1, 'Developer', 20, 60000.00, 60000.00, 0.00),
 (2, 1, 'BELI-2608-00002', '2026-08-22 07:10:39', NULL, 1, 'Developer', 10, 90000.00, 90000.00, 0.00);
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_pembelian_detail`
+-- Struktur dari tabel `outlixa_pembelian_detail`
 --
 
-DROP TABLE IF EXISTS `mediasoft_pembelian_detail`;
-CREATE TABLE `mediasoft_pembelian_detail` (
+DROP TABLE IF EXISTS `outlixa_pembelian_detail`;
+CREATE TABLE `outlixa_pembelian_detail` (
   `kd_trans_beli_detail` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `id_pembelian` bigint(20) NOT NULL,
@@ -512,21 +512,21 @@ CREATE TABLE `mediasoft_pembelian_detail` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_pembelian_detail`
+-- Dumping data untuk tabel `outlixa_pembelian_detail`
 --
 
-INSERT INTO `mediasoft_pembelian_detail` (`kd_trans_beli_detail`, `id_toko`, `id_pembelian`, `kd_tansaksi_beli`, `id_barang`, `kd_barang`, `harga_beli`, `qty`, `disc`, `harga_disc`, `total_harga_beli`, `nama_pengguna`, `tgl_waktu_input`) VALUES
+INSERT INTO `outlixa_pembelian_detail` (`kd_trans_beli_detail`, `id_toko`, `id_pembelian`, `kd_tansaksi_beli`, `id_barang`, `kd_barang`, `harga_beli`, `qty`, `disc`, `harga_disc`, `total_harga_beli`, `nama_pengguna`, `tgl_waktu_input`) VALUES
 (1, 1, 1, 'BELI-2608-00001', 1, NULL, 3000.00, 20, 0, 0.00, 60000.00, 'Developer', '2026-08-22 04:53:42'),
 (2, 1, 2, 'BELI-2608-00002', 2, NULL, 9000.00, 10, 0, 0.00, 90000.00, 'Developer', '2026-08-22 07:10:39');
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_pengguna`
+-- Struktur dari tabel `outlixa_pengguna`
 --
 
-DROP TABLE IF EXISTS `mediasoft_pengguna`;
-CREATE TABLE `mediasoft_pengguna` (
+DROP TABLE IF EXISTS `outlixa_pengguna`;
+CREATE TABLE `outlixa_pengguna` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `nama_pengguna` varchar(50) NOT NULL,
@@ -541,10 +541,10 @@ CREATE TABLE `mediasoft_pengguna` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_pengguna`
+-- Dumping data untuk tabel `outlixa_pengguna`
 --
 
-INSERT INTO `mediasoft_pengguna` (`id`, `id_toko`, `nama_pengguna`, `email`, `kata_sandi`, `nama_lengkap`, `grup`, `tgl_wkt_simpan`, `tgl_wkt_edit`, `status_user`, `terakhir_login`) VALUES
+INSERT INTO `outlixa_pengguna` (`id`, `id_toko`, `nama_pengguna`, `email`, `kata_sandi`, `nama_lengkap`, `grup`, `tgl_wkt_simpan`, `tgl_wkt_edit`, `status_user`, `terakhir_login`) VALUES
 (1, 1, 'owner', 'owner@toko-demo.test', '$2b$10$xYgwmVl6BYpZks5gpGUovuWuOu250hIf4Chkh0Y5upw72cJ0kqeGW', 'Pemilik Toko Demo', 'Developer', '2026-08-22 00:45:22', NULL, 'Aktif', '2026-08-22 07:19:13'),
 (2, 2, 'owner', 'uji@rikotest.com', '$2b$10$/Z7e4IkIadR1mcbmfDct4OkiMDxGvwHjV4kPnch5ngnJ8/Jsv3ruy', 'Riko Tester', 'Developer', '2026-08-22 01:25:35', NULL, 'Aktif', '2026-08-22 06:42:55'),
 (3, 1, 'sari', 'sari@toko-demo.test', '$2b$10$b.42.YY1AxfdQCycVTm8b.c3kcSPPakbDYZxIRSrve68JqvnxTawK', 'Sari Kasir', 'KASIR', '2026-08-22 06:42:15', NULL, 'Aktif', NULL);
@@ -552,11 +552,11 @@ INSERT INTO `mediasoft_pengguna` (`id`, `id_toko`, `nama_pengguna`, `email`, `ka
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_pengguna_hak_akses`
+-- Struktur dari tabel `outlixa_pengguna_hak_akses`
 --
 
-DROP TABLE IF EXISTS `mediasoft_pengguna_hak_akses`;
-CREATE TABLE `mediasoft_pengguna_hak_akses` (
+DROP TABLE IF EXISTS `outlixa_pengguna_hak_akses`;
+CREATE TABLE `outlixa_pengguna_hak_akses` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `id_pengguna` bigint(20) NOT NULL,
@@ -567,11 +567,11 @@ CREATE TABLE `mediasoft_pengguna_hak_akses` (
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_penjualan`
+-- Struktur dari tabel `outlixa_penjualan`
 --
 
-DROP TABLE IF EXISTS `mediasoft_penjualan`;
-CREATE TABLE `mediasoft_penjualan` (
+DROP TABLE IF EXISTS `outlixa_penjualan`;
+CREATE TABLE `outlixa_penjualan` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `kd_tansaksi_jual` varchar(25) NOT NULL,
@@ -586,20 +586,20 @@ CREATE TABLE `mediasoft_penjualan` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_penjualan`
+-- Dumping data untuk tabel `outlixa_penjualan`
 --
 
-INSERT INTO `mediasoft_penjualan` (`id`, `id_toko`, `kd_tansaksi_jual`, `tgl_wkt_transaksi`, `deskripsi`, `username_transaksi`, `total_qty`, `sub_total`, `yang_dibayar`, `kembalian`, `jenis_pembayaran`) VALUES
+INSERT INTO `outlixa_penjualan` (`id`, `id_toko`, `kd_tansaksi_jual`, `tgl_wkt_transaksi`, `deskripsi`, `username_transaksi`, `total_qty`, `sub_total`, `yang_dibayar`, `kembalian`, `jenis_pembayaran`) VALUES
 (2, 1, 'JUAL-2608-00002', '2026-08-22 04:54:30', NULL, 'Developer', 2, 7000.00, 10000.00, 3000.00, 'TUNAI');
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_penjualan_detail`
+-- Struktur dari tabel `outlixa_penjualan_detail`
 --
 
-DROP TABLE IF EXISTS `mediasoft_penjualan_detail`;
-CREATE TABLE `mediasoft_penjualan_detail` (
+DROP TABLE IF EXISTS `outlixa_penjualan_detail`;
+CREATE TABLE `outlixa_penjualan_detail` (
   `kd_trans_jual_detail` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `id_penjualan` bigint(20) NOT NULL,
@@ -617,10 +617,10 @@ CREATE TABLE `mediasoft_penjualan_detail` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_penjualan_detail`
+-- Dumping data untuk tabel `outlixa_penjualan_detail`
 --
 
-INSERT INTO `mediasoft_penjualan_detail` (`kd_trans_jual_detail`, `id_toko`, `id_penjualan`, `kd_tansaksi_jual`, `id_barang`, `kd_barang`, `harga_modal`, `harga_jual`, `qty`, `disc`, `harga_disc`, `total_harga_jual`, `nama_pengguna`, `tgl_waktu_input`) VALUES
+INSERT INTO `outlixa_penjualan_detail` (`kd_trans_jual_detail`, `id_toko`, `id_penjualan`, `kd_tansaksi_jual`, `id_barang`, `kd_barang`, `harga_modal`, `harga_jual`, `qty`, `disc`, `harga_disc`, `total_harga_jual`, `nama_pengguna`, `tgl_waktu_input`) VALUES
 (1, 1, 1, 'JUAL-2608-00001', 1, NULL, 0.00, 0.00, 3, 10, 0.00, 0.00, 'Developer', '2026-08-22 04:53:42'),
 (2, 1, 2, 'JUAL-2608-00002', 1, NULL, 0.00, 3500.00, 2, 0, 0.00, 7000.00, 'Developer', '2026-08-22 04:54:30'),
 (3, 1, 3, 'JUAL-2608-00003', 2, NULL, 0.00, 15000.00, 3, 10, 4500.00, 40500.00, 'Developer', '2026-08-22 07:10:38');
@@ -628,11 +628,11 @@ INSERT INTO `mediasoft_penjualan_detail` (`kd_trans_jual_detail`, `id_toko`, `id
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_penyetokkan`
+-- Struktur dari tabel `outlixa_penyetokkan`
 --
 
-DROP TABLE IF EXISTS `mediasoft_penyetokkan`;
-CREATE TABLE `mediasoft_penyetokkan` (
+DROP TABLE IF EXISTS `outlixa_penyetokkan`;
+CREATE TABLE `outlixa_penyetokkan` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `kd_penyetokkan` varchar(50) NOT NULL,
@@ -642,10 +642,10 @@ CREATE TABLE `mediasoft_penyetokkan` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_penyetokkan`
+-- Dumping data untuk tabel `outlixa_penyetokkan`
 --
 
-INSERT INTO `mediasoft_penyetokkan` (`id`, `id_toko`, `kd_penyetokkan`, `tgl_wkt_nyetok`, `username_nyetok`, `total_inputan_nyetok`) VALUES
+INSERT INTO `outlixa_penyetokkan` (`id`, `id_toko`, `kd_penyetokkan`, `tgl_wkt_nyetok`, `username_nyetok`, `total_inputan_nyetok`) VALUES
 (1, 1, 'NYETOK-2608-00001', '2026-08-22 04:53:42', 'Developer', 5),
 (6, 1, 'NYETOK-2608-00002', '2026-08-22 07:17:12', 'Developer', 2),
 (7, 1, 'NYETOK-2608-00003', '2026-08-22 07:17:12', 'Developer', 3);
@@ -653,11 +653,11 @@ INSERT INTO `mediasoft_penyetokkan` (`id`, `id_toko`, `kd_penyetokkan`, `tgl_wkt
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_penyetokkan_detail`
+-- Struktur dari tabel `outlixa_penyetokkan_detail`
 --
 
-DROP TABLE IF EXISTS `mediasoft_penyetokkan_detail`;
-CREATE TABLE `mediasoft_penyetokkan_detail` (
+DROP TABLE IF EXISTS `outlixa_penyetokkan_detail`;
+CREATE TABLE `outlixa_penyetokkan_detail` (
   `kd_nyetok_detail` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `id_penyetokkan` bigint(20) NOT NULL,
@@ -672,10 +672,10 @@ CREATE TABLE `mediasoft_penyetokkan_detail` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_penyetokkan_detail`
+-- Dumping data untuk tabel `outlixa_penyetokkan_detail`
 --
 
-INSERT INTO `mediasoft_penyetokkan_detail` (`kd_nyetok_detail`, `id_toko`, `id_penyetokkan`, `kd_penyetokkan`, `id_barang`, `kd_barang`, `qty`, `stok_tersisa`, `total_stok`, `nama_pengguna`, `tgl_wkt_input`) VALUES
+INSERT INTO `outlixa_penyetokkan_detail` (`kd_nyetok_detail`, `id_toko`, `id_penyetokkan`, `kd_penyetokkan`, `id_barang`, `kd_barang`, `qty`, `stok_tersisa`, `total_stok`, `nama_pengguna`, `tgl_wkt_input`) VALUES
 (1, 1, 1, 'NYETOK-2608-00001', 1, NULL, 5, 67, 72, 'Developer', '2026-08-22 04:53:42'),
 (2, 1, 6, 'NYETOK-2608-00002', 2, NULL, 2, 40, 42, 'Developer', '2026-08-22 07:17:12'),
 (3, 1, 7, 'NYETOK-2608-00003', 2, NULL, 3, 42, 45, 'Developer', '2026-08-22 07:17:12');
@@ -683,32 +683,32 @@ INSERT INTO `mediasoft_penyetokkan_detail` (`kd_nyetok_detail`, `id_toko`, `id_p
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_satuan`
+-- Struktur dari tabel `outlixa_satuan`
 --
 
-DROP TABLE IF EXISTS `mediasoft_satuan`;
-CREATE TABLE `mediasoft_satuan` (
+DROP TABLE IF EXISTS `outlixa_satuan`;
+CREATE TABLE `outlixa_satuan` (
   `kd_satuan` int(11) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `nama_satuan` varchar(30) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_satuan`
+-- Dumping data untuk tabel `outlixa_satuan`
 --
 
-INSERT INTO `mediasoft_satuan` (`kd_satuan`, `id_toko`, `nama_satuan`) VALUES
+INSERT INTO `outlixa_satuan` (`kd_satuan`, `id_toko`, `nama_satuan`) VALUES
 (1, 1, 'Pcs'),
 (3, 1, 'Probe');
 
 -- --------------------------------------------------------
 
 --
--- Struktur dari tabel `mediasoft_supplier`
+-- Struktur dari tabel `outlixa_supplier`
 --
 
-DROP TABLE IF EXISTS `mediasoft_supplier`;
-CREATE TABLE `mediasoft_supplier` (
+DROP TABLE IF EXISTS `outlixa_supplier`;
+CREATE TABLE `outlixa_supplier` (
   `id` bigint(20) NOT NULL,
   `id_toko` bigint(20) NOT NULL,
   `kd_suplier` varchar(50) NOT NULL,
@@ -721,10 +721,10 @@ CREATE TABLE `mediasoft_supplier` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data untuk tabel `mediasoft_supplier`
+-- Dumping data untuk tabel `outlixa_supplier`
 --
 
-INSERT INTO `mediasoft_supplier` (`id`, `id_toko`, `kd_suplier`, `nama_suplier`, `alamat_suplier`, `no_telp_hp`, `tgl_wkt_simpan`, `tgl_wkt_edit`, `nama_pengguna`) VALUES
+INSERT INTO `outlixa_supplier` (`id`, `id_toko`, `kd_suplier`, `nama_suplier`, `alamat_suplier`, `no_telp_hp`, `tgl_wkt_simpan`, `tgl_wkt_edit`, `nama_pengguna`) VALUES
 (1, 1, 'SUP-2608-00001', 'CV Sumber Makmur', 'Jl. Industri No.5', '081234567890', '2026-08-22 04:13:02', NULL, 'Developer');
 
 -- --------------------------------------------------------
@@ -748,7 +748,7 @@ CREATE TABLE `saas_admin_platform` (
 --
 
 INSERT INTO `saas_admin_platform` (`id`, `nama`, `email`, `kata_sandi`, `status_aktif`, `dibuat_pada`) VALUES
-(1, 'Super Admin Platform', 'superadmin@mediasoft.test', '$2b$10$gLDKkw0WLw1LaJU81YNo1ujwcSEzD.gD8Rm7mL.gCTNMHfRwU88Xu', 1, '2026-08-22 00:58:07');
+(1, 'Super Admin Platform', 'superadmin@outlixa.test', '$2b$10$gLDKkw0WLw1LaJU81YNo1ujwcSEzD.gD8Rm7mL.gCTNMHfRwU88Xu', 1, '2026-08-22 00:58:07');
 
 -- --------------------------------------------------------
 
@@ -827,9 +827,9 @@ CREATE TABLE `saas_log_aktivitas` (
 --
 
 INSERT INTO `saas_log_aktivitas` (`id`, `id_toko`, `actor`, `aksi`, `detail`, `created_at`) VALUES
-(1, NULL, 'superadmin@mediasoft.test', 'REKENING_TAMBAH', '{\"id\":2,\"bank\":\"BCA\"}', '2026-08-22 06:21:05'),
-(2, 1, 'superadmin@mediasoft.test', 'INVOICE_GENERATE', '{\"nomorInvoice\":\"INV-202608-0001\",\"total\":99000,\"sudahAda\":false,\"periode\":\"2026-08\"}', '2026-08-22 06:21:05'),
-(3, 1, 'superadmin@mediasoft.test', 'INVOICE_VERIFIKASI', '{\"invoice\":\"INV-202608-0001\",\"perpanjangSampai\":\"2026-10-05\"}', '2026-08-22 06:21:06');
+(1, NULL, 'superadmin@outlixa.test', 'REKENING_TAMBAH', '{\"id\":2,\"bank\":\"BCA\"}', '2026-08-22 06:21:05'),
+(2, 1, 'superadmin@outlixa.test', 'INVOICE_GENERATE', '{\"nomorInvoice\":\"INV-202608-0001\",\"total\":99000,\"sudahAda\":false,\"periode\":\"2026-08\"}', '2026-08-22 06:21:05'),
+(3, 1, 'superadmin@outlixa.test', 'INVOICE_VERIFIKASI', '{\"invoice\":\"INV-202608-0001\",\"perpanjangSampai\":\"2026-10-05\"}', '2026-08-22 06:21:06');
 
 -- --------------------------------------------------------
 
@@ -921,8 +921,8 @@ CREATE TABLE `saas_rekening` (
 --
 
 INSERT INTO `saas_rekening` (`id`, `nama_bank`, `no_rekening`, `atas_nama`, `is_active`) VALUES
-(1, 'BCA', '0000000000', 'MediaSoft Solusindo', 0),
-(2, 'BCA', '1234567890', 'MediaSoft Solusindo', 1);
+(1, 'BCA', '0000000000', 'Outlixa Solusindo', 0),
+(2, 'BCA', '1234567890', 'Outlixa Solusindo', 1);
 
 -- --------------------------------------------------------
 
@@ -948,7 +948,7 @@ CREATE TABLE `saas_toko` (
 --
 
 INSERT INTO `saas_toko` (`id`, `slug`, `nama_toko`, `email_owner`, `telepon`, `alamat`, `status`, `trial_sampai`, `dibuat_pada`) VALUES
-(1, 'toko-demo', 'Toko Demo MediaSoft', 'demo@mediasoft.test', '081234567890', 'Jl. Contoh No. 1, Jakarta', 'AKTIF', '2026-09-05 00:45:22', '2026-08-22 00:45:22'),
+(1, 'toko-demo', 'Toko Demo Outlixa', 'demo@outlixa.test', '081234567890', 'Jl. Contoh No. 1, Jakarta', 'AKTIF', '2026-09-05 00:45:22', '2026-08-22 00:45:22'),
 (2, 'toko-uji-coba-riko', 'Toko Uji Coba Riko', 'uji@rikotest.com', NULL, NULL, 'TRIAL', '2026-09-05 01:25:35', '2026-08-22 01:25:35');
 
 --
@@ -956,144 +956,144 @@ INSERT INTO `saas_toko` (`id`, `slug`, `nama_toko`, `email_owner`, `telepon`, `a
 --
 
 --
--- Indeks untuk tabel `mediasoft_barang`
+-- Indeks untuk tabel `outlixa_barang`
 --
-ALTER TABLE `mediasoft_barang`
+ALTER TABLE `outlixa_barang`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_barang_toko_kd` (`id_toko`,`kd_barang`);
 
 --
--- Indeks untuk tabel `mediasoft_grup_pengguna`
+-- Indeks untuk tabel `outlixa_grup_pengguna`
 --
-ALTER TABLE `mediasoft_grup_pengguna`
+ALTER TABLE `outlixa_grup_pengguna`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_grup_toko_nama` (`id_toko`,`nama_grup`);
 
 --
--- Indeks untuk tabel `mediasoft_grup_pengguna_hak_akses`
+-- Indeks untuk tabel `outlixa_grup_pengguna_hak_akses`
 --
-ALTER TABLE `mediasoft_grup_pengguna_hak_akses`
+ALTER TABLE `outlixa_grup_pengguna_hak_akses`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_grup_hak_akses` (`id_grup`,`menu_code`),
   ADD KEY `mediasoft_grup_pengguna_hak_akses_id_toko_saas_toko_id_fk` (`id_toko`);
 
 --
--- Indeks untuk tabel `mediasoft_harga`
+-- Indeks untuk tabel `outlixa_harga`
 --
-ALTER TABLE `mediasoft_harga`
+ALTER TABLE `outlixa_harga`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_harga_toko_barang` (`id_toko`,`id_barang`);
 
 --
--- Indeks untuk tabel `mediasoft_harga_temp`
+-- Indeks untuk tabel `outlixa_harga_temp`
 --
-ALTER TABLE `mediasoft_harga_temp`
+ALTER TABLE `outlixa_harga_temp`
   ADD PRIMARY KEY (`kd_harga_temp`);
 
 --
--- Indeks untuk tabel `mediasoft_historiprint_gantishift`
+-- Indeks untuk tabel `outlixa_historiprint_gantishift`
 --
-ALTER TABLE `mediasoft_historiprint_gantishift`
+ALTER TABLE `outlixa_historiprint_gantishift`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_print_shift_toko_kd` (`id_toko`,`kd_print_ganti_shift`);
 
 --
--- Indeks untuk tabel `mediasoft_historiprint_pemasukan`
+-- Indeks untuk tabel `outlixa_historiprint_pemasukan`
 --
-ALTER TABLE `mediasoft_historiprint_pemasukan`
+ALTER TABLE `outlixa_historiprint_pemasukan`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_print_masuk_toko_kd` (`id_toko`,`kd_print_masuk`);
 
 --
--- Indeks untuk tabel `mediasoft_historiprint_pengeluaran`
+-- Indeks untuk tabel `outlixa_historiprint_pengeluaran`
 --
-ALTER TABLE `mediasoft_historiprint_pengeluaran`
+ALTER TABLE `outlixa_historiprint_pengeluaran`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_print_keluar_toko_kd` (`id_toko`,`kd_print_keluar`);
 
 --
--- Indeks untuk tabel `mediasoft_histori_harga`
+-- Indeks untuk tabel `outlixa_histori_harga`
 --
-ALTER TABLE `mediasoft_histori_harga`
+ALTER TABLE `outlixa_histori_harga`
   ADD PRIMARY KEY (`kd_histori_harga`);
 
 --
--- Indeks untuk tabel `mediasoft_identitas`
+-- Indeks untuk tabel `outlixa_identitas`
 --
-ALTER TABLE `mediasoft_identitas`
+ALTER TABLE `outlixa_identitas`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_identitas_toko` (`id_toko`);
 
 --
--- Indeks untuk tabel `mediasoft_kategori_barang`
+-- Indeks untuk tabel `outlixa_kategori_barang`
 --
-ALTER TABLE `mediasoft_kategori_barang`
+ALTER TABLE `outlixa_kategori_barang`
   ADD PRIMARY KEY (`kd_kategori_barang`);
 
 --
--- Indeks untuk tabel `mediasoft_pembelian`
+-- Indeks untuk tabel `outlixa_pembelian`
 --
-ALTER TABLE `mediasoft_pembelian`
+ALTER TABLE `outlixa_pembelian`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_pembelian_toko_kd` (`id_toko`,`kd_tansaksi_beli`);
 
 --
--- Indeks untuk tabel `mediasoft_pembelian_detail`
+-- Indeks untuk tabel `outlixa_pembelian_detail`
 --
-ALTER TABLE `mediasoft_pembelian_detail`
+ALTER TABLE `outlixa_pembelian_detail`
   ADD PRIMARY KEY (`kd_trans_beli_detail`);
 
 --
--- Indeks untuk tabel `mediasoft_pengguna`
+-- Indeks untuk tabel `outlixa_pengguna`
 --
-ALTER TABLE `mediasoft_pengguna`
+ALTER TABLE `outlixa_pengguna`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_pengguna_email` (`email`),
   ADD UNIQUE KEY `uq_pengguna_toko_nama` (`id_toko`,`nama_pengguna`);
 
 --
--- Indeks untuk tabel `mediasoft_pengguna_hak_akses`
+-- Indeks untuk tabel `outlixa_pengguna_hak_akses`
 --
-ALTER TABLE `mediasoft_pengguna_hak_akses`
+ALTER TABLE `outlixa_pengguna_hak_akses`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_pengguna_hak` (`id_pengguna`,`kd_hak`);
 
 --
--- Indeks untuk tabel `mediasoft_penjualan`
+-- Indeks untuk tabel `outlixa_penjualan`
 --
-ALTER TABLE `mediasoft_penjualan`
+ALTER TABLE `outlixa_penjualan`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_penjualan_toko_kd` (`id_toko`,`kd_tansaksi_jual`);
 
 --
--- Indeks untuk tabel `mediasoft_penjualan_detail`
+-- Indeks untuk tabel `outlixa_penjualan_detail`
 --
-ALTER TABLE `mediasoft_penjualan_detail`
+ALTER TABLE `outlixa_penjualan_detail`
   ADD PRIMARY KEY (`kd_trans_jual_detail`);
 
 --
--- Indeks untuk tabel `mediasoft_penyetokkan`
+-- Indeks untuk tabel `outlixa_penyetokkan`
 --
-ALTER TABLE `mediasoft_penyetokkan`
+ALTER TABLE `outlixa_penyetokkan`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_nyetok_toko_kd` (`id_toko`,`kd_penyetokkan`);
 
 --
--- Indeks untuk tabel `mediasoft_penyetokkan_detail`
+-- Indeks untuk tabel `outlixa_penyetokkan_detail`
 --
-ALTER TABLE `mediasoft_penyetokkan_detail`
+ALTER TABLE `outlixa_penyetokkan_detail`
   ADD PRIMARY KEY (`kd_nyetok_detail`);
 
 --
--- Indeks untuk tabel `mediasoft_satuan`
+-- Indeks untuk tabel `outlixa_satuan`
 --
-ALTER TABLE `mediasoft_satuan`
+ALTER TABLE `outlixa_satuan`
   ADD PRIMARY KEY (`kd_satuan`);
 
 --
--- Indeks untuk tabel `mediasoft_supplier`
+-- Indeks untuk tabel `outlixa_supplier`
 --
-ALTER TABLE `mediasoft_supplier`
+ALTER TABLE `outlixa_supplier`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_supplier_toko_kd` (`id_toko`,`kd_suplier`);
 
@@ -1158,129 +1158,129 @@ ALTER TABLE `saas_toko`
 --
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_barang`
+-- AUTO_INCREMENT untuk tabel `outlixa_barang`
 --
-ALTER TABLE `mediasoft_barang`
+ALTER TABLE `outlixa_barang`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_grup_pengguna`
+-- AUTO_INCREMENT untuk tabel `outlixa_grup_pengguna`
 --
-ALTER TABLE `mediasoft_grup_pengguna`
+ALTER TABLE `outlixa_grup_pengguna`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_grup_pengguna_hak_akses`
+-- AUTO_INCREMENT untuk tabel `outlixa_grup_pengguna_hak_akses`
 --
-ALTER TABLE `mediasoft_grup_pengguna_hak_akses`
+ALTER TABLE `outlixa_grup_pengguna_hak_akses`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=177;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_harga`
+-- AUTO_INCREMENT untuk tabel `outlixa_harga`
 --
-ALTER TABLE `mediasoft_harga`
+ALTER TABLE `outlixa_harga`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_harga_temp`
+-- AUTO_INCREMENT untuk tabel `outlixa_harga_temp`
 --
-ALTER TABLE `mediasoft_harga_temp`
+ALTER TABLE `outlixa_harga_temp`
   MODIFY `kd_harga_temp` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_historiprint_gantishift`
+-- AUTO_INCREMENT untuk tabel `outlixa_historiprint_gantishift`
 --
-ALTER TABLE `mediasoft_historiprint_gantishift`
+ALTER TABLE `outlixa_historiprint_gantishift`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_historiprint_pemasukan`
+-- AUTO_INCREMENT untuk tabel `outlixa_historiprint_pemasukan`
 --
-ALTER TABLE `mediasoft_historiprint_pemasukan`
+ALTER TABLE `outlixa_historiprint_pemasukan`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_historiprint_pengeluaran`
+-- AUTO_INCREMENT untuk tabel `outlixa_historiprint_pengeluaran`
 --
-ALTER TABLE `mediasoft_historiprint_pengeluaran`
+ALTER TABLE `outlixa_historiprint_pengeluaran`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_histori_harga`
+-- AUTO_INCREMENT untuk tabel `outlixa_histori_harga`
 --
-ALTER TABLE `mediasoft_histori_harga`
+ALTER TABLE `outlixa_histori_harga`
   MODIFY `kd_histori_harga` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_identitas`
+-- AUTO_INCREMENT untuk tabel `outlixa_identitas`
 --
-ALTER TABLE `mediasoft_identitas`
+ALTER TABLE `outlixa_identitas`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_kategori_barang`
+-- AUTO_INCREMENT untuk tabel `outlixa_kategori_barang`
 --
-ALTER TABLE `mediasoft_kategori_barang`
+ALTER TABLE `outlixa_kategori_barang`
   MODIFY `kd_kategori_barang` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_pembelian`
+-- AUTO_INCREMENT untuk tabel `outlixa_pembelian`
 --
-ALTER TABLE `mediasoft_pembelian`
+ALTER TABLE `outlixa_pembelian`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_pembelian_detail`
+-- AUTO_INCREMENT untuk tabel `outlixa_pembelian_detail`
 --
-ALTER TABLE `mediasoft_pembelian_detail`
+ALTER TABLE `outlixa_pembelian_detail`
   MODIFY `kd_trans_beli_detail` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_pengguna`
+-- AUTO_INCREMENT untuk tabel `outlixa_pengguna`
 --
-ALTER TABLE `mediasoft_pengguna`
+ALTER TABLE `outlixa_pengguna`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_pengguna_hak_akses`
+-- AUTO_INCREMENT untuk tabel `outlixa_pengguna_hak_akses`
 --
-ALTER TABLE `mediasoft_pengguna_hak_akses`
+ALTER TABLE `outlixa_pengguna_hak_akses`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_penjualan`
+-- AUTO_INCREMENT untuk tabel `outlixa_penjualan`
 --
-ALTER TABLE `mediasoft_penjualan`
+ALTER TABLE `outlixa_penjualan`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_penjualan_detail`
+-- AUTO_INCREMENT untuk tabel `outlixa_penjualan_detail`
 --
-ALTER TABLE `mediasoft_penjualan_detail`
+ALTER TABLE `outlixa_penjualan_detail`
   MODIFY `kd_trans_jual_detail` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_penyetokkan`
+-- AUTO_INCREMENT untuk tabel `outlixa_penyetokkan`
 --
-ALTER TABLE `mediasoft_penyetokkan`
+ALTER TABLE `outlixa_penyetokkan`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_penyetokkan_detail`
+-- AUTO_INCREMENT untuk tabel `outlixa_penyetokkan_detail`
 --
-ALTER TABLE `mediasoft_penyetokkan_detail`
+ALTER TABLE `outlixa_penyetokkan_detail`
   MODIFY `kd_nyetok_detail` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_satuan`
+-- AUTO_INCREMENT untuk tabel `outlixa_satuan`
 --
-ALTER TABLE `mediasoft_satuan`
+ALTER TABLE `outlixa_satuan`
   MODIFY `kd_satuan` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT untuk tabel `mediasoft_supplier`
+-- AUTO_INCREMENT untuk tabel `outlixa_supplier`
 --
-ALTER TABLE `mediasoft_supplier`
+ALTER TABLE `outlixa_supplier`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
@@ -1336,21 +1336,21 @@ ALTER TABLE `saas_toko`
 --
 
 --
--- Ketidakleluasaan untuk tabel `mediasoft_barang`
+-- Ketidakleluasaan untuk tabel `outlixa_barang`
 --
-ALTER TABLE `mediasoft_barang`
+ALTER TABLE `outlixa_barang`
   ADD CONSTRAINT `mediasoft_barang_id_toko_saas_toko_id_fk` FOREIGN KEY (`id_toko`) REFERENCES `saas_toko` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION;
 
 --
--- Ketidakleluasaan untuk tabel `mediasoft_grup_pengguna`
+-- Ketidakleluasaan untuk tabel `outlixa_grup_pengguna`
 --
-ALTER TABLE `mediasoft_grup_pengguna`
+ALTER TABLE `outlixa_grup_pengguna`
   ADD CONSTRAINT `mediasoft_grup_pengguna_id_toko_saas_toko_id_fk` FOREIGN KEY (`id_toko`) REFERENCES `saas_toko` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION;
 
 --
--- Ketidakleluasaan untuk tabel `mediasoft_grup_pengguna_hak_akses`
+-- Ketidakleluasaan untuk tabel `outlixa_grup_pengguna_hak_akses`
 --
-ALTER TABLE `mediasoft_grup_pengguna_hak_akses`
+ALTER TABLE `outlixa_grup_pengguna_hak_akses`
   ADD CONSTRAINT `mediasoft_grup_pengguna_hak_akses_id_toko_saas_toko_id_fk` FOREIGN KEY (`id_toko`) REFERENCES `saas_toko` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION;
 
 --

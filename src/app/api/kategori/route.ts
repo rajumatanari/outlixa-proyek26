@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { mediasoftKategoriBarang } from "@/drizzle/schema";
+import { outlixaKategoriBarang } from "@/drizzle/schema";
 import { guardAksi, guardBaca } from "@/lib/api-guard";
 import { kategoriSchema } from "@/lib/validators/master";
 
@@ -13,9 +13,9 @@ export async function GET() {
   if (g.error) return g.error;
   const rows = await db
     .select()
-    .from(mediasoftKategoriBarang)
-    .where(eq(mediasoftKategoriBarang.idToko, g.tokoId!))
-    .orderBy(asc(mediasoftKategoriBarang.kategoriBarang));
+    .from(outlixaKategoriBarang)
+    .where(eq(outlixaKategoriBarang.idToko, g.tokoId!))
+    .orderBy(asc(outlixaKategoriBarang.kategoriBarang));
   return NextResponse.json({ ok: true, data: rows });
 }
 
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     );
   }
-  await db.insert(mediasoftKategoriBarang).values({
+  await db.insert(outlixaKategoriBarang).values({
     idToko: g.tokoId!,
     kategoriBarang: p.data.kategoriBarang,
   });
@@ -50,9 +50,9 @@ export async function PATCH(req: NextRequest) {
     );
   }
   await db
-    .update(mediasoftKategoriBarang)
+    .update(outlixaKategoriBarang)
     .set({ kategoriBarang: p.data.kategoriBarang })
-    .where(eq(mediasoftKategoriBarang.kdKategoriBarang, p.data.kdKategoriBarang));
+    .where(eq(outlixaKategoriBarang.kdKategoriBarang, p.data.kdKategoriBarang));
   return NextResponse.json({ ok: true });
 }
 
@@ -65,8 +65,8 @@ export async function DELETE(req: NextRequest) {
   }
   try {
     await db
-      .delete(mediasoftKategoriBarang)
-      .where(eq(mediasoftKategoriBarang.kdKategoriBarang, kd));
+      .delete(outlixaKategoriBarang)
+      .where(eq(outlixaKategoriBarang.kdKategoriBarang, kd));
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(
