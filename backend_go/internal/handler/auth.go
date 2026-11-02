@@ -60,37 +60,7 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
-	/* ---- Coba akun PLATFORM superadmin dulu ---- */
-	admin := repository.AdminPlatform{}
-	err := h.DB.Where("email = ?", email).First(&admin).Error
-	if err == nil {
-		if !admin.StatusAktif {
-			c.JSON(http.StatusForbidden, gin.H{"ok": false, "pesan": "Akun tidak aktif."})
-			return
-		}
-		if !auth.VerifyPassword(in.Password, admin.KataSandi) {
-			c.JSON(http.StatusUnauthorized, gin.H{"ok": false, "pesan": "Email atau password salah!"})
-			return
-		}
-		h.setSession(c, auth.SessionPayload{
-			UserID:       admin.ID,
-			TokoID:       nil,
-			Slug:         nil,
-			Email:        admin.Email,
-			NamaPengguna: "superadmin",
-			NamaLengkap:  admin.Nama,
-			Grup:         "PLATFORM",
-			Role:         "PLATFORM",
-		})
-		c.JSON(http.StatusOK, gin.H{"ok": true, "redirect": "/platform/dashboard"})
-		return
-	}
-	if err != gorm.ErrRecordNotFound {
-		h.internalError(c, err)
-		return
-	}
-
-	/* ---- Akun user TOKO ---- */
+	/* ---- Akun user TOKO (login publik hanya untuk toko) ---- */
 	user := repository.Pengguna{}
 	if err := h.DB.Where("email = ?", email).First(&user).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
@@ -146,6 +116,58 @@ func (h *Handler) Login(c *gin.Context) {
 		Role:         "TOKO",
 	})
 	c.JSON(http.StatusOK, gin.H{"ok": true, "redirect": "/pos/dashboard"})
+}
+
+/* LoginPengelola — endpoint rahasia untuk akun PLATFORM (pengelola).
+   Dipanggil hanya dari halaman login tersembunyi; login publik (/api/auth/login)
+   tidak lagi menerima akun platform. */
+func (h *Handler) LoginPengelola(c *gin.Context) {
+	var in loginInput
+	if err := c.ShouldBindJSON(&in); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Data tidak valid"})
+		return
+	}
+	email := strings.TrimSpace(in.Email)
+	switch {
+	case email == "":
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Email wajib diisi"})
+		return
+	case !auth.ValidEmail(email):
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Format email tidak valid"})
+		return
+	case in.Password == "":
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Password wajib diisi"})
+		return
+	}
+
+	admin := repository.AdminPlatform{}
+	if err := h.DB.Where("email = ?", email).First(&admin).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			c.JSON(http.StatusUnauthorized, gin.H{"ok": false, "pesan": "Email atau password salah!"})
+			return
+		}
+		h.internalError(c, err)
+		return
+	}
+	if !admin.StatusAktif {
+		c.JSON(http.StatusForbidden, gin.H{"ok": false, "pesan": "Akun tidak aktif."})
+		return
+	}
+	if !auth.VerifyPassword(in.Password, admin.KataSandi) {
+		c.JSON(http.StatusUnauthorized, gin.H{"ok": false, "pesan": "Email atau password salah!"})
+		return
+	}
+	h.setSession(c, auth.SessionPayload{
+		UserID:       admin.ID,
+		TokoID:       nil,
+		Slug:         nil,
+		Email:        admin.Email,
+		NamaPengguna: "superadmin",
+		NamaLengkap:  admin.Nama,
+		Grup:         "PLATFORM",
+		Role:         "PLATFORM",
+	})
+	c.JSON(http.StatusOK, gin.H{"ok": true, "redirect": "/platform/dashboard"})
 }
 
 /* Me — {ok, data|pesanan} konten identik Node + extra frontend murni

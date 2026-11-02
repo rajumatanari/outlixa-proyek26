@@ -67,6 +67,7 @@ func main() {
 
 	/* ---------- auth ---------- */
 	r.POST("/api/auth/login", h.Login)
+	r.POST("/api/auth/login-pengelola", h.LoginPengelola)
 	r.POST("/api/auth/register", h.Register)
 	r.POST("/api/auth/logout", h.Logout)
 	r.GET("/api/auth/me", h.Me)
