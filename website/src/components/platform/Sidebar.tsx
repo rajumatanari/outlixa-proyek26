@@ -104,7 +104,7 @@ export default function Sidebar({ namaLengkap }: SidebarProps) {
     const { confirmAksi } = await import("@/components/ui/swal");
     if (!(await confirmAksi("Keluar dari panel superadmin?", undefined, "Ya, Keluar"))) return;
     await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login?redirect=/platform/dashboard");
+    router.push("/masuk-pengelola");
     router.refresh();
   }
 

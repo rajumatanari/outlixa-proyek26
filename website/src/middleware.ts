@@ -15,8 +15,10 @@ export async function middleware(req: NextRequest) {
 
   const butuhAuth = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
   if (butuhAuth && !adaSesi) {
-    const url = new URL("/login", req.url);
-    url.searchParams.set("redirect", pathname);
+    const tujuan =
+      pathname.startsWith("/platform") ? "/masuk-pengelola" : "/login";
+    const url = new URL(tujuan, req.url);
+    if (tujuan === "/login") url.searchParams.set("redirect", pathname);
     return NextResponse.redirect(url);
   }
 
