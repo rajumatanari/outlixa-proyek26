@@ -16,7 +16,7 @@ export default async function PenggunaPage() {
           Kelola akun tim tokomu beserta grup &amp; statusnya.
         </p>
       </div>
-      <PenggunaManager bolehSimpan={izinP?.simpan === true} bolehUbah={izinP?.ubah === true} bolehHapus={izinP?.hapus === true} />
+      <PenggunaManager bolehSimpan={izinP?.simpan === true} bolehUbah={izinP?.ubah === true} bolehHapus={izinP?.hapus === true} sayaId={session.userId} />
     </div>
   );
 }

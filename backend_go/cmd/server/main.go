@@ -102,6 +102,7 @@ func main() {
 	r.GET("/api/pengguna", h.PenggunaGet)
 	r.POST("/api/pengguna", h.PenggunaPost)
 	r.PATCH("/api/pengguna", h.PenggunaPatch)
+	r.PATCH("/api/pengguna/password", h.PenggunaPasswordPatch)
 	r.DELETE("/api/pengguna", h.PenggunaDelete)
 
 	r.GET("/api/grup", h.GrupGet)

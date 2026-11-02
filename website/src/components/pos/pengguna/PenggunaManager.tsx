@@ -9,7 +9,7 @@ import { z } from "zod";
 import DataTable from "@/components/ui/DataTable";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassModal from "@/components/ui/GlassModal";
-import { SelectInput, TextInput } from "@/components/ui/form/Inputs";
+import { SelectInput, TextInput, PasswordInput } from "@/components/ui/form/Inputs";
 import { toastError, toastSuccess, confirmHapus } from "@/components/ui/swal";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
 
@@ -21,31 +21,59 @@ interface PenggunaRow {
   grup: string;
   statusUser: string;
   terakhirLogin: string | null;
+  /** true = akun induk (owner toko) — tidak boleh dihapus dari halaman toko. */
+  induk?: boolean;
 }
 
-const buatSchema = z.object({
-  namaPengguna: z.string().trim().min(3, "Username minimal 3 karakter").max(50),
-  email: z.string().trim().email("Format email tidak valid"),
-  kataSandi: z.string().min(6, "Password minimal 6 karakter"),
-  namaLengkap: z.string().trim().min(3, "Nama lengkap minimal 3 karakter").max(50),
-  grup: z.string().min(1, "Grup wajib dipilih"),
-});
+const buatSchema = z
+  .object({
+    namaPengguna: z.string().trim().min(3, "Username minimal 3 karakter").max(50),
+    email: z.string().trim().email("Format email tidak valid"),
+    kataSandi: z
+      .string()
+      .min(6, "Password minimal 6 karakter")
+      .max(72, "Password maksimal 72 karakter"),
+    ulangiKataSandi: z.string(),
+    namaLengkap: z.string().trim().min(3, "Nama lengkap minimal 3 karakter").max(50),
+    grup: z.string().min(1, "Grup wajib dipilih"),
+  })
+  .refine((v) => v.ulangiKataSandi === v.kataSandi, {
+    message: "Ulangi password tidak sama",
+    path: ["ulangiKataSandi"],
+  });
 type BuatInput = z.infer<typeof buatSchema>;
 
 const ubahSchema = z.object({
   namaLengkap: z.string().trim().min(3).max(50),
   grup: z.string().min(1),
   statusUser: z.enum(["Aktif", "Nonaktif"]),
-  kataSandiBaru: z
-    .string()
-    .refine((v) => v === "" || v.length >= 6, "Minimal 6 karakter atau kosongkan"),
 });
 type UbahInput = z.infer<typeof ubahSchema>;
+
+/* Modal "Ubah Password" TERPISAH: password baru + ulangi, keduanya wajib. */
+const passSchema = z
+  .object({
+    kataSandiBaru: z
+      .string()
+      .min(6, "Password minimal 6 karakter")
+      .max(72, "Password maksimal 72 karakter"),
+    ulangi: z
+      .string()
+      .min(6, "Ulangi password minimal 6 karakter")
+      .max(72, "Password maksimal 72 karakter"),
+  })
+  .refine((v) => v.ulangi === v.kataSandiBaru, {
+    message: "Ulangi password tidak sama",
+    path: ["ulangi"],
+  });
+type PassInput = z.infer<typeof passSchema>;
 
 interface Props {
   bolehSimpan: boolean;
   bolehUbah: boolean;
   bolehHapus: boolean;
+  /** userId akun yang login — untuk menyembunyikan tombol hapus akun sendiri. */
+  sayaId?: number;
 }
 
 interface OpsiGrup {
@@ -61,10 +89,11 @@ interface MuatanPengguna {
   grups: OpsiGrup[];
 }
 
-export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus }: Props) {
+export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus, sayaId }: Props) {
   const qc = useQueryClient();
   const [tambahOpen, setTambahOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<PenggunaRow | null>(null);
+  const [passTarget, setPassTarget] = useState<PenggunaRow | null>(null);
 
   const { data: muatan } = useQuery<MuatanPengguna>({
     queryKey: ["pengguna", "meta"],
@@ -85,11 +114,15 @@ export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus }: 
 
   const formBuat = useForm<BuatInput>({
     resolver: zodResolver(buatSchema),
-    defaultValues: { namaPengguna: "", email: "", kataSandi: "", namaLengkap: "", grup: "" },
+    defaultValues: { namaPengguna: "", email: "", kataSandi: "", ulangiKataSandi: "", namaLengkap: "", grup: "" },
   });
   const formUbah = useForm<UbahInput>({
     resolver: zodResolver(ubahSchema),
-    defaultValues: { namaLengkap: "", grup: "", statusUser: "Aktif", kataSandiBaru: "" },
+    defaultValues: { namaLengkap: "", grup: "", statusUser: "Aktif" },
+  });
+  const formPass = useForm<PassInput>({
+    resolver: zodResolver(passSchema),
+    defaultValues: { kataSandiBaru: "", ulangi: "" },
   });
 
   const buatMutasi = useMutation({
@@ -126,6 +159,8 @@ export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus }: 
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
+          // Password TIDAK dikirim lewat endpoint ubah data — gunakan
+          // modal "Ubah Password" → PATCH /api/pengguna/password.
           body: JSON.stringify({ id: v.id, ...v.input }),
         },
         "Gagal menyimpan",
@@ -142,6 +177,37 @@ export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus }: 
     if (!editTarget) return;
     try {
       await ubahMutasi.mutateAsync({ id: editTarget.id, input: v });
+    } catch {
+      // pesan sudah ditampilkan onError
+    }
+  }
+
+  const passMutasi = useMutation({
+    mutationFn: async (v: { id: number; input: PassInput }) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/pengguna/password",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: v.id,
+            kataSandiBaru: v.input.kataSandiBaru,
+            konfirmasiKataSandi: v.input.ulangi,
+          }),
+        },
+        "Gagal menyimpan password",
+      ),
+    onSuccess: () => {
+      toastSuccess("Password diperbarui");
+      setPassTarget(null);
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  async function simpanPassword(v: PassInput): Promise<void> {
+    if (!passTarget) return;
+    try {
+      await passMutasi.mutateAsync({ id: passTarget.id, input: v });
     } catch {
       // pesan sudah ditampilkan onError
     }
@@ -199,6 +265,8 @@ export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus }: 
       enableSorting: false,
       cell: (c) => {
         const p = c.row.original;
+        const induk = p.induk === true;
+        const sendiri = sayaId !== undefined && p.id === sayaId;
         return (
           <div className="flex justify-end gap-2">
             {bolehUbah && (
@@ -210,7 +278,6 @@ export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus }: 
                     namaLengkap: p.namaLengkap ?? "",
                     grup: p.grup,
                     statusUser: p.statusUser === "Aktif" ? "Aktif" : "Nonaktif",
-                    kataSandiBaru: "",
                   });
                 }}
                 className="cursor-pointer rounded-lg border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
@@ -218,7 +285,21 @@ export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus }: 
                 Ubah
               </button>
             )}
-            {bolehHapus && (
+            {bolehUbah && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPassTarget(p);
+                  formPass.reset({ kataSandiBaru: "", ulangi: "" });
+                }}
+                className="cursor-pointer rounded-lg border border-slate-300/70 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-black/5 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/10"
+              >
+                Password
+              </button>
+            )}
+            {/* Tombol hapus: sembunyi untuk akun induk & akun sendiri
+                (paritas guard Go: induk hanya dihapus via platform). */}
+            {bolehHapus && !induk && !sendiri && (
               <button
                 type="button"
                 onClick={() => hapus(p)}
@@ -261,14 +342,15 @@ export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus }: 
             <SelectInput id="b-grup" label="Grup" options={[{ value: "", label: "— Pilih —" }, ...grups]} error={formBuat.formState.errors.grup?.message} {...formBuat.register("grup")} />
           </div>
           <TextInput id="b-email" type="email" label="Email (untuk login)" placeholder="budi@toko.com" error={formBuat.formState.errors.email?.message} {...formBuat.register("email")} />
-          <TextInput id="b-pass" type="password" label="Password" placeholder="Min. 6 karakter" error={formBuat.formState.errors.kataSandi?.message} {...formBuat.register("kataSandi")} />
+          <PasswordInput id="b-pass" label="Password" placeholder="Min. 6 karakter" autoComplete="new-password" error={formBuat.formState.errors.kataSandi?.message} {...formBuat.register("kataSandi")} />
+          <PasswordInput id="b-pass2" label="Ulangi Password" placeholder="Ketik ulang password" autoComplete="new-password" error={formBuat.formState.errors.ulangiKataSandi?.message} {...formBuat.register("ulangiKataSandi")} />
           <div className="flex justify-end">
             <GlassButton type="submit" disabled={formBuat.formState.isSubmitting}>Tambah</GlassButton>
           </div>
         </form>
       </GlassModal>
 
-      {/* Modal ubah */}
+      {/* Modal ubah data (tanpa password — dipisah ke modal Ubah Password) */}
       <GlassModal open={editTarget !== null} onClose={() => setEditTarget(null)} title={`Ubah ${editTarget?.namaPengguna ?? ""}`} size="sm">
         <form onSubmit={formUbah.handleSubmit(simpanUbah)} className="space-y-4" noValidate>
           <TextInput id="u-nama" label="Nama Lengkap" error={formUbah.formState.errors.namaLengkap?.message} {...formUbah.register("namaLengkap")} />
@@ -276,9 +358,19 @@ export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus }: 
             <SelectInput id="u-grup" label="Grup" options={grups} {...formUbah.register("grup")} />
             <SelectInput id="u-status" label="Status" options={[{ value: "Aktif", label: "Aktif" }, { value: "Nonaktif", label: "Nonaktif" }]} {...formUbah.register("statusUser")} />
           </div>
-          <TextInput id="u-pass" type="password" label="Password Baru (opsional)" placeholder="Kosongkan jika tidak diubah" error={formUbah.formState.errors.kataSandiBaru?.message} {...formUbah.register("kataSandiBaru")} />
           <div className="flex justify-end">
             <GlassButton type="submit" disabled={formUbah.formState.isSubmitting}>Simpan</GlassButton>
+          </div>
+        </form>
+      </GlassModal>
+
+      {/* Modal khusus Ubah Password (endpoint terpisah /api/pengguna/password) */}
+      <GlassModal open={passTarget !== null} onClose={() => setPassTarget(null)} title={`Ubah Password ${passTarget?.namaPengguna ?? ""}`} size="sm">
+        <form onSubmit={formPass.handleSubmit(simpanPassword)} className="space-y-4" noValidate>
+          <PasswordInput id="p-baru" label="Password Baru" placeholder="Min. 6 karakter" autoComplete="new-password" error={formPass.formState.errors.kataSandiBaru?.message} {...formPass.register("kataSandiBaru")} />
+          <PasswordInput id="p-ulang" label="Ulangi Password" placeholder="Ketik ulang password" autoComplete="new-password" error={formPass.formState.errors.ulangi?.message} {...formPass.register("ulangi")} />
+          <div className="flex justify-end">
+            <GlassButton type="submit" disabled={formPass.formState.isSubmitting}>Simpan Password</GlassButton>
           </div>
         </form>
       </GlassModal>

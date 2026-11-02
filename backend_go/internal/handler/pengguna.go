@@ -27,14 +27,16 @@ func valShort(s, m string, mn, mx int) string {
 }
 
 type inPengguna struct {
-	NamaPengguna  string `json:"namaPengguna"`
-	Email         string `json:"email"`
-	KataSandi     string `json:"kataSandi"`
-	NamaLengkap   string `json:"namaLengkap"`
-	Grup          string `json:"grup"`
-	StatusUser    string `json:"statusUser"`
-	KataSandiBaru string `json:"kataSandiBaru"`
-	ID            int64  `json:"id"`
+	NamaPengguna       string `json:"namaPengguna"`
+	Email              string `json:"email"`
+	KataSandi          string `json:"kataSandi"`
+	UlangiKataSandi    string `json:"ulangiKataSandi"`
+	NamaLengkap        string `json:"namaLengkap"`
+	Grup               string `json:"grup"`
+	StatusUser         string `json:"statusUser"`
+	KataSandiBaru      string `json:"kataSandiBaru"`
+	KonfirmasiKataSandi string `json:"konfirmasiKataSandi"`
+	ID                 int64  `json:"id"`
 }
 
 func (h *Handler) PenggunaGet(c *gin.Context) {
@@ -43,13 +45,14 @@ func (h *Handler) PenggunaGet(c *gin.Context) {
 		return
 	}
 	type rowJoin struct {
-		ID            int64       `gorm:"column:id"`
-		NamaPengguna  string      `gorm:"column:namaPengguna"`
-		Email         string      `gorm:"column:email"`
-		NamaLengkap   *string     `gorm:"column:namaLengkap"`
-		Grup          string      `gorm:"column:grup"`
-		StatusUser    string      `gorm:"column:statusUser"`
-		TerakhirLogin tu.DT       `gorm:"column:terakhirLogin"`
+		ID            int64   `gorm:"column:id" json:"id"`
+		NamaPengguna  string  `gorm:"column:namaPengguna" json:"namaPengguna"`
+		Email         string  `gorm:"column:email" json:"email"`
+		NamaLengkap   *string `gorm:"column:namaLengkap" json:"namaLengkap"`
+		Grup          string  `gorm:"column:grup" json:"grup"`
+		StatusUser    string  `gorm:"column:statusUser" json:"statusUser"`
+		TerakhirLogin tu.DT   `gorm:"column:terakhirLogin" json:"terakhirLogin"`
+		Induk         bool    `gorm:"column:induk" json:"induk"`
 	}
 	lp := parseListQuery(c, 10, 100)
 	kond := "id_toko = ?"
@@ -76,6 +79,21 @@ func (h *Handler) PenggunaGet(c *gin.Context) {
 	if err := qb.Order("id ASC").Find(&rows).Error; err != nil {
 		h.internalError(c, err)
 		return
+	}
+	// Akun induk: email sama dengan email_owner toko (registrant) ATAU
+	// namaPengguna "owner" grup Developer. Anak = anggota lain (KASIR/OP/admin).
+	var tokoRow struct {
+		EmailOwner string `gorm:"column:email_owner"`
+	}
+	if err := h.DB.Model(&repository.SaasToko{}).Select("email_owner").
+		Where("id = ?", g.TokoID).First(&tokoRow).Error; err == nil {
+		for i := range rows {
+			induk := tokoRow.EmailOwner != "" && rows[i].Email == tokoRow.EmailOwner
+			if !induk && rows[i].NamaPengguna == "owner" && rows[i].Grup == grupBypass {
+				induk = true
+			}
+			rows[i].Induk = induk
+		}
 	}
 	var grups []repository.GrupPengguna
 	if err := h.DB.Where("id_toko = ?", g.TokoID).Order("id ASC").Find(&grups).Error; err != nil {
@@ -115,6 +133,15 @@ func (h *Handler) PenggunaPost(c *gin.Context) {
 	}
 	if pesan := valShort(in.KataSandi, "Password minimal 6 karakter", 6, 1<<30); pesan != "" {
 		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": pesan})
+		return
+	}
+	if len(in.KataSandi) > 72 {
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Password maksimal 72 karakter"})
+		return
+	}
+	// Ulangi password (konfirmasi) — dicentang bila dikirim (paritas register).
+	if in.UlangiKataSandi != "" && in.UlangiKataSandi != in.KataSandi {
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Ulangi password tidak sama"})
 		return
 	}
 	if pesan := valShort(in.NamaLengkap, "Nama lengkap minimal 3 karakter", 3, 50); pesan != "" {
@@ -249,8 +276,104 @@ func (h *Handler) PenggunaDelete(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "id wajib diisi"})
 		return
 	}
+
+	// Konsep akun induk/anak: induk = pemilik toko (registrant), anak = anggota.
+	var tgt []struct {
+		ID           int64  `gorm:"column:id"`
+		Email        string `gorm:"column:email"`
+		NamaPengguna string `gorm:"column:nama_pengguna"`
+		Grup         string `gorm:"column:grup"`
+	}
+	if err := h.DB.Model(&repository.Pengguna{}).Select("id, email, nama_pengguna, grup").
+		Where("id = ? AND id_toko = ?", id, tokoId).Find(&tgt).Error; err != nil {
+		h.internalError(c, err)
+		return
+	}
+	if len(tgt) == 0 {
+		c.JSON(http.StatusNotFound, gin.H{"ok": false, "pesan": "Pengguna tidak ditemukan."})
+		return
+	}
+	var tokoRow struct {
+		EmailOwner string `gorm:"column:email_owner"`
+	}
+	induk := false
+	if err := h.DB.Model(&repository.SaasToko{}).Select("email_owner").
+		Where("id = ?", tokoId).First(&tokoRow).Error; err == nil {
+		induk = (tokoRow.EmailOwner != "" && tgt[0].Email == tokoRow.EmailOwner)
+	}
+	if !induk && tgt[0].NamaPengguna == "owner" && tgt[0].Grup == grupBypass {
+		induk = true
+	}
+	// Akun induk TIDAK bisa dihapus oleh akun induk/anak halaman toko —
+	// hanya pengelola (platform) yang boleh lewat menu kelola toko.
+	if induk {
+		c.JSON(http.StatusForbidden, gin.H{"ok": false, "pesan": "Akun induk (owner toko) tidak bisa dihapus. Hubungi pengelola platform."})
+		return
+	}
+	// Tidak boleh menghapus akun sendiri dari halaman ini.
+	if tgt[0].ID == g.SessionUserID {
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Tidak bisa menghapus akun sendiri."})
+		return
+	}
 	if err := h.DB.Where("id = ? AND id_toko = ?", id, tokoId).Delete(&repository.Pengguna{}).Error; err != nil {
 		c.JSON(http.StatusConflict, gin.H{"ok": false, "pesan": "Pengguna masih terhubung data transaksi."})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"ok": true})
+}
+
+/* PATCH /api/pengguna/password — ubah password TERPISAH dari ubah data. */
+
+func (h *Handler) PenggunaPasswordPatch(c *gin.Context) {
+	g, ok := h.guardAksi(c, "nav_pengguna", "ubah")
+	if !ok {
+		return
+	}
+	var in inPengguna
+	if err := c.ShouldBindJSON(&in); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Data tidak valid"})
+		return
+	}
+	if in.ID <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Data tidak valid"})
+		return
+	}
+	if pesan := valShort(in.KataSandiBaru, "Password minimal 6 karakter", 6, 1<<30); pesan != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": pesan})
+		return
+	}
+	if len(in.KataSandiBaru) > 72 {
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Password maksimal 72 karakter"})
+		return
+	}
+	// Ulangi password wajib sama bila dikirim.
+	if in.KonfirmasiKataSandi != "" && in.KonfirmasiKataSandi != in.KataSandiBaru {
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Ulangi password tidak sama"})
+		return
+	}
+
+	var target []int64
+	if err := h.DB.Model(&repository.Pengguna{}).Select("id").
+		Where("id = ? AND id_toko = ?", in.ID, g.TokoID).Find(&target).Error; err != nil {
+		h.internalError(c, err)
+		return
+	}
+	if len(target) == 0 {
+		c.JSON(http.StatusNotFound, gin.H{"ok": false, "pesan": "Pengguna tidak ditemukan."})
+		return
+	}
+
+	hash, err := auth.HashPassword(in.KataSandiBaru)
+	if err != nil {
+		h.internalError(c, err)
+		return
+	}
+	updates := map[string]any{
+		"kata_sandi":   hash,
+		"tgl_wkt_edit": tu.NowUTC(),
+	}
+	if err := h.DB.Model(&repository.Pengguna{}).Where("id = ?", in.ID).Updates(updates).Error; err != nil {
+		h.internalError(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})

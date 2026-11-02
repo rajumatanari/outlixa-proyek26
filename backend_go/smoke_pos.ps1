@@ -141,10 +141,21 @@ Check 'pengguna-patch-nonaktif' (Req 'PATCH' '/api/pengguna' @{ id=$idKasir; nam
 # ---- 18 login pengguna nonaktif  ----
 Check 'login-nonaktif' (Req 'POST' '/api/auth/login' @{ email=$kasirEmail; password='rahasia123' }) 403 $false
 
+# ---- 18b ubah password endpoint terpisah + konsep induk/anak ----
+Check 'pengguna-password-patch' (Req 'PATCH' '/api/pengguna/password' @{ id=$idKasir; kataSandiBaru='rahasia456'; konfirmasiKataSandi='rahasia456' }) 200 $true
+Check 'pengguna-password-salah' (Req 'PATCH' '/api/pengguna/password' @{ id=$idKasir; kataSandiBaru='rahasia456'; konfirmasiKataSandi='beda123' }) 400 $false
+Check 'pengguna-post-salah-confirm' (Req 'POST' '/api/pengguna' @{ namaPengguna='kasiruji2'; email="${kasirEmail}x"; kataSandi='rahasia123'; ulangiKataSandi='beda123'; namaLengkap='Kasir Uji Dua'; grup='KASIR' }) 400 $false
+$idOwner = $me.data.userId
+Check 'hapus-induk-ditolak' (Req 'DELETE' "/api/pengguna?id=$idOwner" $null) 403 $false
+Check 'hapus-anak-boleh' (Req 'DELETE' "/api/pengguna?id=$idKasir" $null) 200 $true
+
 # ---- 19 cron secret  ----
 $secret = ''
-foreach ($l in (Get-Content .env.development -ErrorAction SilentlyContinue)) {
-    if ($l -match '^\s*CRON_SECRET\s*=\s*"?([^"\r]*)"?') { $secret = $Matches[1] }
+foreach ($f in @('.env', '.env.development')) {
+    foreach ($l in (Get-Content (Join-Path (Get-Location) $f) -ErrorAction SilentlyContinue)) {
+        if ($secret -eq '' -and $l -match '^\s*CRON_SECRET\s*=\s*"?([^"\r]*)"?') { $secret = $Matches[1] }
+    }
+    if ($secret -ne '') { break }
 }
 Check 'cron-tanpa-secret' (Req 'POST' '/api/cron/kedaluwarsa' $null) 403 $false
 
