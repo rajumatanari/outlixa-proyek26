@@ -16,6 +16,12 @@ out/
 # File upload user (di luar public, tidak ikut repo)
 upload_data/
 
+# Artefak Go
+backend_go/server.exe
+
+# Runtime skrip run-system (pid + log)
+.run/
+
 # Generated Next.js
 next-env.d.ts
 

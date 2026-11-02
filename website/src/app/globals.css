@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-heading: "Poppins", sans-serif;
+  --font-body: "Open Sans", sans-serif;
+  --font-data: "Fira Code", monospace;
+}
+
+body {
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+}
+
+/* ===== MetisMenu (sidebar akordeon) ===== */
+.metismenu {
+  list-style: none;
+  padding: 0;
+}
+.metismenu ul {
+  list-style: none;
+}
+.metismenu .mm-collapse:not(.mm-show) {
+  display: none;
+}
+/* Animasi buka/tutup MetisMenuJS (lib set tinggi inline + class mm-collapsing;
+   tanpa transition di sini, event transitionend tidak pernah fire) */
+.metismenu .mm-collapsing {
+  position: relative;
+  height: 0;
+  overflow: hidden;
+  flex-wrap: nowrap;
+  transition: height 0.35s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .metismenu .mm-collapsing {
+    transition-duration: 0.0001s;
+  }
+}
+.metismenu .has-arrow::after {
+  content: "\f078";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 0.65rem;
+  margin-left: auto;
+  transition: transform 0.2s ease;
+  opacity: 0.6;
+}
+.metismenu .has-arrow[aria-expanded="true"]::after {
+  transform: rotate(-90deg);
+}
+
+/* ===== Cetak struk (Fase 3) ===== */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+  .print-area {
+    position: absolute !important;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+}
+
+/* Flatpickr menyatu dengan tema glass */
+.flatpickr-calendar {
+  border-radius: 1rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+}
+.dark .flatpickr-calendar {
+  background: #16213c;
+  color: #e2e8f0;
+}
+.dark .flatpickr-months .flatpickr-month,
+.dark .flatpickr-current-month,
+.dark .flatpickr-weekday,
+.dark .flatpickr-day {
+  color: #e2e8f0;
+}
+.dark .flatpickr-day.today {
+  border-color: #6366f1;
+}
+.dark .flatpickr-day.selected {
+  background: #6366f1;
+  border-color: #6366f1;
+}
+
+/* ===== Animasi masuk (pengganti animate.css — backend-go.md §7) ===== */
+/* Kelas & durasi meniru animate.css yang dipakai komponen: fadeInUp/Down/Left/In, faster, delay-1s..3s */
+.animate__animated {
+  animation-duration: 1s;
+  animation-fill-mode: both;
+}
+.animate__faster {
+  animation-duration: 0.5s;
+}
+.animate__delay-1s {
+  animation-delay: 1s;
+}
+.animate__delay-2s {
+  animation-delay: 2s;
+}
+.animate__delay-3s {
+  animation-delay: 3s;
+}
+@keyframes animate__fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes animate__fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes animate__fadeInDown {
+  from { opacity: 0; transform: translateY(-24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes animate__fadeInLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: none; }
+}
+.animate__fadeIn {
+  animation-name: animate__fadeIn;
+}
+.animate__fadeInUp {
+  animation-name: animate__fadeInUp;
+}
+.animate__fadeInDown {
+  animation-name: animate__fadeInDown;
+}
+.animate__fadeInLeft {
+  animation-name: animate__fadeInLeft;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate__animated {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}

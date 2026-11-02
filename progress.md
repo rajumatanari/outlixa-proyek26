@@ -256,3 +256,80 @@ Dari aplikasi Android SQLite standalone → **website SaaS multi-toko berbayar**
 ---
 
 **PROGRESS AKHIR**: ▓▓▓▓▓▓▓▓▓░ **94%** (74/79 item ✅ · 3 🔄 parsial · 2 ⬜ opsional-audit)
+
+---
+
+## Sesi 1 November 2026 - Persiapan Backend Go + Sederhana Lib
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 9.1 | Sesi cookie mati pukul 00.00 WIB (secondsUntilWibMidnight + cookieSessionOptions di auth.ts; sign JWT juga ber-exp tengah malam) | OK | Terpasang di login & register; Secure otomatis saat produksi |
+| 9.2 | Proxy /api/* -> Go via rewrites di next.config.mjs (env GO_API_TARGET) | OK | No-op selama Go belum jalan; contoh env di .env.example |
+| 9.3 | Hapus metismenujs | OK | Akordeon React state di Sidebar.tsx; CSS mm-* lama dipakai terus |
+| 9.4 | Hapus animate.css | OK | 5 keyframe + util kelas animate__* diport ke globals.css (+ prefers-reduced-motion); komponen tak disentuh |
+| 9.5 | Hapus moment-timezone | TUNDA | Ikut mati bersama API Routes Node saat cut-over Go (duplikasi pekerjaan bila dibuat sekarang) |
+| 9.6 | Verifikasi | OK | bun install bersih (2 dep keluar), tsc --noEmit 0 error, bun run build sukses |
+
+**Rencana pendamping**: backend-go.md (Gin + GORM + JWT cookie reset 00.00) dan android.md (PWA dulu, Capacitor opsional) direvisi sepadan.
+
+---
+
+## Sesi 1 November 2026 (lanjut) - Rombakan Struktur + Backend Go Fase 0-1
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 9.7 | Rombak struktur root: website/ (Next.js penuh pindah), backend_go/, android/ (kosong, tim lain) | OK | git mv terpakai (riwayat kejaga); dev server lama dibunuh karena mengunci src/ |
+| 9.8 | README.md root baru (petunjuk 3 folder); README Next pindah ke website/ | OK | |
+| 9.9 | backend_go Fase 0: Gin + GORM konek MariaDB, /healthz (ping DB), graceful shutdown | OK | DATABASE_URL mysql:// di-parse ke DSN Go |
+| 9.10 | backend_go Fase 1: /api/auth login+logout+me — kontrak respons identik Node; cookie ms_session HttpSameSite=Lax; exp JWT & cookie = 00.00 WIB | OK | bcrypt + chain legacy diport; register belum (tabel saas banyak, fase berikut) |
+| 9.11 | Uji hidup Go: healthz {ok,db:up}; login 401/400 sesuai pesan Node; me 401 "Belum login" | OK | Binary dibungun, server dinyalakan+matikan di smoke test |
+| 9.12 | Uji unit Go: paritas chainLegacyHash vs Node (test123), exp milenium, round-trip token | OK | go test ./... pass |
+| 9.13 | Verifikasi website lokasi baru: bun install 0 error, bun run build sukses | OK | |
+| 9.14 | Skrip run-system.ps1 + run-system.bat: menu mulai/mati/status Next.js+Go, RAM per pohon proses, log .run/ | OK | Uji siklus hidup: start (RAM web 241MB, go 105MB), HTTP 200 dua-dua, stop bersih (port bebas) |
+
+---
+
+## Sesi 1 November 2026 (lanjut) - Backend Go Fase 2-5: Port Route CRUD Penuh + Cut-over Proxy
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 10.1 | Port semua route CRUD Next.js (approx 45 endpoint) ke Gin/GORM: auth register, master (satuan/kategori/supplier/barang multipart/setting-harga), transaksi (penjualan+delete/pembelian/penyetokkan/kasir/penjualan), laporan [jenis] + histori-print, billing, identitas, pengguna/grup/hak-akses/menu, platform toko+paket+invoice+rekening+log, file server + upload, cron kedaluwarsa | OK | Kontrak respons identik Node: nama field, pesan, status code |
+| 10.2 | Model GORM semua tabel (repository/models.go) kolom eksplisit; DT (DATETIME ISO millis) + WIB pseudo-UTC+7 helper di timeutil | OK | DatetimeEngine + shift WIB mengikuti moment |
+| 10.3 | Guard seragam port api-guard.ts: guardBaca/guardAksi/guardLangganan/cekIzin/guardUbahGrup; pesan+status paritas | OK | guardUbahGrup gagal (termasuk belum login) = 403 "Tidak punya izin mengelola grup." |
+| 10.4 | go build / vet / test bersih; binary outlixa-server.exe | OK | |
+| 10.5 | Smoke end-to-end cron (backend_go/smoke_pos.ps1, curl.exe + jar): register (toko+owner+4 grup+80 hak akses+identitas+langganan TRIAL PRO) -> me -> master CRUD -> barang multipart foto -> setting-harga -> penjualan+delete/penyetokkan/pembelian -> laporan/histori-print -> billing -> identitas/pengguna/grup/hak-akses/menu -> cron/logout: SEMUWA PASS | OK | Email smoke unik per run; cmd/cleanup untuk buang sisa toko uji |
+| 10.6 | Smoke ulang lewat proxy Next :3000 (GO_API_TARGET): SEMUWA PASS; cookie tak lintas origin | OK | next.config.mjs rewrites aktif saat env diisi |
+| 10.7 | Fix register Go: skema hak akses tanpa kolom status (Node masih insert status="True" dan akan 500; digantikan tampil/simpan/ubah/hapus=True) | OK | Perbedaan situs tulis Node vs Go tercatat |
+| 10.8 | Fix DATE kolom (saas_langganan tgl_*, saas_invoice jatuh_tempo, histori print dari/sampai): tipe timeutil.DATE keluaran string YYYY-MM-DD sesuai drizzle mode string | OK | Sempat 500 parse RFC3339 ganda |
+| 10.9 | Fix insert header decimal: Go isi 0.00 eksplisit (GORM kirim string kosong, Node omit -> default DB) | OK | penjualan + pembelian |
+| 10.10 | run-system.ps1: EnvKeys web +GO_API_TARGET, backend +CRON_SECRET; backend_go/.env dibuat | OK | |
+| 10.11 | Mitigasi: demo@outlixa.test (toko demo lama, 117 baris) terhapus oleh pembersihan smoke - akun demo perlu dibuat ulang via register bila masih dibutuhkan | CATAT | Password lama tak terpulihkan |
+| 10.12 | Sidebar superadmin platform: kembali pakai lib metismenujs@1.4.0 (akordeon "satu buka, lain kuncup"), drawer slide ala Android (selalu mounted, transform transisi), hamburger fixed kiri semua breakpoint, tombol tutup + Esc + klik overlay, auto-tutup saat pindah halaman, semua ikon FontAwesome, footer identitas + Keluar | OK | Side POS tidak diubah - tetap replika akordeon tanpa lib; globals.css ditambah rule .mm-collapsing agar animasi tinggi lib jalan; React tidak pernah menulis aria-expanded/mm-show (milik lib), class React hanya statis |
+| 10.13 | Halaman /platform/invoice dibuat (InvoiceManager yang sudah ada akhirnya dipakai) karena link nav lama 404 | OK | Pola page mengikuti toko/page.tsx (guard PLATFORM + force-dynamic) |
+| 10.14 | Sidebar platform responsif: desktop (lg+) sidebar statis terbuka (konten digeser wrapper lg:pl-72 ala POS, brand lg:pl-6, tombol tutup disembunyikan); below-lg tetap drawer slide + hamburger + overlay; inert/aria-hidden hanya saat mobile tertutup (matchMedia) agar desktop tak terkunci | OK | Satu mount menu untuk dua-mode (MetisMenu tetap aman); Esc/hamburger/overlay hanya berdampak mobile |
+| 10.15 | Tabel desktop jadi server-side TanStack Table: protokol `?page&limit&q` -> {ok,data,total} (tanpa params = perilaku lama tanpa COUNT, dropdown aman); helper Node lib/list-server.ts + Go internal/handler/paginasi.go (paritas: limit default 10 maks 100, q trim maks 100, escape `\ % _`, atau 200-cap dipertahankan utk klien tanpa paging dgn limit(200)); 13 GET Node + 13 GET Go (barang/supplier/kategori/satuan/pengguna/penjualan/pembelian/setting-harga + platform toko/invoice/rekening/paket/log) dengan $dynamic()/Limit-Offset; DataTable.dua mode: SERVER (url+queryKey+params+peta: kolom `#` otomatis = (halaman-1)*limit+i+1 dari kode, search debounce 300ms reset halaman, key [key,tabel,page,limit,q,keyExtra], skeleton, info "Menampilkan a-b dari total", paginasi pageCount) + CLIENT warisan; 10 manager konversi (Toko/Invoice/Rekening/Log, Barang/Supplier/MasterSederhana/Pengguna/RiwayatTransaksi/SettingHarga); PaketManager tetap kartu, menu/matrix/laporan/kasir/histori-print/billing tak tersentuh | OK | Smoke paritas Go:8080 vs Node:3000, 10/10 PASS (page1/page2/q-menemukan/q-kosong) + unpaged tanpa total + grups tetap + escape q=%25/q=B_SIC lintas-sisi = 0; tsc EXIT 0; go build/vet/test pass; run-system perlu restart: instans lama go run hangus, outlixa-server.exe (paginasi) hidup :8080, run/ web.pid bun tetap; unit paginasi_test.go ditambah |
+
+---
+
+## Sesi 2 November 2026 - Rapikan ENV: Port di Env File + Semua Variabel Terpakai
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 11.1 | backend_go/.env + .env.example dibersihkan: hanya var yang dibaca kode Go (config.go): DATABASE_URL, JWT_SECRET, PORT=8080, TRIAL_DAYS, CRON_SECRET, UPLOAD_PATH, MAX_UPLOAD_SIZE (+ COOKIE_SECURE komentar) | OK | Hapus NODE_ENV, APP_NAME, APP_URL, NEXT_PUBLIC_*, JWT_EXPIRES_IN (tak pernah dibaca Go); Go tak muat .env sendiri - run-system mengekspor EnvKeys |
+| 11.2 | website env (.env.development/.env.production/.env.example) dibersihkan: hapus APP_NAME, APP_URL, JWT_EXPIRES_IN (exp sesi selalu 00.00 WIB berikutnya) + NODE_ENV isi file (Next menyetel sendiri); tambah PORT=3000; skemaServer env.ts dibuang 3 field mati | OK | bunx tsc --noEmit EXIT=0 |
+| 11.3 | Port lewat env: package.json scripts dibuang hardcoded `-p 3000` (CLI `next dev`/`next start` 15.5.23 pakai .default(3000).env('PORT'), terverifikasi dist/bin/next); run-system.ps1: web EnvKeys +PORT, fungsi Get-PortSvc (PORT dari env file, fallback default) untuk status dinamis | OK | Dev: run-system mengekspor PORT ke proses bun/next; prod: `set -a; source .env.production` sebelum next start |
+| 11.4 | Verifikasi hidup: run-system start -> Next bind :3000 dari PORT env file (log "Environments: .env.local, .env.development"), Go listener :8080; healthz {ok:true,db:up}; /api/auth/me 401 tanpa cookie (normal); status run-system tampil :3000/:8080 dinamis "listen" | OK | Stop bersih: port 3000+8080 bebas, pid files kosong |
+| 11.5 | README "Jalankan cepat" update: manual dev/start sebut PORT env (default 3000/8080), catatan detail ENV | OK | backend-go.md §5a sudah sebut PORT sebelumnya |
+
+---
+
+## Sesi 2 November 2026 — Cut-over Frontend Murni (tanpa akses DB) + ENV
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 12.1 | Go: 4 endpoint pendamping frontend + `me` diperluas: `GET /api/menu/sidebar` (pohon menu filter izin), `GET /api/dashboard/pos` (agregat ringkas + tren 12 bulan), `GET /api/dashboard/platform` (statistik platform), `GET /api/paket` (publik pricing); `Me` ikut bawa `toko`, `izin` (peta kode→4 aksi), `langganan` | OK | `go build/vet/test` EXIT=0; handler/dashboard.go baru, auth.go Me, main.go routes +4 |
+| 12.2 | Next.js = frontend murni: hapus 29 route API Node + lib/db, auth, api-guard, menu, tenant, upload, kode-generator, list-server, services/billing; middleware presence-only (tanpa JWT_SECRET); `lib/backend.ts` (sesi, guard, apiGet, MenuNode) membaca `BACKEND_URL` dari env | OK | `bun remove jose jsonwebtoken @types/jsonwebtoken`; bcryptjs/drizzle/mysql2 tetap untuk seed |
+| 12.3 | Layout & halaman direwrite ke backend HTTP: PosLayout & PlatformLayout (guard via /api/auth/me), 14 halaman POS guard via `sesiPosMenu`, dashboard pos/platform via endpoint baru, /pricing via /api/paket, laporan/penjualan & penjualan pakai me.izin/me.toko; Sidebar import type dari lib/backend | OK | Semua link via env BACKEND_URL (tidak hardcode) |
+| 12.4 | ENV frontend dibersihkan: `.env.development/.production/.example` hanya PORT+BACKEND_URL+NEXT_PUBLIC_*; `config/env.ts` skemaServer = NODE_ENV+BACKEND_URL (default http://127.0.0.1:8080); `next.config.mjs` rewrites pakai BACKEND_URL (rename dari GO_API_TARGET); `run-system.ps1` web EnvKeys = PORT+BACKEND_URL; alat DB (drizzle.config.ts + src/drizzle/db.ts + seed.ts) baca DATABASE_URL dari backend_go/.env | OK | `bunx tsc --noEmit` EXIT=0 |
+| 12.5 | Boot verifikasi: Next :3000 + Go :8080; healthz {ok:true,db:up}; proxy /api/auth/me 401 tanpa cookie; register smoke → me bawa izin/toko/langganan; SSR /pos/dashboard, /platform/dashboard, /pricing → 200 dengan isi; /api/dashboard/pos|platform + /api/menu/sidebar JSON benar; smoke_pos.ps1 via :3000 SEMUWA PASS; bersih data uji (smoke + femurni); layanan dimatikan, port 3000+8080 bebas | OK | Sisa toko hanya toko-uji-coba-riko (milik user) |
+| 12.6 | Fix render build: 5 halaman platform (toko/invoice/log/rekening/paket) ditulis ulang UTF-8 bersih via write tool (PowerShell Set-Content sempat bikin file invalid UTF-8); `bun run build` EXIT=0 (30 route); README router count 66→70; grep dead ref di website/src = 0 | OK | Build output: 30 rute (1 root + 6 platform + 16 pos + pricing + auth + assets) |

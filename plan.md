@@ -135,7 +135,7 @@ nav_export_db, nav_logout
 |---|---|
 | Framework | **Next.js (App Router) + TypeScript** |
 | Styling | **Tailwind CSS** — design system **Glassmorphism** (glass card/modal: `bg-white/10 backdrop-blur-xl border border-white/20`) |
-| Animasi | **Animate.css** (`animate__fadeInUp`, dll) untuk modal, kartu, notifikasi |
+| Animasi | Keyframes sendiri di `globals.css` (kelas kompatibel `animate__*`, pengganti `animate.css` — lihat backend-go.md §7) |
 | Form | **React Hook Form** + **Zod** (schema validasi shared client/server) |
 | Ikon | **FontAwesome** (`@fortawesome/fontawesome-free`) |
 | Tanggal/Waktu | **Flatpickr** (component reusable `<FlatpickrCalendar/>`) + **Moment-Timezone** (zona `Asia/Jakarta` / WIB untuk semua timestamp & laporan) |
@@ -144,7 +144,7 @@ nav_export_db, nav_logout
 | Upload Gambar | **CompressorJS** — komponen reusable `<ImageUpload/>`: preview + dropdown perbandingan ukuran **file asli vs hasil kompres**; jika hasil kompres lebih besar (penghematan minus) → pakai file asli tanpa kompresi |
 | Tabel Data Desktop | **TanStack Table** (`@tanstack/react-table`) — komponen reusable `<DataTable/>`: sorting/filter/pagination; **jika data kosong → tabel tidak dirender**, tampilkan EmptyState "Data belum ada" |
 | State Data Server | **TanStack Query** (`@tanstack/react-query`) — satu `QueryClientProvider` di `components/Providers.tsx`; list via `useApiList()` (`src/lib/queries.ts`), aksi via `useMutation` + `invalidateQueries`; tidak ada `window.location.reload()` |
-| Navigasi Sidebar | **MetisMenu JS** (`metismenujs`) untuk sidebar SEMUA dashboard (POS & platform) — perilaku **akordeon**: saat satu grup/menu dikembangkan, grup lain otomatis kuncup. Item menu & submenu **diambil dari tabel `saas_menu` (database)** |
+| Navigasi Sidebar | Akordeon React state tanpa lib (pengganti MetisMenuJS, backend-go.md §7) — item menu & submenu **diambil dari tabel `saas_menu` (database)** |
 | Drag & Drop | **SortableJS** (`sortablejs`) — sortir urutan menu/submenu di laman Manajemen Menu |
 | Grafik & Widget | **Recharts** + widget statistik ringan beranimasi **animate.css** (fadeInUp berjenjang) di dashboard toko & admin |
 | QR Code | **qrcode** (`qrcode` + @types/qrcode) — komponen reusable `<QrCode/>`; dipasang pada **cetak Laporan Penjualan & Pembelian** sebagai tanda verifikasi berisi kode laporan/rentang tanggal |
@@ -297,7 +297,7 @@ Semua tabel lama dipertahankan namanya, ditambah **`id_toko BIGINT NOT NULL`** (
 
 ## 7. Struktur Project
 
-> Struktur aktual per Oktober 2026 ada di `README.md` §Struktur Folder (root `src/`, ENV di `.env.development`/`.env.production`/`.env.example`, validasi Zod di `src/config/env.ts`). Blok di bawah adalah rancangan awal.
+> Struktur aktual: **root dipisah `website/` (Next.js) + `backend_go/` + `android/` sejak 1 November 2026** (lihat `README.md` root & `backend-go.md` §3). Blok di bawah adalah rancangan awal (jalur lama echo sesuai root lama).
 
 ```
 MediaSof_POS_SaaS/

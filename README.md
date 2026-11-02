@@ -1,230 +1,516 @@
-# 🛒 Outlixa
+# Outlixa POS SaaS
 
-> **Outlixa — Smart Business for Every Outlet.**
-> SaaS POS untuk Toko, Cafe, Multi Outlet: satu aplikasi dipakai banyak outlet/branch, tiap outlet punya banyak pengguna dengan hak akses rinci, sistem berbayar per bulan — trial sampai verifikasi pembayaran.
+Sistem POS website SaaS multi-toko (migrasi dari MediaSoft POS standalone).
 
----
-
-## ✨ Apa Saja Isinya?
-
-| Fitur | Penjelasan Singkat |
+| Folder | Isi |
 |---|---|
-| 🏪 **Multi-Toko** | Satu website menampung banyak toko. Data tiap toko terisolasi lewat kolom `id_toko` — sudah **diuji nyata** tidak ada kebocoran antar tenant. |
-| 👥 **Multi-Pengguna & Hak Akses** | Grup (Developer, admin, OP, KASIR, atau buat sendiri) dengan matriks izin **Tampil / Simpan / Ubah / Hapus** per menu & submenu. |
-| 💳 **Berbayar (SaaS)** | Trial 14 hari → invoice bulanan otomatis/manual → toko upload bukti transfer → superadmin verifikasi → langganan diperpanjang 30 hari. Telat bayar? Transaksi terkunci otomatis. |
-| 🧾 **Kasir Cepat** | Grid barang yang bisa dicari, keranjang dengan diskon % per item, preset uang & kembalian live, 4 metode bayar, cetak struk. |
-| 🛍️ **Pembelian** | Pilih supplier, stok bertambah otomatis, harga modal ikut ter-update, plus pengingat untuk review Setting Harga (warisan alur aplikasi lama). |
-| 💰 **Setting Harga Draft→Terapkan** | Ubah harga masuk draft dulu, baru diaktifkan lewat tombol *Terapkan* — semua tercatat di histori harga. |
-| 📊 **Laporan + QR Code** | Ringkasan harian/bulanan/tahunan/seluruhnya, grafik tren 12 bulan, cetak PDF berkop identitas toko dan **QR Code verifikasi**. |
-| 📦 **Penyetokan** | Catat barang masuk manual beserta stok tersisa & total. |
-| ⚙️ **Manajemen Menu Dinamis** | Menu & submenu sidebar diambil dari database, bisa diubah urutannya dengan drag & drop (MetisMenuJS akordeon — satu dibuka, lainnya kuncup). |
-| 🌗 **Mode Terang/Gelap** | Toggle tema di semua halaman, kontras WCAG AA. |
-| 🔐 **File Upload Aman** | Foto barang & bukti transfer disimpan di luar folder publik (`upload_data/`), dilayani via API dengan proteksi path-traversal + CORS. |
+| `website/` | Frontend Next.js (App Router) — tanpa akses DB, semua data via backend Go. `bun run dev` dari folder ini. |
+| `backend_go/` | Backend Go (Gin + GORM, JWT cookie reset 00.00 WIB). `go run ./cmd/server`. |
+| `android/` | Versi Android — dikerjakan anggota tim lain. |
+| `db/` | Dump skema SQL MariaDB (`outlixa_pos_online.sql`). |
+| `design-system/` | Design system glassmorphism (MASTER.md + per halaman). |
 
----
+Dokumen rencana utama: `plan.md`, `progress.md`, `backend-go.md`, `android.md`.
 
-## 🔑 Akun Demo
+## Menjalankan cepat (dev)
 
-Selama development, ini akun yang bisa langsung dicoba:
+```powershell
+# Semua lewat satu menu (Next.js + Go): mulai/mati/status + info RAM
+.\run-system.bat            # atau: powershell -NoProfile -ExecutionPolicy Bypass -File .\run-system.ps1
 
-| Email | Password | Peran |
-|---|---|---|
-| `owner@toko-demo.test` | `password123` | Pemilik Toko Demo (grup Developer = akses semua menu) |
-| `superadmin@outlixa.test` | `superadmin123` | Panel Platform — kelola semua toko, paket, rekening & verifikasi pembayaran |
-
-> Kamu juga bisa daftar toko baru lewat halaman **Register** — otomatis dapat trial 14 hari paket Pro.
-
----
-
-## 🚀 Cara Menjalankan
-
-**Prasyarat:** Node.js 18+ dan **MariaDB 10.x** dari Laragon yang sudah jalan (host `127.0.0.1`, port `3306`, user `root` tanpa password — default Laragon).
-
-```bash
-# 1. Pasang dependencies
-npm install
-
-# 2. Siapkan ENV (sekali saja):
-cp .env.example .env.development
-#    Lalu isi minimal:
-#    DATABASE_URL="mysql://root@127.0.0.1:3306/outlixa_pos_online"
-#    JWT_SECRET="ganti-dengan-secret-acak-panjang"
-#    CRON_SECRET="secret-untuk-endpoint-cron"
-#    NEXT_PUBLIC_SITE_URL="http://localhost:3000"
-
-# 3. Buat databasenya (sekali saja):
-#    CREATE DATABASE outlixa_pos_online CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-npm run db:seed     # 4. Data awal: paket, menu, grup+hak akses, toko demo, superadmin
-npm run dev         # 5. Jalankan → http://localhost:3000
+# Atau manual (port dari variabel PORT di env file masing-masing):
+cd website && bun install && bun run dev    # PORT .env.development → default 3000
+cd backend_go && go run ./cmd/server        # PORT .env → default 8080 (run-system mengekspor env)
 ```
 
-Skrip lain:
-
-```bash
-npm run build       # Build produksi (58 route)
-npm run db:studio   # Buka Drizzle Studio untuk intip data
-```
-
-### ⏰ Cron Harian (opsional tapi disarankan)
-
-Daftarkan di Windows Task Scheduler / crontab supaya status langganan & invoice diperbarui otomatis:
-
-```
-curl -H "x-cron-secret: ISI_CRON_SECRET" http://localhost:3000/api/cron/kedaluwarsa
-```
-
-Bisa juga dipicu manual dari panel Platform.
+Detail ENV: `website/.env.example` dan `backend_go/.env.example` (semua variabel terpakai;
+port layanan diatur lewat `PORT`).
 
 ---
 
-## ⚙️ Konfigurasi ENV
-
-Konfigurasi dipisah per environment dan divalidasi Zod (fail-fast) di [`src/config/env.ts`](src/config/env.ts):
-
-| File | Isi | Ikut Git? |
-|---|---|---|
-| `.env.example` | Template tanpa secret | ✅ ya |
-| `.env.development` | ENV dev (localhost, DB lokal, secret dev) | ❌ tidak |
-| `.env.production` | ENV produksi — **isi semua** sebelum deploy | ❌ tidak |
-| `.env.local` | Override lokal saja (opsional) | ❌ tidak |
-
-Variabel utama: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `TRIAL_DAYS`, `CRON_SECRET`, `UPLOAD_PATH`, `MAX_UPLOAD_SIZE`, `APP_URL`, `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_TIMEZONE`. Nilai `NEXT_PUBLIC_*` saja yang dikirim ke browser.
-
-Deployment produksi: `cp .env.example .env.production`, isi credentials asli, lalu `npm run build && npm start`.
-
----
-
-## 🗄️ Struktur Database (29 Tabel)
-
-Database **`outlixa_pos_online`** (MariaDB, utf8mb4) terbagi dua lapisan. Skema lengkap ada di [`src/drizzle/schema.ts`](src/drizzle/schema.ts).
-
-### Lapisan SaaS (7 tabel) — urusan langganan & platform
-
-| Tabel | Fungsinya |
-|---|---|
-| `saas_paket` | Paket langganan (Basic Rp49rb, Pro Rp99rb, Business Rp199rb/bulan) beserta batas user/barang & daftar fitur. |
-| `saas_toko` | Identitas tiap toko pelanggan: nama, slug unik, email owner, status TRIAL/AKTIF/SUSPENDED. |
-| `saas_langganan` | Riwayat langganan: mulai, berakhir, status, paket. |
-| `saas_invoice` | Tagihan bulanan: nomor `INV-YYYYMM-0001`, periode, jatuh tempo, status pembayaran, file bukti transfer. |
-| `saas_rekening` | Rekening bank tujuan pembayaran yang tampil ke toko. |
-| `saas_admin_platform` | Akun superadmin Outlixa — tidak terikat toko manapun. |
-| `saas_log_aktivitas` | Jejak audit aksi penting level platform. |
-
-### Lapisan POS (21 tabel) — warisan SQLite lama
-
-Semua tabel punya kolom tambahan **`id_toko`** sebagai penanda milik siapa.
-
-- **Pengguna & Hak Akses**: `outlixa_pengguna` (login via email, password bcrypt), `_grup_pengguna`, `_grup_pengguna_hak_akses` (matriks 4 izin per menu), `_pengguna_hak_akses`, `_identitas` (kop struk/laporan).
-- **Barang & Harga**: `_barang`, `_satuan`, `_kategori_barang`, `_harga` (aktif), `_harga_temp` (draft), `_histori_harga`.
-- **Transaksi**: `_penjualan` (+detail), `_pembelian` (+detail) — detail menyimpan harga modal saat itu.
-- **Supplier & Stok**: `_supplier`, `_penyetokkan` (+detail).
-- **Histori Cetak**: `_historiprint_pemasukan/_pengeluaran/_gantishift`.
-
----
-
-## 📁 Struktur Folder
+## 📁 Struktur Folder (detail)
 
 ```
 Outlixa_POS_SaaS/
-├── plan.md · progress.md            ← blueprint & tracker kemajuan proyek
-├── design-system/outlixa/           design system (hasil skill ui-ux-pro-max)
-├── drizzle.config.ts · .env.example
-├── upload_data/                     ← file upload DI LUAR public (aman)
-│   ├── barang/                      ← foto barang
-│   └── bukti-bayar/                 ← bukti transfer invoice
-└── src/
-    ├── middleware.ts                guard /pos /platform /billing
-    ├── config/env.ts                validasi ENV terpusat (Zod)
-    ├── drizzle/                     schema.ts (29 tabel), relations.ts, seed.ts
-    ├── lib/
-    │   ├── db.ts                    Drizzle client + pool MySQL
-    │   ├── auth.ts                  JWT, bcrypt, chain hash legacy
-    │   ├── tenant.ts                isolasi tenant + cek langganan
-    │   ├── menu.ts                  izin 4 aksi & tree menu dari DB
-    │   ├── queries.ts               helper TanStack Query (useApiList, ambilJson)
-    │   ├── upload.ts                penyimpanan aman upload_data/
-    │   ├── services/billing.ts      invoice, perpanjangan, log aktivitas
-    │   ├── format.ts                rupiah & tanggal WIB (moment-timezone)
-    │   ├── kode-generator.ts        JUAL-/BELI-/SUP-/BRG-/PRN- per toko
-    │   └── validators/              skema zod (auth, master data)
-    ├── components/
-    │   ├── ui/                      GlassCard/Modal/Button, DataTable (TanStack),
-    │   │                            FlatpickrCalendar, QrCode, ThemeToggle,
-    │   │                            ImageUpload (CompressorJS), Skeleton set, swal
-    │   ├── pos/                     Sidebar MetisMenuJS, KasirPOS, keranjang, struk,
-    │   │                            pengguna, hak akses, setting harga, laporan…
-    │   └── platform/                TokoManager, PaketManager, InvoiceManager, dll
-    └── app/
-        ├── page.tsx                 landing (JSON-LD terpasang)
-        ├── pricing/                 harga dinamis dari database
-        ├── not-found.tsx · error.tsx
-        ├── sitemap.ts · robots.ts · manifest.ts · icon.svg
-        ├── (auth)/login · register
-        ├── (pos)/pos/               dashboard, barang, kategori, satuan, supplier,
-        │                            penjualan (kasir+riwayat+ganti shift), pembelian,
-        │                            setting-harga, penyetokkan, laporan/*, pengguna,
-        │                            hak-akses, identitas, menu, billing, profile
-        ├── (platform)/platform/     dashboard MRR, kelola toko, paket, invoice &
-        │                            verifikasi, rekening, log aktivitas
-        └── api/                     auth, barang, kasir, penjualan, pembelian,
-                                      penyetokkan, setting-harga, laporan,
-                                      histori-print, billing, file (CORS),
-                                      platform/*, cron/kedaluwarsa
+├── README.md · plan.md · progress.md · backend-go.md · android.md
+├── run-system.ps1 / .bat           menu start/stop/status Next.js + Go, log & RAM di .run/
+├── .run/                           log web.log + go.log, berkas pid
+├── .env.example                    (tidak dipakai — env tiap folder)
+├── website/                        # --- FRONTEND (Next.js, TANPA akses DB) ---
+│   ├── package.json · bun.lock
+│   ├── next.config.mjs             rewrites /api/* → BACKEND_URL (proxy ke Go)
+│   ├── .env.development/.production  PORT, BACKEND_URL, NEXT_PUBLIC_* (tanpa DB)
+│   ├── drizzle.config.ts           alat DB lokal (push/studio) — dari backend_go/.env
+│   ├── src/
+│   │   ├── middleware.ts           guard cookie hadir (verifikasi via backend)
+│   │   ├── config/env.ts           validasi ENV terpusat (Zod)
+│   │   ├── drizzle/                schema.ts (29 tabel), relations.ts, db.ts (alat),
+│   │   │                           seed.ts
+│   │   ├── lib/
+│   │   │   ├── backend.ts          jembatan server → backend Go (sesi, guard,
+│   │   │   │                       apiGet) — URL dari env BACKEND_URL
+│   │   │   ├── queries.ts          helper TanStack Query (client)
+│   │   │   ├── format.ts           rupiah & tanggal WIB
+│   │   │   └── validators/         skema zod (auth, master data)
+│   │   ├── components/
+│   │   │   ├── ui/                 GlassCard/Modal/Button, DataTable (server-side: kolom #, search, paginasi — atau mode client warisan), Flatpickr, QrCode…
+│   │   │   ├── pos/                Sidebar (items dari /api/menu/sidebar), KasirPOS,
+│   │   │   │                       keranjang, struk, pengguna…
+│   │   │   └── platform/           TokoManager, PaketManager, InvoiceManager…
+│   │   └── app/
+│   │       ├── page.tsx · pricing/ (paket via /api/paket) · sitemap · robots
+│   │       ├── (auth)/login · register
+│   │       ├── (pos)/pos/          dashboard (via /api/dashboard/pos), barang, …
+│   │       ├── (platform)/platform/  dashboard (via /api/dashboard/platform),
+│   │       │                         toko, paket, invoice, rekening, log
+│   │       └── api/                (tidak ada — semua API milik backend Go,
+│   │                                frontend hanya proxy same-origin)
+│   └── upload_data/?               file upload dilayani backend Go
+├── backend_go/                     # --- BACKEND GO (satu-satunya API) ---
+│   ├── cmd/
+│   │   ├── server/main.go          router 70 endpoint, DSN, /healthz, graceful shutdown
+│   │   ├── cleanup/main.go         hapus sisa data toko uji (go run ./cmd/cleanup <email>)
+│   │   └── query/main.go           SQL CLI debug (go run ./cmd/query "<sql>")
+│   ├── internal/
+│   │   ├── auth/                   JWT HS256 sign/verify, cookie ms_session,
+│   │   │                           exp = 00.00 WIB berikut, bcrypt + chain legacy
+│   │   ├── handler/
+│   │   │   ├── auth.go             login/register/logout/me
+│   │   │   ├── guard.go            guardBaca/guardAksi/guardLangganan/cekIzin (port
+│   │   │   │                       lib/api-guard.ts) + info langganan
+│   │   │   ├── kode.go             kode urut per toko (JUAL-/BELI-/SUP-…)
+│   │   │   ├── upload.go           simpan file aman (anti path traversal)
+│   │   │   ├── masters.go          satuan/kategori/supplier/identitas
+│   │   │   ├── barang.go           barang CRUD + foto multipart + list join
+│   │   │   ├── kasir.go (barang)   grid barang kasir
+│   │   │   ├── transaksi.go        penjualan/pembelian/penyetokkan
+│   │   │   ├── settingharga.go     draft→terapkan + histori harga
+│   │   │   ├── pengguna.go         pengguna/grup/hak-akses/menu
+│   │   │   ├── laporan.go          laporan [jenis] + histori-print
+│   │   │   ├── file.go             serve upload_data
+│   │   │   ├── platform.go         toko/paket/invoice/rekening/log platform
+│   │   │   ├── billing.go          billing toko + cron kedaluwarsa
+│   │   │   └── constants.go        daftar menuCode (20 kode)
+│   │   ├── repository/             models.go — model GORM semua tabel (kolom eksplisit)
+│   │   ├── services/               billing.ts port
+│   │   ├── timeutil/               DT (DATETIME → ISO millis), DATE (YYYY-MM-DD),
+│   │   │                           helper kalender WIB (pseudo-shift UTC+7)
+│   │   └── config/                 env → DSN Go, port, cookie secure, CRON secret
+│   ├── .env                        DATABASE_URL/JWT_SECRET/CRON_SECRET (dev)
+│   ├── .env.example · README.md · go.mod
+│   ├── outlixa-server.exe          binary build (go build -o outlixa-server.exe ./cmd/server)
+│   └── smoke_pos.ps1               smoke end-to-end 41 cek (param -Base untuk :3000/:8080)
+├── android/                        area anggota lain (README pointer)
+├── db/outlixa_pos_online.sql       dump skema + seed MariaDB
+└── design-system/                  MASTER.md + penghalaman
+```
+
+## Diagram alur (cut-over penuh selesai)
+
+```
+Browser ──http localhost:3000──▶ Next.js (frontend murni)
+                                    │  next.config.mjs rewrites /api/*
+                                    ▼ env BACKEND_URL = http://127.0.0.1:8080
+                                 Backend Go :8080 (Gin + GORM) — satu-satunya API
+                                    │
+                                    ▼
+                         MariaDB outlixa_pos_online (hanya backend)
+
+Server component Next (layout/dashboard) fetch data backend langsung via
+lib/backend.ts memakai env BACKEND_URL — URL TIDAK di-hardcode di kode.
+Cookie sama (ms_session) diteruskan ke backend — sama persis, tanpa CORS.
 ```
 
 ---
 
-## 🧰 Library yang Dipakai
+## 🗄️ Database — `outlixa_pos_online` (MariaDB, 29 tabel)
 
-| Library | Buat Apa |
-|---|---|
-| **Next.js 15** + TypeScript | Fullstack framework (frontend + API routes) |
-| **Tailwind CSS** | Styling glassmorphism + mode gelap (`darkMode: class`) |
-| **Drizzle ORM** + mysql2 | Akses MariaDB yang type-safe |
-| **Zod** | Validasi input client & server |
-| **React Hook Form** + resolvers | Form yang ringan & enak |
-| **jsonwebtoken** + **jose** | Sesi JWT cookie httpOnly (jose untuk Edge Middleware) |
-| **bcryptjs** | Hash password |
-| **moment-timezone** | Waktu tampil WIB, tersimpan UTC |
-| **SweetAlert2** | Konfirmasi hapus & toast notifikasi |
-| **Animate.css** | Animasi modal/kartu/widget statistik |
-| **Flatpickr** | Kalender single/range/month locale Indonesia |
-| **FontAwesome** | Semua ikon |
-| **@tanstack/react-table** | Tabel desktop: sort/filter/pagination + empty state |
-| **@tanstack/react-query** | Cache data seluruh CRUD: `useApiList`/`useMutation` + invalidate otomatis setelah simpan/hapus |
-| **CompressorJS** | Kompres gambar saat upload (dropdown ukuran asli vs kompres; kalau hasil malah lebih besar, pakai asli) |
-| **Recharts** | Grafik tren dashboard & laporan |
-| **qrcode** | QR verifikasi pada laporan cetak |
-| **MetisMenuJS** | Sidebar akordeon (satu dibuka, lainnya kuncup) |
-| **SortableJS** | Drag & drop sortir menu |
-| **next-themes** | Toggle terang/gelap tanpa FOUC |
+Skema sumber kebenaran: `website/src/drizzle/schema.ts`; dump: `db/outlixa_pos_online.sql`.
+Semua tabel POS & platform membawa kolom **`id_toko`** (isolasi tenant). Timestamp disimpan sebagai string UTC `YYYY-MM-DD HH:MM:SS` (sesuai konvensi Node); tampilan WIB dihitung+7 jam.
+
+### SaaS (8 tabel)
+
+**saas_paket** — paket langganan
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | int PK AI | |
+| kode_paket | varchar(30) | `BASIC` / `PRO` / `BUSINESS` |
+| nama_paket | varchar(100) | |
+| harga_bulanan | decimal(12,2) | BASIC 49000 / PRO 99000 / BUSINESS 199000 |
+| max_user / max_barang | int | batas kuota |
+| fitur | longtext JSON | daftar fitur |
+| is_active · urutan | tinyint / int | |
+
+**saas_toko** — tenant
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| slug | varchar(80) | unik, `toko-<slug>` |
+| nama_toko | varchar(150) | |
+| email_owner | varchar(120) | |
+| telepon · alamat | varchar(20) / text | |
+| status | enum | `TRIAL` / `AKTIF` / `SUSPENDED` |
+| trial_sampai | datetime | batas trial 14 hari |
+| dibuat_pada | datetime | |
+
+**saas_langganan**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko · id_paket | bigint / int | |
+| tgl_mulai · tgl_berakhir | date | mode string `YYYY-MM-DD` |
+| status | enum | `TRIAL` / `AKTIF` / `JATUH_TEMPO` / `EXPIRED` / `DIBATALKAN` |
+
+**saas_invoice**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| nomor_invoice | varchar(40) | `INV-YYYYMM-0001` |
+| id_toko · id_langganan | bigint | |
+| periode | char(7) | `YYYY-MM` |
+| jumlah · total | decimal(12,2) | |
+| status | enum | `UNPAID` / `MENUNGGU_VERIFIKASI` / `PAID` / `OVERDUE` / `DIBATALKAN` |
+| jatuh_tempo | date | |
+| metode_pembayaran · bukti_bayaran | varchar | |
+| diverifikasi_oleh · verified_at | bigint / datetime | admin platform |
+| catatan · dibuat_pada | text / datetime | |
+
+**saas_rekening**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | int PK AI | |
+| nama_bank · no_rekening · atas_nama | varchar | |
+| is_active | tinyint | |
+
+**saas_admin_platform** — akun superadmin platform
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| nama · email | varchar | |
+| kata_sandi | varchar(255) | bcrypt |
+| status_aktif | tinyint | |
+| dibuat_pada | datetime | |
+
+**saas_log_aktivitas** — audit platform
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko | bigint (nullable) | |
+| actor | varchar(120) | email pelaku |
+| aksi | varchar(255) | `REKENING_TAMBAH`, `INVOICE_GENERATE`, … |
+| detail | longtext JSON | |
+| created_at | datetime | |
+
+**saas_menu** — menu & submenu sidebar dinamis
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | int PK AI | |
+| kode | varchar(50) | `nav_barang`, … 20 kode |
+| label · ikon | varchar | |
+| url | varchar(120) | |
+| parent_id | int | submenu |
+| urutan · aktif | int / tinyint | drag drop sortir |
+
+### POS (21 tabel)
+
+**outlixa_pengguna**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko | bigint | |
+| nama_pengguna | varchar(50) | bukan email |
+| email | varchar(120) | login |
+| kata_sandi | varchar(255) | bcrypt |
+| nama_lengkap · grup | varchar(50) | grup = nama grup (string) |
+| status_user | varchar(11) | `Aktif` / `Nonaktif` |
+| tgl_wkt_simpan · tgl_wkt_edit · terakhir_login | datetime | |
+
+**outlixa_grup_pengguna**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko | bigint | |
+| nama_grup | varchar(50) | Developer/admin/OP/KASIR atau bebas |
+
+**outlixa_grup_pengguna_hak_akses** — matriks izin grup × menu
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko · id_grup | bigint | |
+| menu_code | varchar(50) | kode saas_menu |
+| tampil · simpan · ubah · hapus | varchar(5) | `True`/`False` |
+
+**outlixa_pengguna_hak_akses** — hak akses per pengguna individual
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko · id_pengguna | bigint | |
+| kd_hak | varchar(50) | |
+| status | varchar(5) | |
+
+**outlixa_identitas** — kop struk/laporan
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko | bigint | |
+| namatoko | varchar(255) | |
+| alamattoko | text | |
+| nomortelptoko · nomorwaowner | varchar(30) / varchar(14) | |
+| alamatemailowner | varchar(100) | |
+
+**outlixa_satuan**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| kd_satuan | int PK | bukan AI auto global — kode per toko |
+| id_toko | bigint | |
+| nama_satuan | varchar(30) | |
+
+**outlixa_kategori_barang**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| kd_kategori_barang | int PK | baru |
+| id_toko | bigint | |
+| kategori_barang | varchar(50) | |
+
+**outlixa_barang**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko | bigint | |
+| kd_barang | varchar(25) | `BRG-XXXX` |
+| nama_barang | varchar(150) | |
+| foto_barang | varchar(255) | key upload_data/barang |
+| deskripsi_barang | varchar(255) | |
+| stok | int | |
+| kd_satuan · kd_kategori_barang | int | FK ke master |
+| jenis_transaksi | varchar(7) | `MENTAH`/`JADI` |
+| nama_pengguna | varchar(50) | |
+| tgl_wkt_simpan · tgl_wkt_ubah | datetime | |
+
+**outlixa_harga** — harga aktif per barang
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko · id_barang | bigint | |
+| harga_barang · harga_modal | decimal(14,2) | |
+| potongan | int | % |
+
+**outlixa_harga_temp** — draft harga (belum diterapkan)
+| Kolom | Tipe | Ket |
+|---|---|---|
+| kd_harga_temp | bigint PK AI | |
+| id_toko · id_barang | bigint | |
+| harga_barang · harga_modal | decimal(14,2) | |
+| potongan | int | |
+| nama_pengguna · tgl_wkt_simpan | varchar / datetime | |
+
+**outlixa_histori_harga**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| kd_histori_harga | bigint PK AI | |
+| id_toko · id_barang | bigint | |
+| tgl_penetappan | datetime | |
+| harga_modal · harga_jual | decimal(14,2) | |
+| disc | int | |
+
+**outlixa_supplier**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko | bigint | |
+| kd_suplier | varchar(50) | `SUP-YYMM-XXXX` |
+| nama_suplier | varchar(150) | |
+| alamat_suplier · no_telp_hp | varchar / varchar(14) | |
+| nama_pengguna · tgl_wkt_simpan · tgl_wkt_edit | | |
+
+**outlixa_penjualan** (header)
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko | bigint | |
+| kd_tansaksi_jual | varchar(25) | `JUAL-YYMM-00001` |
+| tgl_wkt_transaksi | datetime | |
+| deskripsi | varchar(255) | |
+| username_transaksi | varchar(50) | kasir |
+| total_qty | int | |
+| sub_total · yang_dibayar · kembalian | decimal(14,2) | |
+| jenis_pembayaran | varchar(20) | `TUNAI` / dsb 4 metode |
+
+**outlixa_penjualan_detail**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| kd_trans_jual_detail | bigint PK AI | |
+| id_toko · id_penjualan · id_barang | bigint | |
+| kd_tansaksi_jual · kd_barang | varchar | snapshot |
+| harga_modal · harga_jual | decimal(14,2) | harga saat itu |
+| qty | int | |
+| disc | int | % item |
+| harga_disc · total_harga_jual | decimal(14,2) | |
+| nama_pengguna · tgl_waktu_input | | |
+
+**outlixa_pembelian** (header)
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko | bigint | |
+| kd_tansaksi_beli | varchar(50) | `BELI-YYMM-00001` |
+| tgl_wkt_transaksi · deskripsi | | |
+| id_suplier | bigint | |
+| username_transaksi | varchar(50) | |
+| total_qty | int | |
+| sub_total · yang_dibayar · kembalian | decimal(14,2) | |
+
+**outlixa_pembelian_detail**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| kd_trans_beli_detail | bigint PK AI | |
+| id_toko · id_pembelian · id_barang | bigint | |
+| kd_tansaksi_beli · kd_barang | varchar | |
+| harga_beli | decimal(14,2) | update harga modal |
+| qty · disc | int | |
+| harga_disc · total_harga_beli | decimal(14,2) | |
+| nama_pengguna · tgl_waktu_input | | |
+
+**outlixa_penyetokkan** (header)
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko | bigint | |
+| kd_penyetokkan | varchar(50) | `NYETOK-YYMM-XXXX` |
+| tgl_wkt_nyetok | datetime | |
+| username_nyetok | varchar(50) | |
+| total_inputan_nyetok | int | |
+
+**outlixa_penyetokkan_detail**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| kd_nyetok_detail | bigint PK AI | |
+| id_toko · id_penyetokkan · id_barang | bigint | |
+| kd_penyetokkan · kd_barang | varchar | |
+| qty · stok_tersisa · total_stok | int | |
+| nama_pengguna · tgl_wkt_input | | |
+
+**outlixa_historiprint_pemasukan**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko | bigint | |
+| tgl_wkt_print | datetime | |
+| username_print | varchar(50) | |
+| kd_print_masuk | varchar(25) | `PRN-M-YYMM-XXXX` |
+| dari_tanggal · sampai_tanggal | date | |
+
+**outlixa_historiprint_pengeluaran** — sama + `kd_print_keluar` (`PRN-K-YYMM-XXXX`)
+
+**outlixa_historiprint_gantishift**
+| Kolom | Tipe | Ket |
+|---|---|---|
+| id | bigint PK AI | |
+| id_toko | bigint | |
+| tgl_wkt_print | datetime | |
+| username_print | varchar(50) | |
+| kd_print_ganti_shift | varchar(25) | `PRN-S-YYMM-XXXX` |
 
 ---
 
-## 🕐 Riwayat Pengembangan
+## 🔌 API Backend (66 endpoint — Go & Node kontrak identik)
 
-Semua dikerjakan pada **22 Agustus 2026** dalam 9 sesi — dari analisis sampai jadi:
+Base URL dev: **`http://localhost:3000/api`** (proxy Next → `:8080` Go). Auth via cookie **`ms_session`** (JWT HS256, kedaluwarsa 00.00 WIB berikut, HttpOnly, SameSite=Lax).
+Guard umum: baca butuh sesi toko (`guardBaca`), tulis butuh izin grup per menuCode + cek langganan (TRIAL/AKTIF boleh; JATUH_TEMPO 7 hari read-only; terlalu telat LOCKED).
+Paginasi server-side (paritas Node & Go): GET list pada barang/supplier/kategori/satuan/pengguna/penjualan/pembelian/setting-harga + platform toko/invoice/rekening/paket/log mendukung `?page=1&limit=10&q=teks` → `{ok, data, total}`; **tanpa params → list penuh tanpa `total`** (perilaku lama, dropdown aman).
 
-1. **Perencanaan** — ekstraksi 19 tabel SQLite lama + pola hak aksesnya; tech stack final; design system glassmorphism via skill ui-ux-pro-max; susun `plan.md` & `progress.md`.
-2. **Build pertama** — scaffold Next.js 15, 28 tabel terpush ke MariaDB, seed data, auth end-to-end (register → trial otomatis → login → dashboard), landing/pricing/login/dashboard.
-3. **Fase 1 tuntas** — sidebar MetisMenuJS akordeon dari tabel `saas_menu`, manajemen menu drag & drop, matriks izin Tampil/Simpan/Ubah/Hapus per grup, dashboard bergrafik + widget animasi.
-4. **Fase 2 tuntas** — CRUD Barang/Kategori/Satuan/Supplier dengan komponen reusable; foto terkompresi CompressorJS.
-5. **Fase 3 tuntas** — kasir penjualan + struk cetak, pembelian stok otomatis, hapus transaksi dengan rollback stok, riwayat filter tanggal, penyetokan.
-6. **Fase 4 tuntas** — Setting Harga draft→terapkan persis alur lama; library qrcode ditambahkan.
-7. **Fase 5 tuntas** — Laporan Penjualan & Pembelian dengan QR verifikasi + histori print; custom 404.
-8. **Fase 6 tuntas** — Billing SaaS penuh: upload bukti bayar, cron kedaluwarsa, panel platform lengkap, enforcement akun telat bayar.
-9. **Finishing** — CRUD Pengguna/Grup, Identitas Toko, error page, sitemap/robots/manifest, JSON-LD, uji isolasi tenant lulus. **Build produksi: 58 route.**
+### Auth
+| Method | Endpoint | Ket |
+|---|---|---|
+| POST | `/api/auth/login` | body `{email, password}` → cookie + data sesi |
+| POST | `/api/auth/register` | `{namaToko, emailOwner, namaLengkap, password, konfirmasiPassword}` → buat toko TRIAL 14 hari + owner Developer + 4 grup default (Developer/admin/OP/KASIR) + 80 baris hak akses + identitas + langganan PRO TRIAL |
+| POST | `/api/auth/logout` | hapus cookie |
+| GET | `/api/auth/me` | data sesi; TOKO ikut bawa `toko`, `izin` (peta kode→4 aksi) & `langganan` (status/namaPaket/tglBakhir/sisaHari/pesan) — dipakai guard halaman frontend |
+| GET | `/api/menu/sidebar` | pohon menu sidebar (aktif, disaring izin tampil grup) |
+| GET | `/api/dashboard/pos` | agregat toko: jmlBarang/jmlPengguna/jualHariIni/omzetBulan/jual12 |
+| GET | `/api/dashboard/platform` | agregat platform: toko per status, tagihan, MRR, pendapatan, tokoBaru |
+| GET | `/api/paket` | paket aktif untuk halaman /pricing (publik) |
+
+### Master data
+| Method | Endpoint | Ket |
+|---|---|---|
+| GET/POST/PATCH/DELETE | `/api/satuan` | GET list; POST `{namaSatuan}`; PATCH `{kdSatuan, namaSatuan}`; DELETE `{kdSatuan}` |
+| GET/POST/PATCH/DELETE | `/api/kategori` | `{kategoriBarang}` / `{kdKategoriBarang,…}` |
+| GET/POST/PATCH/DELETE | `/api/supplier` | `{namaSuplier, alamatSuplier, noTelpHp}` |
+| GET/POST/PATCH/DELETE | `/api/barang` | POST multipart: `namaBarang, deskripsiBarang?, kdSatuan, kdKategoriBarang, stokAwal, foto?` (jpg/png/webp/pdf ≤3MB) |
+| GET/PATCH | `/api/identitas` | kop struk toko |
+| GET/POST/PATCH/DELETE | `/api/pengguna` | tambah kasir: `{namaPengguna, email, kataSandi, namaLengkap, grup}`; PATCH bisa set `statusUser: Aktif/Nonaktif` |
+| GET/POST/DELETE | `/api/grup` | tulis butuh izin `nav_grup` (403 "Tidak punya izin mengelola grup.") |
+| GET/PUT | `/api/hak-akses` | GET `?grup=KASIR`; PUT `{nmGrup, menuCode, field, value}` (`tampil/simpan/ubah/hapus`) |
+| GET/PATCH | `/api/menu` | menu sidebar dari saas_menu |
+| POST | `/api/menu/urutan` | simpan urutan drag-drop |
+
+### Transaksi
+| Method | Endpoint | Ket |
+|---|---|---|
+| GET | `/api/kasir/barang` | grid kasir: nama, harga aktif, potongan, stok |
+| POST/GET/DELETE | `/api/penjualan` | POST `{items:[{idBarang, qty, disc}], yangDibayar, jenisPembayaran}` → `{kode, subTotal, kembalian}`; stok −; DELETE `?id=` rollback stok |
+| POST/GET/DELETE | `/api/pembelian` | POST `{idSuplier, items:[{idBarang, qty, hargaBeli, disc}]}` → stok +, harga modal ikut; DELETE rollback |
+| POST/GET | `/api/penyetokkan` | barang masuk manual: `{items:[{idBarang, qty}]}` |
+| GET/PUT/PATCH | `/api/setting-harga` | PUT set draft; PATCH `?idBarang=` terapkan (pindah ke historinya harga); GET list dgn draft + aktif |
+
+### Laporan
+| Method | Endpoint | Ket |
+|---|---|---|
+| GET | `/api/laporan/:jenis` | `penjualan` / `pembelian`; query `dari` & `sampai` (YYYY-MM-DD, opsional) ; kembalian: `ringkasan` (harian/bulanan/tahunan/seluruhnya), `trenBulanan` 12 bln, `daftar`, `dibuatPada` |
+| GET | `/api/laporan/histori-print` | `?jenis=pemasukan|pengeluaran` |
+| POST | `/api/laporan/histori-print` | `{jenis, dariTanggal, sampaiTanggal}` → kode print |
+
+### Platform (hanya superadmin)
+| Method | Endpoint | Ket |
+|---|---|---|
+| GET/PATCH | `/api/platform/paket` | harga paket |
+| GET/PATCH | `/api/platform/toko` | semua toko (suspend/aktif) |
+| POST/GET/PATCH/DELETE | `/api/platform/rekening` | rekening bank |
+| GET/PATCH | `/api/platform/invoice` | verifikasi pembayaran `{nomorInvoice, verifikasi: true}` → langganan +30hari |
+| GET | `/api/platform/log` | audit log |
+
+### Billing toko + utilitas
+| Method | Endpoint | Ket |
+|---|---|---|
+| GET/POST | `/api/billing` | GET status langganan + invoices + rekening + paket; POST upload bukti transfer (multipart `nomorInvoice` + `bukti`) → MENUNGGU_VERIFIKASI |
+| GET | `/api/file/*path` | serve `upload_data/` — butuh sesi, anti path-traversal (foto barang & bukti transfer) |
+| GET/POST | `/api/cron/kedaluwarsa` | harian: TRIAL→JATUH_TEMPO→EXPIRED + buat invoice; POST butuh header **`x-cron-secret`** atau login platform |
+| GET | `/healthz` (Go, :8080) | `{ok:true, db:"up"}` |
+
+### Error contract (paritas Node)
+| Situasi | Status | Pesan |
+|---|---|---|
+| Belum ses | 401 | `"Belum login."` (baca) / `"Belum login atau bukan konteks toko."` (tulis) / `"Belum login"` (menu, hak-akses) |
+| Akses di tolak grup | 403 | `"Tidak punya izin mengelola grup."`; izin aksi lain = pesan izin zod |
+| Login salah | 401 | `"Email atau password salah! Atau akun tidak aktif."` |
+| Akun nonaktif | 403 | `"Akun tidak aktif. Hubungi pemilik toko."` |
+| Cron tanpa secret | 403 | `"Butuh header x-cron-secret atau login platform."` |
+| Kesalahan server | 500 | `"Terjadi kesalahan server."` |
+| Body tidak valid | 400 | `"Data tidak valid"` atau pesan zod (mis. `"Nama toko terlalu panjang (maksimal 150 karakter).`) |
 
 ---
 
-## ⚠️ Sebelum Go-Live
+## 🔑 Akun Login
 
-- Salin `.env.example` ke `.env.production`, lalu ganti `JWT_SECRET`, `CRON_SECRET`, `DATABASE_URL`, dan `NEXT_PUBLIC_SITE_URL` dengan nilai produksi asli.
-- Matikan/hapus **toko demo** & akun demo.
-- Isi **rekening pembayaran asli** dari panel Platform (default seed masih nonaktif/sampel).
-- Jalankan cron harian (lihat atas) agar status langganan & invoice berjalan sendiri.
-- Audit Lighthouse final dilakukan setelah deploy ke URL publik.
+| Email | Password | Peran | Catatan |
+|---|---|---|---|
+| `superadmin@outlixa.test` | `superadmin123` | **Superadmin Platform** | login di `/login` → redirect `/platform/dashboard`. Kelola toko, paket, invoice, rekening, log |
+| `owner@toko-demo.test` | `password123` | **Owner Toko Demo** (grup Developer) | dibuat `bun run db:seed`. **Saat ini belum ada di DB** (data demo terhapus 1 Nov 2026 saat pembersihan smoke) — jalankan seed ulang untuk hidupkan |
+| *akun milikmu* | *milikmu* | Owner `uji@rikotest.com` (Toko Uji Coba Riko, TRIAL) | password tak tercatat di repo — hanya kamu yang tahu |
+| *baru* | — | Owner toko baru | daftar di `/register` → otomatis trial 14 hari paket Pro |
+
+Reset data awal (idempotent — yang sudah ada tidak dibuat lagi):
+
+```powershell
+cd website; bun run db:seed    # + superadmin + toko demo + paket + menu
+```
+
+Login tunggal via backend Go (cookie ms_session diberikan backend, proxy
+same-origin dari Next). Password hash bcrypt & chain legacy
+MD5→SHA1→SHA256→SHA512→SHA1 diport identik (data akun aplikasi lama tetap bisa login).
+
+> **Setiap pukul 00.00 WIB** semua sesi mati (cookie & JWT exp) — semua user re-login halaman pagi sesuai desain.
 
 ---
 

@@ -1,0 +1,168 @@
+"use client";
+
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { ColumnDef } from "@tanstack/react-table";
+import DataTable from "@/components/ui/DataTable";
+import { toastError, toastSuccess, confirmAksi } from "@/components/ui/swal";
+import { ambilJson, type ApiSukses } from "@/lib/queries";
+
+interface TokoRow {
+  id: number;
+  slug: string;
+  namaToko: string;
+  emailOwner: string;
+  status: "TRIAL" | "AKTIF" | "SUSPENDED";
+  jumlahUser: number;
+  dibuatPada: string | null;
+}
+
+const BADGE: Record<string, string> = {
+  TRIAL: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+  AKTIF: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
+  SUSPENDED: "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300",
+};
+
+/** Kelola toko: suspend / aktifkan + buat invoice manual. */
+export default function TokoManager() {
+  const qc = useQueryClient();
+  const [periode, setPeriode] = useState(
+    new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 7),
+  );
+
+  const ubahStatusMutasi = useMutation({
+    mutationFn: async (v: { t: TokoRow; baru: TokoRow["status"] }) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/platform/toko",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: v.t.id, status: v.baru }),
+        },
+        "Gagal",
+      ),
+    onSuccess: (_d, v) => {
+      toastSuccess(`Status "${v.t.namaToko}" → ${v.baru}`);
+      void qc.invalidateQueries({ queryKey: ["toko"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  async function ubahStatus(t: TokoRow, baru: TokoRow["status"]) {
+    if (
+      !(await confirmAksi(
+        `${baru === "SUSPENDED" ? "Suspend" : "Ubah status"} "${t.namaToko}" menjadi ${baru}?`,
+        undefined,
+        "Ya, Lanjutkan",
+      ))
+    )
+      return;
+    ubahStatusMutasi.mutate({ t, baru });
+  }
+
+  const buatInvoiceMutasi = useMutation({
+    mutationFn: async (t: TokoRow) =>
+      ambilJson<ApiSukses<{ nomorInvoice?: string }>>(
+        "/api/platform/invoice",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ aksi: "generate", idToko: t.id, periode }),
+        },
+        "Gagal",
+      ),
+    onSuccess: (json) => {
+      toastSuccess(json.pesan ?? `Invoice ${json.data?.nomorInvoice ?? ""} dibuat`);
+      void qc.invalidateQueries({ queryKey: ["toko"] });
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  function buatInvoice(t: TokoRow) {
+    buatInvoiceMutasi.mutate(t);
+  }
+
+  const columns: ColumnDef<TokoRow, unknown>[] = [
+    {
+      accessorKey: "namaToko",
+      header: "Nama Toko",
+      cell: (c) => (
+        <span>
+          <span className="block font-semibold">{c.getValue<string>()}</span>
+          <span className="font-data text-[11px] text-slate-400">{c.row.original.slug}</span>
+        </span>
+      ),
+    },
+    { accessorKey: "emailOwner", header: "Email Owner" },
+    { accessorKey: "jumlahUser", header: "User", cell: (c) => <span className="font-data">{c.getValue<number>()}</span> },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: (c) => {
+        const s = c.getValue<string>();
+        return (
+          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${BADGE[s] ?? ""}`}>
+            {s}
+          </span>
+        );
+      },
+    },
+    {
+      id: "aksi",
+      header: "",
+      enableSorting: false,
+      cell: (c) => {
+        const t = c.row.original;
+        return (
+          <div className="flex flex-wrap justify-end gap-1.5">
+            <input
+              type="month"
+              value={periode}
+              onChange={(e) => setPeriode(e.target.value)}
+              aria-label="Periode invoice"
+              className="rounded-lg border border-black/10 bg-white/70 px-2 py-1 font-data text-xs dark:border-white/10 dark:bg-white/5"
+            />
+            <button
+              type="button"
+              onClick={() => buatInvoice(t)}
+              title="Generate invoice periode"
+              className="cursor-pointer rounded-lg border border-primary/40 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+            >
+              <i className="fa-solid fa-file-invoice mr-1" aria-hidden="true" />
+              Inv
+            </button>
+            {t.status !== "SUSPENDED" ? (
+              <button
+                type="button"
+                onClick={() => ubahStatus(t, "SUSPENDED")}
+                className="cursor-pointer rounded-lg border border-destructive/40 px-2.5 py-1.5 text-xs font-semibold text-destructive hover:bg-red-50 dark:hover:bg-red-500/10"
+              >
+                <i className="fa-solid fa-ban mr-1" aria-hidden="true" />
+                Suspend
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => ubahStatus(t, "AKTIF")}
+                className="cursor-pointer rounded-lg border border-accent/40 px-2.5 py-1.5 text-xs font-semibold text-accent hover:bg-emerald-50 dark:hover:bg-emerald-500/10"
+              >
+                <i className="fa-solid fa-check mr-1" aria-hidden="true" />
+                Aktifkan
+              </button>
+            )}
+          </div>
+        );
+      },
+    },
+  ];
+
+  return (
+    <DataTable
+      url="/api/platform/toko"
+      queryKey="toko"
+      columns={columns}
+      pageSize={12}
+      emptyTitle="Belum ada toko terdaftar"
+    />
+  );
+}
