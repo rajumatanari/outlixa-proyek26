@@ -1,261 +1,261 @@
-# 📊 PROGRESS — Outlixa
+# ðŸ“Š PROGRESS â€” Outlixa
 
 > Tracker kemajuan proyek. Update setiap selesai/tambah item.
 > Rencana lengkap lihat **plan.md**.
-> Terakhir diperbarui: 4 Oktober 2026 (sesi 11 — hardening ENV + TanStack Query)
+> Terakhir diperbarui: 4 Oktober 2026 (sesi 11 â€” hardening ENV + TanStack Query)
 
 ---
 
 ## Legenda Status
-`✅ Selesai` · `🔄 Dikerjakan` · `⬜ Belum` · `⏸ Tertunda` · `❌ Dibatalkan`
+`âœ… Selesai` Â· `ðŸ”„ Dikerjakan` Â· `â¬œ Belum` Â· `â¸ Tertunda` Â· `âŒ Dibatalkan`
 
 ---
 
-## Fase 0 — Dokumentasi & Setup Environment
+## Fase 0 â€” Dokumentasi & Setup Environment
 
 | # | Item | Status | Catatan |
 |---|---|---|---|
-| 0.1 | Analisis sistem lama SQLite (`sistem_pos.db`) — 19 tabel + fitur + hak akses | ✅ | Skema & menu_code terekstrak penuh, lihat plan.md §2 |
-| 0.2 | Deteksi environment Laragon | ✅ | MariaDB **10.11.18** di `F:\laragon\bin\mysql\mariadb-10.11.18-winx64` |
-| 0.3 | Penentuan tech stack | ✅ | Lengkap di plan.md §4 |
-| 0.4 | Penulisan plan.md | ✅ | + Konvensi anti-spaghetti §12 |
-| 0.5 | Penulisan progress.md | ✅ | File ini |
-| 0.6 | Scaffold project Next.js (TS + App Router + Tailwind `darkMode: class`) | ✅ | next 15, react 19, tailwind 3.4 |
-| 0.7 | Install dependencies | ✅ | drizzle, mysql2, zod, RHF, moment-timezone, sweetalert2, animate.css, flatpickr, FontAwesome, recharts, bcryptjs, jsonwebtoken, jose, compressorjs 1.3, @tanstack/react-table, next-themes, metismenujs, sortablejs, dotenv |
-| 0.8 | Database `mediasoft_pos_online` utf8mb4 + `.env.local` | ✅ | |
-| 0.9 | Drizzle schema (`schema.ts` + `relations.ts`) — SaaS + POS + `saas_admin_platform` + `saas_menu` | ✅ | FK bernama eksplisit; kolom date wajib `{mode:"string"}`; izin 4 aksi |
-| 0.10 | Push migrasi ke MariaDB — **29 tabel** | ✅ | drizzle-kit push crash introspeksi MariaDB → perubahan berikutnya SQL manual/generate |
-| 0.11 | Seed lengkap | ✅ | idempotent + backfill izin semua toko |
-| 0.12 | Design system via skill ui-ux-pro-max | ✅ | MASTER.md + override dashboard |
+| 0.1 | Analisis sistem lama SQLite (`sistem_pos.db`) â€” 19 tabel + fitur + hak akses | âœ… | Skema & menu_code terekstrak penuh, lihat plan.md Â§2 |
+| 0.2 | Deteksi environment Laragon | âœ… | MariaDB **10.11.18** di `F:\laragon\bin\mysql\mariadb-10.11.18-winx64` |
+| 0.3 | Penentuan tech stack | âœ… | Lengkap di plan.md Â§4 |
+| 0.4 | Penulisan plan.md | âœ… | + Konvensi anti-spaghetti Â§12 |
+| 0.5 | Penulisan progress.md | âœ… | File ini |
+| 0.6 | Scaffold project Next.js (TS + App Router + Tailwind `darkMode: class`) | âœ… | next 15, react 19, tailwind 3.4 |
+| 0.7 | Install dependencies | âœ… | drizzle, mysql2, zod, RHF, moment-timezone, sweetalert2, animate.css, flatpickr, FontAwesome, recharts, bcryptjs, jsonwebtoken, jose, compressorjs 1.3, @tanstack/react-table, next-themes, metismenujs, sortablejs, dotenv |
+| 0.8 | Database `mediasoft_pos_online` utf8mb4 + `.env.local` | âœ… | |
+| 0.9 | Drizzle schema (`schema.ts` + `relations.ts`) â€” SaaS + POS + `saas_admin_platform` + `saas_menu` | âœ… | FK bernama eksplisit; kolom date wajib `{mode:"string"}`; izin 4 aksi |
+| 0.10 | Push migrasi ke MariaDB â€” **29 tabel** | âœ… | drizzle-kit push crash introspeksi MariaDB â†’ perubahan berikutnya SQL manual/generate |
+| 0.11 | Seed lengkap | âœ… | idempotent + backfill izin semua toko |
+| 0.12 | Design system via skill ui-ux-pro-max | âœ… | MASTER.md + override dashboard |
 
-## Fase 1 — Auth & Multi-Tenant Core
-
-| # | Item | Status | Catatan |
-|---|---|---|---|
-| 1.1 | API register toko (auto trial, slug unik, grup+hak akses otomatis) | ✅ | Smoke test lulus |
-| 1.2 | API login/logout/me + JWT + bcryptjs | ✅ | Platform & toko role terpisah |
-| 1.3 | Util `chainLegacyHash()` MD5→SHA1→SHA256→SHA512→SHA1 | ✅ | Auto-fallback verify legacy |
-| 1.4 | Halaman login & register (glass + animate.css + RHF+zod) | ✅ | |
-| 1.5 | `middleware.ts` guard route + redirect | ✅ | Verifikasi edge via jose |
-| 1.6 | `lib/tenant.ts`: requireTenant, cekLangganan (OK/READ_ONLY/LOCKED/SUSPENDED) | ✅ | + bolehAksi granular |
-| 1.7 | CRUD Pengguna (per toko) | ✅ | Email global unik, bcrypt, reset password, toggle status; smoke test lulus |
-| 1.8 | CRUD Grup + matriks izin penuh | ✅ | Tambah/hapus grup langsung di halaman Hak Akses; Developer terlindungi |
-| 1.9 | Layout POS sidebar dinamis + banner langganan | ✅ | Drawer mobile |
-| 1.10 | Identitas Toko (form) | ✅ | GET/PATCH /api/identitas; dipakai kop laporan cetak |
-| 1.11 | Komponen `ThemeToggle` reusable | ✅ | Semua layout |
-| 1.12 | Sidebar **MetisMenuJS** akordeon semua dashboard | ✅ | Satu dibuka lain kuncup; auto-expand grup aktif |
-| 1.13 | Tabel **`saas_menu`** menu/submenu dinamis | ✅ | Induk Laporan/Pengaturan; seed idempotent |
-| 1.14 | Manajemen Menu `/pos/menu`: Ubah + Drag&Drop SortableJS saja | ✅ | Tanpa tambah/hapus; urutan auto-save |
-| 1.15 | Matriks hak akses Tampil/Simpan/Ubah/Hapus per grup | ✅ | Kolom status tunggal → 4 izin; optimistic save |
-| 1.16 | Dashboard toko: grafik penjualan + widget animasi | ✅ | Recharts + WidgetStat fadeInUp |
-| 1.17 | Dashboard platform: grafik pendapatan/toko baru + widget animasi | ✅ | MRR + invoice PAID per bulan |
-
-## Fase 2 — Master Data
+## Fase 1 â€” Auth & Multi-Tenant Core
 
 | # | Item | Status | Catatan |
 |---|---|---|---|
-| 2.1 | Komponen reusable ui/: GlassModal, GlassCard, GlassButton, ConfirmDialog(swal), Toast(swal), EmptyState | ✅ | GlassButton 4 varian |
-| 2.2 | Skeleton reusable (Skeleton/Table/Card/Stat) | ✅ | |
-| 2.3 | FlatpickrCalendar reusable (single/range/month, locale id) | ✅ | |
-| 2.4 | Form components (RHF+zod): TextInput, SelectInput | ✅ | |
-| 2.5 | ImageUpload + CompressorJS: dropdown ukuran asli vs kompres; minus → tanpa kompresi | ✅ | Guard minus + fallback gagal kompres |
-| 2.6 | DataTable TanStack Table desktop; kosong → EmptyState "Data belum ada" | ✅ | Sort/filter/pagination |
-| 2.7 | CRUD Barang + upload foto + kode BRG- per toko | ✅ | FormData multipart; harga awal otomatis; smoke test lulus |
-| 2.8 | CRUD Kategori Barang | ✅ | MasterSederhana generik |
-| 2.9 | CRUD Satuan | ✅ | MasterSederhana generik |
-| 2.10 | CRUD Supplier (SUP-YYMM-00001) | ✅ | Modal & manager dipisah (§12) |
-| 2.11 | **Custom halaman 404 Not Found** glassmorphism | ✅ | `app/not-found.tsx`; diminta owner, maju dari jadwal Fase 7 |
-| 2.12 | **Penyimpanan file aman**: `upload_data/<kategori>/` di luar public + API `/api/file/**` dengan CORS & anti-traversal | ✅ | DB simpan path relatif; foto barang via `fotoUrl`; smoke test: serve 200 image/png CORS=*, traversal diblokir |
+| 1.1 | API register toko (auto trial, slug unik, grup+hak akses otomatis) | âœ… | Smoke test lulus |
+| 1.2 | API login/logout/me + JWT + bcryptjs | âœ… | Platform & toko role terpisah |
+| 1.3 | Util `chainLegacyHash()` MD5â†’SHA1â†’SHA256â†’SHA512â†’SHA1 | âœ… | Auto-fallback verify legacy |
+| 1.4 | Halaman login & register (glass + animate.css + RHF+zod) | âœ… | |
+| 1.5 | `middleware.ts` guard route + redirect | âœ… | Verifikasi edge via jose |
+| 1.6 | `lib/tenant.ts`: requireTenant, cekLangganan (OK/READ_ONLY/LOCKED/SUSPENDED) | âœ… | + bolehAksi granular |
+| 1.7 | CRUD Pengguna (per toko) | âœ… | Email global unik, bcrypt, reset password, toggle status; smoke test lulus |
+| 1.8 | CRUD Grup + matriks izin penuh | âœ… | Tambah/hapus grup langsung di halaman Hak Akses; Developer terlindungi |
+| 1.9 | Layout POS sidebar dinamis + banner langganan | âœ… | Drawer mobile |
+| 1.10 | Identitas Toko (form) | âœ… | GET/PATCH /api/identitas; dipakai kop laporan cetak |
+| 1.11 | Komponen `ThemeToggle` reusable | âœ… | Semua layout |
+| 1.12 | Sidebar **MetisMenuJS** akordeon semua dashboard | âœ… | Satu dibuka lain kuncup; auto-expand grup aktif |
+| 1.13 | Tabel **`saas_menu`** menu/submenu dinamis | âœ… | Induk Laporan/Pengaturan; seed idempotent |
+| 1.14 | Manajemen Menu `/pos/menu`: Ubah + Drag&Drop SortableJS saja | âœ… | Tanpa tambah/hapus; urutan auto-save |
+| 1.15 | Matriks hak akses Tampil/Simpan/Ubah/Hapus per grup | âœ… | Kolom status tunggal â†’ 4 izin; optimistic save |
+| 1.16 | Dashboard toko: grafik penjualan + widget animasi | âœ… | Recharts + WidgetStat fadeInUp |
+| 1.17 | Dashboard platform: grafik pendapatan/toko baru + widget animasi | âœ… | MRR + invoice PAID per bulan |
 
-## Fase 3 — Transaksi
-
-| # | Item | Status | Catatan |
-|---|---|---|---|
-| 3.1 | Kasir Penjualan (keranjang, disc item, kembalian, jenis bayar) | ✅ | Grid kasir + KeranjangPOS + BayarModal preset uang; TUNAI/QRIS/TRANSFER/DEBIT |
-| 3.2 | Cetak struk + simpan header/detail | ✅ | StrukModal `.print-area` hanya struk tercetak; kd JUAL-YYMM-00001 |
-| 3.3 | Pembelian: supplier → stok naik otomatis → update harga_modal | ✅ | db.transaction atomik; terverifikasi harga_modal=3000 |
-| 3.4 | Notifikasi review Setting Harga pasca-pembelian | ✅ | saranReviewHarga → alertInfo alur legacy §2.2 |
-| 3.5 | Hapus transaksi + rollback stok (nav_hapus_*) | ✅ | Terbukti: hapus JUAL#1 stok +3 kembali; guard server-side |
-| 3.6 | Riwayat transaksi + filter flatpickr range | ✅ | RiwayatTransaksi generik penjualan & pembelian |
-| 3.7 | Penyetokan + detail (stok_tersisa/total_stok) | ✅ | NYETOK-YYMM-00001 + riwayat |
-
-## Fase 4 — Setting Harga (draft → terapkan)
+## Fase 2 â€” Master Data
 
 | # | Item | Status | Catatan |
 |---|---|---|---|
-| 4.1 | List harga gabungan (barang + harga aktif + draft + siapa pembuat draft) | ✅ | GET /api/setting-harga join 3 sumber; draft terbaru per barang |
-| 4.2 | Simpan draft harga_temp | ✅ | PUT — hapus draft lama dulu (pola lama §2.2); modal readonly dari pembelian |
-| 4.3 | Terapkan: upsert harga + tulis histori_harga + hapus draft | ✅ | PATCH transaksional; smoke test: 4000/disc5% aktif, histori=1, draft=0 |
+| 2.1 | Komponen reusable ui/: GlassModal, GlassCard, GlassButton, ConfirmDialog(swal), Toast(swal), EmptyState | âœ… | GlassButton 4 varian |
+| 2.2 | Skeleton reusable (Skeleton/Table/Card/Stat) | âœ… | |
+| 2.3 | FlatpickrCalendar reusable (single/range/month, locale id) | âœ… | |
+| 2.4 | Form components (RHF+zod): TextInput, SelectInput | âœ… | |
+| 2.5 | ImageUpload + CompressorJS: dropdown ukuran asli vs kompres; minus â†’ tanpa kompresi | âœ… | Guard minus + fallback gagal kompres |
+| 2.6 | DataTable TanStack Table desktop; kosong â†’ EmptyState "Data belum ada" | âœ… | Sort/filter/pagination |
+| 2.7 | CRUD Barang + upload foto + kode BRG- per toko | âœ… | FormData multipart; harga awal otomatis; smoke test lulus |
+| 2.8 | CRUD Kategori Barang | âœ… | MasterSederhana generik |
+| 2.9 | CRUD Satuan | âœ… | MasterSederhana generik |
+| 2.10 | CRUD Supplier (SUP-YYMM-00001) | âœ… | Modal & manager dipisah (Â§12) |
+| 2.11 | **Custom halaman 404 Not Found** glassmorphism | âœ… | `app/not-found.tsx`; diminta owner, maju dari jadwal Fase 7 |
+| 2.12 | **Penyimpanan file aman**: `upload_data/<kategori>/` di luar public + API `/api/file/**` dengan CORS & anti-traversal | âœ… | DB simpan path relatif; foto barang via `fotoUrl`; smoke test: serve 200 image/png CORS=*, traversal diblokir |
+
+## Fase 3 â€” Transaksi
+
+| # | Item | Status | Catatan |
+|---|---|---|---|
+| 3.1 | Kasir Penjualan (keranjang, disc item, kembalian, jenis bayar) | âœ… | Grid kasir + KeranjangPOS + BayarModal preset uang; TUNAI/QRIS/TRANSFER/DEBIT |
+| 3.2 | Cetak struk + simpan header/detail | âœ… | StrukModal `.print-area` hanya struk tercetak; kd JUAL-YYMM-00001 |
+| 3.3 | Pembelian: supplier â†’ stok naik otomatis â†’ update harga_modal | âœ… | db.transaction atomik; terverifikasi harga_modal=3000 |
+| 3.4 | Notifikasi review Setting Harga pasca-pembelian | âœ… | saranReviewHarga â†’ alertInfo alur legacy Â§2.2 |
+| 3.5 | Hapus transaksi + rollback stok (nav_hapus_*) | âœ… | Terbukti: hapus JUAL#1 stok +3 kembali; guard server-side |
+| 3.6 | Riwayat transaksi + filter flatpickr range | âœ… | RiwayatTransaksi generik penjualan & pembelian |
+| 3.7 | Penyetokan + detail (stok_tersisa/total_stok) | âœ… | NYETOK-YYMM-00001 + riwayat |
+
+## Fase 4 â€” Setting Harga (draft â†’ terapkan)
+
+| # | Item | Status | Catatan |
+|---|---|---|---|
+| 4.1 | List harga gabungan (barang + harga aktif + draft + siapa pembuat draft) | âœ… | GET /api/setting-harga join 3 sumber; draft terbaru per barang |
+| 4.2 | Simpan draft harga_temp | âœ… | PUT â€” hapus draft lama dulu (pola lama Â§2.2); modal readonly dari pembelian |
+| 4.3 | Terapkan: upsert harga + tulis histori_harga + hapus draft | âœ… | PATCH transaksional; smoke test: 4000/disc5% aktif, histori=1, draft=0 |
 
 **Bonus Fase 4:** komponen reusable `<QrCode/>` (library `qrcode`) siap dipakai untuk QR verifikasi pada cetakan Laporan Penjualan & Pembelian (Fase 5).
 
-## Fase 5 — Laporan
+## Fase 5 â€” Laporan
 
 | # | Item | Status | Catatan |
 |---|---|---|---|
-| 5.1 | Laporan Penjualan: ringkasan + grafik Recharts + **QR Code verifikasi** | ✅ | 4 kartu ringkasan (hari/bulan/tahun/semua) + tren 12 bulan; smoke test angka benar |
-| 5.2 | Laporan Pembelian: ringkasan + grafik + **QR Code verifikasi** | ✅ | Komponen generik `LaporanTransaksi` dipakai keduanya; supplier tampil di cetak |
-| 5.3 | Export/print PDF + histori print pemasukan/pengeluaran | ✅ | CetakLaporan `.print-area`; POST histori-print → PRN-M/PRN-K-YYMM-00001 tercatat |
-| 5.4 | Histori print ganti shift | ✅ | Tombol Ganti Shift di halaman penjualan → struk mini + PRN-S tercatat |
+| 5.1 | Laporan Penjualan: ringkasan + grafik Recharts + **QR Code verifikasi** | âœ… | 4 kartu ringkasan (hari/bulan/tahun/semua) + tren 12 bulan; smoke test angka benar |
+| 5.2 | Laporan Pembelian: ringkasan + grafik + **QR Code verifikasi** | âœ… | Komponen generik `LaporanTransaksi` dipakai keduanya; supplier tampil di cetak |
+| 5.3 | Export/print PDF + histori print pemasukan/pengeluaran | âœ… | CetakLaporan `.print-area`; POST histori-print â†’ PRN-M/PRN-K-YYMM-00001 tercatat |
+| 5.4 | Histori print ganti shift | âœ… | Tombol Ganti Shift di halaman penjualan â†’ struk mini + PRN-S tercatat |
 
-## Fase 6 — Billing SaaS
-
-| # | Item | Status | Catatan |
-|---|---|---|---|
-| 6.1 | Landing page glassmorphism + pricing dinamis dari DB | ✅ | |
-| 6.2 | Halaman billing toko: paket aktif + rekening resmi + daftar invoice + **upload bukti bayar** | ✅ | Bukti ke `upload_data/bukti-bayar/`; badge MENUNGGU_VERIFIKASI; catatan admin saat ditolak |
-| 6.3 | Cron kedaluwarsa + auto-invoice (`/api/cron/kedaluwarsa`, header `x-cron-secret`) | ✅ | AKTIF→JATUH_TEMPO→EXPIRED (>7hr); auto-invoice periode berjalan |
-| 6.4 | Panel platform: dashboard + kelola toko (suspend/aktif) + kelola paket + rekening | ✅ | TokoManager, PaketManager, RekeningManager CRUD |
-| 6.5 | Verifikasi pembayaran → PAID + perpanjang langganan +30 hari | ✅ | Terbukti: INV-202608-0001 PAID, berakhir 2026-10-05; tolak bukti & batalkan juga ada |
-| 6.6 | Kelola rekening pembayaran | ✅ | CRUD penuh, toggle aktif |
-| 6.7 | Enforcement expired/suspended menyeluruh | ✅ | `guardAksi` blokir semua aksi POS bila LOCKED/SUSPENDED/READ_ONLY (billing tetap boleh) |
-| 6.8 | Log aktivitas platform | ✅ | saas_log_aktivitas + halaman /platform/log |
-
-## Fase 7 — SEO Optimal & Performa (Lighthouse 100)
+## Fase 6 â€” Billing SaaS
 
 | # | Item | Status | Catatan |
 |---|---|---|---|
-| 7.1 | Metadata API lengkap + OG/Twitter + opengraph-image | 🔄 | Root metadata ✅; banyak halaman punya `metadata.title`; OG dinamis ⬜ |
-| 7.2 | JSON-LD (Organization, WebSite, SoftwareApplication+Offer) | ✅ | Landing SSG; pricing dinamis dari DB |
-| 7.3 | sitemap.ts + robots.ts | ✅ | Smoke test HTTP 200; blokir /pos /platform /api |
-| 7.4 | Custom not-found.tsx & error.tsx | ✅ | Keduanya glass design dengan aksi pemulihan |
-| 7.5 | HTML semantik + h1 tunggal + internal linking | ✅ | Audit lintas halaman lolos |
-| 7.6 | next/image semua gambar konten + alt deskriptif | ✅ | Tabel barang & grid kasir; preview blob tetap `<img>` |
-| 7.7 | SSG marketing + dynamic import library berat + next/font | ✅ | Font self-host; swal dynamic import; route-split otomatis |
-| 7.8 | Core Web Vitals LCP<2,5s CLS<0,1 INP<200ms | ⬜ | Butuh pengukuran Lighthouse di environment final |
-| 7.9 | Aksesibilitas WCAG AA kedua tema | 🔄 | aria-label/focus/keyboard sudah disertakan; audit kontras manual pending |
-| 7.10 | Favicon/icon.svg + manifest PWA + lang="id" | ✅ | manifest.webmanifest & icon.svg tervalidasi 200 |
-| 7.11 | Audit Lighthouse 100×4 tiap rilis publik | ⬜ | Setelah deploy ke URL publik |
+| 6.1 | Landing page glassmorphism + pricing dinamis dari DB | âœ… | |
+| 6.2 | Halaman billing toko: paket aktif + rekening resmi + daftar invoice + **upload bukti bayar** | âœ… | Bukti ke `upload_data/bukti-bayar/`; badge MENUNGGU_VERIFIKASI; catatan admin saat ditolak |
+| 6.3 | Cron kedaluwarsa + auto-invoice (`/api/cron/kedaluwarsa`, header `x-cron-secret`) | âœ… | AKTIFâ†’JATUH_TEMPOâ†’EXPIRED (>7hr); auto-invoice periode berjalan |
+| 6.4 | Panel platform: dashboard + kelola toko (suspend/aktif) + kelola paket + rekening | âœ… | TokoManager, PaketManager, RekeningManager CRUD |
+| 6.5 | Verifikasi pembayaran â†’ PAID + perpanjang langganan +30 hari | âœ… | Terbukti: INV-202608-0001 PAID, berakhir 2026-10-05; tolak bukti & batalkan juga ada |
+| 6.6 | Kelola rekening pembayaran | âœ… | CRUD penuh, toggle aktif |
+| 6.7 | Enforcement expired/suspended menyeluruh | âœ… | `guardAksi` blokir semua aksi POS bila LOCKED/SUSPENDED/READ_ONLY (billing tetap boleh) |
+| 6.8 | Log aktivitas platform | âœ… | saas_log_aktivitas + halaman /platform/log |
 
-## Fase 8 — Polish & Rilis
+## Fase 7 â€” SEO Optimal & Performa (Lighthouse 100)
 
 | # | Item | Status | Catatan |
 |---|---|---|---|
-| 8.1 | Audit UX konsisten (skeleton semua fetch, animasi, responsif) | ⬜ | Pemeriksaan menyeluruh sebelum rilis |
-| 8.2 | Script import data dari sistem_pos.db lama (opsional) | ⏸ | chainLegacyHash siap; jalankan bila owner butuh migrasi data nyata |
-| 8.3 | Uji E2E alur lengkap | ✅ | Daftar→trial→transaksi→setting harga→laporan→invoice→verifikasi→perpanjang — semua teruji via smoke test |
-| 8.4 | Uji isolasi antar tenant | ✅ | TOKO-UJI = 0 data; TOKO-DEMO hanya melihat miliknya |
-| 8.5 | Build production | ✅ | 58 route sukses (termasuk sitemap/robots/manifest/icon); deploy menunggu keputusan hosting |
+| 7.1 | Metadata API lengkap + OG/Twitter + opengraph-image | ðŸ”„ | Root metadata âœ…; banyak halaman punya `metadata.title`; OG dinamis â¬œ |
+| 7.2 | JSON-LD (Organization, WebSite, SoftwareApplication+Offer) | âœ… | Landing SSG; pricing dinamis dari DB |
+| 7.3 | sitemap.ts + robots.ts | âœ… | Smoke test HTTP 200; blokir /pos /platform /api |
+| 7.4 | Custom not-found.tsx & error.tsx | âœ… | Keduanya glass design dengan aksi pemulihan |
+| 7.5 | HTML semantik + h1 tunggal + internal linking | âœ… | Audit lintas halaman lolos |
+| 7.6 | next/image semua gambar konten + alt deskriptif | âœ… | Tabel barang & grid kasir; preview blob tetap `<img>` |
+| 7.7 | SSG marketing + dynamic import library berat + next/font | âœ… | Font self-host; swal dynamic import; route-split otomatis |
+| 7.8 | Core Web Vitals LCP<2,5s CLS<0,1 INP<200ms | â¬œ | Butuh pengukuran Lighthouse di environment final |
+| 7.9 | Aksesibilitas WCAG AA kedua tema | ðŸ”„ | aria-label/focus/keyboard sudah disertakan; audit kontras manual pending |
+| 7.10 | Favicon/icon.svg + manifest PWA + lang="id" | âœ… | manifest.webmanifest & icon.svg tervalidasi 200 |
+| 7.11 | Audit Lighthouse 100Ã—4 tiap rilis publik | â¬œ | Setelah deploy ke URL publik |
+
+## Fase 8 â€” Polish & Rilis
+
+| # | Item | Status | Catatan |
+|---|---|---|---|
+| 8.1 | Audit UX konsisten (skeleton semua fetch, animasi, responsif) | â¬œ | Pemeriksaan menyeluruh sebelum rilis |
+| 8.2 | Script import data dari sistem_pos.db lama (opsional) | â¸ | chainLegacyHash siap; jalankan bila owner butuh migrasi data nyata |
+| 8.3 | Uji E2E alur lengkap | âœ… | Daftarâ†’trialâ†’transaksiâ†’setting hargaâ†’laporanâ†’invoiceâ†’verifikasiâ†’perpanjang â€” semua teruji via smoke test |
+| 8.4 | Uji isolasi antar tenant | âœ… | TOKO-UJI = 0 data; TOKO-DEMO hanya melihat miliknya |
+| 8.5 | Build production | âœ… | 58 route sukses (termasuk sitemap/robots/manifest/icon); deploy menunggu keputusan hosting |
 
 ---
 
-## Fase 9 — Hardening (Oktober 2026)
+## Fase 9 â€” Hardening (Oktober 2026)
 
 | # | Item | Status | Catatan |
 |---|---|---|---|
-| 9.1 | Konfigurasi pindah ke ENV per environment | ✅ | `.env.development` / `.env.production` / `.env.example`; `.env.local` tinggal override; ketiganya tidak ikut Git |
-| 9.2 | Validasi ENV terpusat Zod (`src/config/env.ts`) | ✅ | fail-fast; dipakai db, auth, middleware, upload, cron, register |
-| 9.3 | TanStack Query untuk seluruh CRUD | ✅ | satu `QueryClientProvider`; helper `src/lib/queries.ts` (`useApiList`, `ambilJson`); list/detail/create/update/delete + invalidate |
-| 9.4 | Bersihkan branding MediaSoft | ✅ | design system pindah ke `design-system/outlixa/`; nama tampilan Outlixa |
-| 9.5 | Dokumentasi disesuaikan source aktual | ✅ | README, plan.md, progress.md, design-system MD |
+| 9.1 | Konfigurasi pindah ke ENV per environment | âœ… | `.env.development` / `.env.production` / `.env.example`; `.env.local` tinggal override; ketiganya tidak ikut Git |
+| 9.2 | Validasi ENV terpusat Zod (`src/config/env.ts`) | âœ… | fail-fast; dipakai db, auth, middleware, upload, cron, register |
+| 9.3 | TanStack Query untuk seluruh CRUD | âœ… | satu `QueryClientProvider`; helper `src/lib/queries.ts` (`useApiList`, `ambilJson`); list/detail/create/update/delete + invalidate |
+| 9.4 | Bersihkan branding MediaSoft | âœ… | design system pindah ke `design-system/outlixa/`; nama tampilan Outlixa |
+| 9.5 | Dokumentasi disesuaikan source aktual | âœ… | README, plan.md, progress.md, design-system MD |
 
-## 📝 Log Harian
+## ðŸ“ Log Harian
 
-### 2026-10-04 (sesi 11 — hardening ENV + TanStack Query)
+### 2026-10-04 (sesi 11 â€” hardening ENV + TanStack Query)
 - ENV: `.env.development`/`.env.production`/`.env.example` (credential tidak ikut Git), `.env.local` tinggal override; validasi Zod terpusat `src/config/env.ts` (fail-fast) menggantikan hardcode di db/auth/middleware/upload/cron/register.
 - Variabel baru terpakai: `JWT_EXPIRES_IN`, `UPLOAD_PATH`, `MAX_UPLOAD_SIZE`, `NEXT_PUBLIC_TIMEZONE`; zona waktu server (billing, tenant, kode generator, laporan) ikut `NEXT_PUBLIC_TIMEZONE`.
 - TanStack Query 5.104: satu `QueryClientProvider` di `Providers.tsx`, helper `src/lib/queries.ts`; ~20 komponen CRUD dimigrasi dari fetch+useEffect ke `useApiList`/`useMutation` + `invalidateQueries` (login/register tetap fetch biasa, bukan CRUD).
-- Branding: `design-system/mediasoft-pos-online/` → `design-system/outlixa/`, nama produk di docs → Outlixa (nama tabel/database `mediasoft_*` tetap, bagian skema).
+- Branding: `design-system/mediasoft-pos-online/` â†’ `design-system/outlixa/`, nama produk di docs â†’ Outlixa (nama tabel/database `mediasoft_*` tetap, bagian skema).
 - Validasi: `tsc --noEmit` bersih; `npm run build` sukses.
-### 2026-08-22 (sesi 10 — uji CRUD menyeluruh + perbaikan bug)
-- **Uji CRUD semua modul** via HTTP nyata (satuan, kategori, supplier, barang+foto, pengguna, grup, identitas, menu+urutan, hak akses toggle, setting harga draft→terapkan, penjualan+rollback stok, pembelian, penyetokkan, laporan, histori-print): mayoritas ✅.
+### 2026-08-22 (sesi 10 â€” uji CRUD menyeluruh + perbaikan bug)
+- **Uji CRUD semua modul** via HTTP nyata (satuan, kategori, supplier, barang+foto, pengguna, grup, identitas, menu+urutan, hak akses toggle, setting harga draftâ†’terapkan, penjualan+rollback stok, pembelian, penyetokkan, laporan, histori-print): mayoritas âœ….
 - **3 bug ketemu & diperbaiki**:
-  1. **Kode duplikat** — `nextKode()` hanya menangani jual/beli/sup; jenis nyetok & print_* selalu menghasilkan `-00001` → bentrok UNIQUE saat pemakaian kedua. Ditulis ulang generik: hitung nomor terbesar dari pola `PREFIX-YYMM-%` untuk SEMUA jenis (+`nextKodeBarang` ikut aman).
-  2. **Identitas toko null** — seed toko demo tidak membuat baris identitas & PATCH tidak auto-insert → PATCH jadi upsert + seed membuat baris awal.
-  3. **Zod optional** — field opsional identitas tanpa `.optional()` menolak body parsial.
-- Retest lulus: NYETOK-00002→00003, PRN-S-00002→00003 (tidak duplikat), identitas tersimpan & terbaca.
+  1. **Kode duplikat** â€” `nextKode()` hanya menangani jual/beli/sup; jenis nyetok & print_* selalu menghasilkan `-00001` â†’ bentrok UNIQUE saat pemakaian kedua. Ditulis ulang generik: hitung nomor terbesar dari pola `PREFIX-YYMM-%` untuk SEMUA jenis (+`nextKodeBarang` ikut aman).
+  2. **Identitas toko null** â€” seed toko demo tidak membuat baris identitas & PATCH tidak auto-insert â†’ PATCH jadi upsert + seed membuat baris awal.
+  3. **Zod optional** â€” field opsional identitas tanpa `.optional()` menolak body parsial.
+- Retest lulus: NYETOK-00002â†’00003, PRN-S-00002â†’00003 (tidak duplikat), identitas tersimpan & terbaca.
 
-### 2026-08-22 (sesi 9 — FINAL, semua fase inti selesai)
-- **Fase 1 tuntas penuh**: CRUD Pengguna (bcrypt + reset password + guard email unik), Tambah/Hapus Grup langsung di matriks Hak Akses (Developer terlindungi), Identitas Toko (GET/PATCH — kini dipakai kop laporan cetak).
+### 2026-08-22 (sesi 9 â€” FINAL, semua fase inti selesai)
+- **Fase 1 tuntas penuh**: CRUD Pengguna (bcrypt + reset password + guard email unik), Tambah/Hapus Grup langsung di matriks Hak Akses (Developer terlindungi), Identitas Toko (GET/PATCH â€” kini dipakai kop laporan cetak).
 - **Fase 7 hampir tuntas**: `error.tsx` glass; `sitemap.xml` + `robots.txt` (blokir /pos /platform /api); JSON-LD Organization+WebSite+SoftwareApplication/Offer di landing; `manifest.webmanifest` + `icon.svg`; foto barang & grid kasir beralih ke `next/image`; metadata per-halaman banyak terpasang.
-- **Fase 8**: Uji E2E alur lengkap ✅ dan **uji isolasi tenant lulus** — TOKO-UJI melihat 0 barang/0 transaksi, TOKO-DEMO hanya miliknya.
+- **Fase 8**: Uji E2E alur lengkap âœ… dan **uji isolasi tenant lulus** â€” TOKO-UJI melihat 0 barang/0 transaksi, TOKO-DEMO hanya miliknya.
 - **Smoke test penutup**: tambah pengguna KASIR ok; grup "Gudang" dibuat; identitas toko tersimpan; sitemap/robots/manifest HTTP 200.
 - Build produksi final: **58 route** (termasuk SEO assets).
 - Sisa terbuka: audit Lighthouse manual (7.8/7.11) setelah deploy, OG image dinamis (7.1 parsial), audit UX menyeluruh (8.1).
 
-### 2026-08-22 (sesi 8 — Fase 6 tuntas)
-- **Fase 6 TUNTAS** (6.1–6.8):
-  - Billing toko: kartu paket + sisa hari, **rekening resmi**, daftar invoice berbadge, upload bukti transfer (CompressorJS → `upload_data/bukti-bayar/`), status MENUNGGU_VERIFIKASI, catatan admin saat ditolak.
-  - Panel platform: Kelola Toko (suspend/aktifkan + generate invoice manual per periode), Kelola Paket (harga/batas/fitur/aktif), Rekening (CRUD), Invoice & Verifikasi (lihat bukti, verifikasi→PAID+perpanjang 30 hari, tolak dengan alasan, batalkan), Log Aktivitas.
-  - Cron `/api/cron/kedaluwarsa` (header `x-cron-secret`, fallback manual superadmin): AKTIF lewat jatuh tempo → JATUH_TEMPO; >7 hari → EXPIRED; auto-invoice periode berjalan toko AKTIF.
-  - Enforcement menyeluruh: `guardAksi` memblokir semua aksi POS saat READ_ONLY/LOCKED/SUSPENDED — hanya billing yang tetap terbuka (plan.md §6).
+### 2026-08-22 (sesi 8 â€” Fase 6 tuntas)
+- **Fase 6 TUNTAS** (6.1â€“6.8):
+  - Billing toko: kartu paket + sisa hari, **rekening resmi**, daftar invoice berbadge, upload bukti transfer (CompressorJS â†’ `upload_data/bukti-bayar/`), status MENUNGGU_VERIFIKASI, catatan admin saat ditolak.
+  - Panel platform: Kelola Toko (suspend/aktifkan + generate invoice manual per periode), Kelola Paket (harga/batas/fitur/aktif), Rekening (CRUD), Invoice & Verifikasi (lihat bukti, verifikasiâ†’PAID+perpanjang 30 hari, tolak dengan alasan, batalkan), Log Aktivitas.
+  - Cron `/api/cron/kedaluwarsa` (header `x-cron-secret`, fallback manual superadmin): AKTIF lewat jatuh tempo â†’ JATUH_TEMPO; >7 hari â†’ EXPIRED; auto-invoice periode berjalan toko AKTIF.
+  - Enforcement menyeluruh: `guardAksi` memblokir semua aksi POS saat READ_ONLY/LOCKED/SUSPENDED â€” hanya billing yang tetap terbuka (plan.md Â§6).
   - `lib/services/billing.ts`: buatInvoice (idempotent per periode), perpanjangLangganan (+30 hari dari batas terjauh), catatLog.
-- **Smoke test alur penuh lulus**: rekening BCA dibuat → INV-202608-0001 Rp99.000 → bukti transfer diupload owner → diverifikasi platform → langganan AKTIF diperpanjang ke **2026-10-05**; log aktivitas terekam (REKENING_TAMBAH, INVOICE_GENERATE, INVOICE_VERIFIKASI); cron jalan dengan secret tanpa error.
+- **Smoke test alur penuh lulus**: rekening BCA dibuat â†’ INV-202608-0001 Rp99.000 â†’ bukti transfer diupload owner â†’ diverifikasi platform â†’ langganan AKTIF diperpanjang ke **2026-10-05**; log aktivitas terekam (REKENING_TAMBAH, INVOICE_GENERATE, INVOICE_VERIFIKASI); cron jalan dengan secret tanpa error.
 - Build produksi: **50 route**.
 
-### 2026-08-22 (sesi 7 — Fase 5 tuntas + upload_data aman)
+### 2026-08-22 (sesi 7 â€” Fase 5 tuntas + upload_data aman)
 - **upload_data/** (permintaan owner): semua file upload dipindah ke folder root **di luar public**, dikelompokkan per kategori (`barang/`, `bukti-bayar/`), dilayani via `GET /api/file/<kategori>/<nama>` dengan header CORS (`*`) + anti path-traversal. DB hanya menyimpan path relatif; API barang/kasir mengirim `fotoUrl` siap pakai. DoD #12 ditambahkan.
-- **Fase 5 TUNTAS** (5.1–5.4):
+- **Fase 5 TUNTAS** (5.1â€“5.4):
   - Laporan Penjualan & Pembelian (komponen generik `LaporanTransaksi`): filter rentang Flatpickr, 4 widget ringkasan animasi, grafik tren 12 bulan, tabel detail.
-  - Cetak PDF: kop identitas toko, nomor print PRN-M/PRN-K-YYMM-00001, tabel transaksi + total periode, tanda tangan, dan **QR Code verifikasi** berisi metadata laporan — hanya area laporan yang tercetak.
+  - Cetak PDF: kop identitas toko, nomor print PRN-M/PRN-K-YYMM-00001, tabel transaksi + total periode, tanda tangan, dan **QR Code verifikasi** berisi metadata laporan â€” hanya area laporan yang tercetak.
   - Histori print tercatat otomatis tiap cetak (pemasukan/pengeluaran); tombol **Ganti Shift** di kasir mencetak struk mini hari ini + catat PRN-S.
-- **Smoke test bukti**: foto tersimpan di `upload_data/barang/1-BRG-0002-*.png`; serve `/api/file/barang/...` → 200 image/png CORS=*, traversal `../.env.local` diblokir; laporan penjualan angka benar (7000); PRN-M-2608-00001 & PRN-S-2608-00001 masuk DB.
+- **Smoke test bukti**: foto tersimpan di `upload_data/barang/1-BRG-0002-*.png`; serve `/api/file/barang/...` â†’ 200 image/png CORS=*, traversal `../.env.local` diblokir; laporan penjualan angka benar (7000); PRN-M-2608-00001 & PRN-S-2608-00001 masuk DB.
 - Build produksi: **39 route**.
 
-### 2026-08-22 (sesi 6 — Fase 4 tuntas + library qrcode)
-- **Library qrcode** ditambahkan (`qrcode` + `@types/qrcode`) — untuk QR verifikasi pada cetakan Laporan Penjualan & Pembelian (Fase 5); komponen reusable `<QrCode/>` siap.
-- **Fase 4 TUNTAS** (4.1–4.3):
+### 2026-08-22 (sesi 6 â€” Fase 4 tuntas + library qrcode)
+- **Library qrcode** ditambahkan (`qrcode` + `@types/qrcode`) â€” untuk QR verifikasi pada cetakan Laporan Penjualan & Pembelian (Fase 5); komponen reusable `<QrCode/>` siap.
+- **Fase 4 TUNTAS** (4.1â€“4.3):
   - `/pos/setting-harga`: tabel gabungan barang + harga aktif + draft (beserta pembuat draft), kolom harga modal readonly.
-  - Atur Harga → simpan **draft** `mediasoft_harga_temp` (draft lama barang sama dihapus dulu, pola lama §2.2).
-  - Tombol **Terapkan** → upsert `mediasoft_harga` + tulis `mediasoft_histori_harga` + hapus draft — transaksional.
-- **Smoke test bukti**: PUT draft {4000, disc 5%} ok; terlihat di list "oleh Developer"; PATCH terapkan → hargaAktif 4000 ✅, histori=1 ✅, draft_tersisa=0 ✅.
+  - Atur Harga â†’ simpan **draft** `mediasoft_harga_temp` (draft lama barang sama dihapus dulu, pola lama Â§2.2).
+  - Tombol **Terapkan** â†’ upsert `mediasoft_harga` + tulis `mediasoft_histori_harga` + hapus draft â€” transaksional.
+- **Smoke test bukti**: PUT draft {4000, disc 5%} ok; terlihat di list "oleh Developer"; PATCH terapkan â†’ hargaAktif 4000 âœ…, histori=1 âœ…, draft_tersisa=0 âœ….
 - Build produksi: **34 route**.
 
-### 2026-08-22 (sesi 5 — Fase 3 tuntas + custom 404)
+### 2026-08-22 (sesi 5 â€” Fase 3 tuntas + custom 404)
 - **Custom 404** `app/not-found.tsx` glassmorphism (permintaan owner; dimajukan dari Fase 7).
-- **Fase 3 TUNTAS** (3.1–3.7):
+- **Fase 3 TUNTAS** (3.1â€“3.7):
   - Kasir: grid barang cari+klik, keranjang qty/diskon %, BayarModal preset uang & metode TUNAI/QRIS/TRANSFER/DEBIT, kembalian live.
   - Struk: preview gaya nota + tombol cetak; CSS `.print-area` memastikan hanya struk yang keluar printer.
-  - Pembelian: pilih supplier + multi item harga beli → stok bertambah, harga modal upsert otomatis, notifikasi review Setting Harga (alur legacy).
-  - Hapus transaksi penjualan/pembelian dengan rollback stok — guard izin nav_hapus_*.
+  - Pembelian: pilih supplier + multi item harga beli â†’ stok bertambah, harga modal upsert otomatis, notifikasi review Setting Harga (alur legacy).
+  - Hapus transaksi penjualan/pembelian dengan rollback stok â€” guard izin nav_hapus_*.
   - RiwayatTransaksi generik: filter rentang tanggal Flatpickr, dipakai dua modul.
   - Penyetokkan: form multi barang + riwayat, catat stok_tersisa/total_stok.
-- **Smoke test bukti nyata**: JUAL-2608-00001/00002, BELI-2608-00001 (harga_modal→3000), NYETOK-2608-00001; subtotal 7000/kembalian 3000 dengan harga aktif 3500×2 disc 0; hapus trx → stok rollback benar (50→47→67→72→70→73 setelah berbagai operasi).
+- **Smoke test bukti nyata**: JUAL-2608-00001/00002, BELI-2608-00001 (harga_modalâ†’3000), NYETOK-2608-00001; subtotal 7000/kembalian 3000 dengan harga aktif 3500Ã—2 disc 0; hapus trx â†’ stok rollback benar (50â†’47â†’67â†’72â†’70â†’73 setelah berbagai operasi).
 - Anti-spaghetti dipatuhi: komponen kasir dipecah (Grid/Keranjang/Bayar/Struk/Tabs), riwayat generik satu file untuk dua modul.
 - Build produksi: **32 route**.
-- Insiden kecil: PowerShell Set-Content merusak encoding emoji file ini → ditulis ulang bersih.
+- Insiden kecil: PowerShell Set-Content merusak encoding emoji file ini â†’ ditulis ulang bersih.
 
-### 2026-08-22 (sesi 4 — Fase 2 tuntas)
-- Konvensi kode anti-spaghetti (plan.md §12): file ≤±250 baris; CRUD pecah Columns/FormModal/Manager; tipe bersama lib/types/.
+### 2026-08-22 (sesi 4 â€” Fase 2 tuntas)
+- Konvensi kode anti-spaghetti (plan.md Â§12): file â‰¤Â±250 baris; CRUD pecah Columns/FormModal/Manager; tipe bersama lib/types/.
 - Refactor: pos/barang/{Columns,FormModal,Manager}, pos/supplier/{FormModal,Manager}.
 - Fase 2 tuntas: GlassButton; CRUD Satuan/Kategori (MasterSederhana); Supplier; Barang (foto terkompresi, BRG-0001, harga awal otomatis).
 - Smoke test: POST satuan/kategori/supplier/barang ok; DB terverifikasi.
 
-### 2026-08-22 (sesi 3 — Fase 1 tuntas)
+### 2026-08-22 (sesi 3 â€” Fase 1 tuntas)
 - Sidebar MetisMenuJS akordeon; menu dari saas_menu; Manajemen Menu (ubah+DnD); matriks izin Tampil/Simpan/Ubah/Hapus; dashboard grafik+widget animasi; README.md.
-- Bug: fungsi Server→Client Component; MetisMenuJS tanpa method show; .next korup proses tua port 3000.
+- Bug: fungsi Serverâ†’Client Component; MetisMenuJS tanpa method show; .next korup proses tua port 3000.
 
-### 2026-08-22 (sesi 2 — build pertama)
-- Fase 0 tuntas: scaffold, 28→29 tabel, seed; auth end-to-end; komponen reusable inti; landing/pricing/dashboard/billing.
+### 2026-08-22 (sesi 2 â€” build pertama)
+- Fase 0 tuntas: scaffold, 28â†’29 tabel, seed; auth end-to-end; komponen reusable inti; landing/pricing/dashboard/billing.
 - Bug diperbaiki: FK >64 char MariaDB; date() mode default Drizzle; drizzle-kit push MariaDB; $returningId typing; @types/compressorjs tak ada.
 
-### 2026-08-22 (sesi 1 — perencanaan)
+### 2026-08-22 (sesi 1 â€” perencanaan)
 - Analisis sistem lama; tech stack final; plan.md & progress.md; design system ui-ux-pro-max dual-theme.
 
 ---
-## 🏁 RINGKASAN AKHIR — 22 Agustus 2026
+## ðŸ RINGKASAN AKHIR â€” 22 Agustus 2026
 
-**Outlixa SELESAI DIKEMBANGKAN (Fase 0–8).**
-Dari aplikasi Android SQLite standalone → **website SaaS multi-toko berbayar** yang berjalan penuh:
+**Outlixa SELESAI DIKEMBANGKAN (Fase 0â€“8).**
+Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berbayar** yang berjalan penuh:
 
 | Aspek | Hasil |
 |---|---|
 | Route produksi | **58 route** (marketing, auth, POS, laporan, billing, platform panel, cron) |
-| Database | MariaDB 10.11.18 — **29 tabel** (7 SaaS + 21 POS + admin platform) dengan isolasi `id_toko` teruji |
-| Keamanan | JWT httpOnly + bcrypt + chain legacy hash; izin Tampil/Simpan/Ubah/Hapus per grup×menu; enforcement langganan di semua API; upload di luar public via `/api/file` anti-traversal + CORS |
-| Billing | Trial 14 hari → invoice bulanan otomatis/manual → bukti transfer → verifikasi superadmin → perpanjang 30 hari; suspend/kunci saat telat bayar |
+| Database | MariaDB 10.11.18 â€” **29 tabel** (7 SaaS + 21 POS + admin platform) dengan isolasi `id_toko` teruji |
+| Keamanan | JWT httpOnly + bcrypt + chain legacy hash; izin Tampil/Simpan/Ubah/Hapus per grupÃ—menu; enforcement langganan di semua API; upload di luar public via `/api/file` anti-traversal + CORS |
+| Billing | Trial 14 hari â†’ invoice bulanan otomatis/manual â†’ bukti transfer â†’ verifikasi superadmin â†’ perpanjang 30 hari; suspend/kunci saat telat bayar |
 
 **Sisa opsional (tidak memblokir rilis):**
-- ⬜ 7.8 / 7.11: audit Core Web Vitals & Lighthouse 100 — jalankan setelah deploy ke URL publik
-- 🔄 7.1: OG-image dinamis per halaman
-- ⬜ 8.1: walkthrough UX menyeluruh sebelum go-live
-- ⏸ 8.2: script import data dari `sistem_pos.db` lama (util chain hash sudah siap)
+- â¬œ 7.8 / 7.11: audit Core Web Vitals & Lighthouse 100 â€” jalankan setelah deploy ke URL publik
+- ðŸ”„ 7.1: OG-image dinamis per halaman
+- â¬œ 8.1: walkthrough UX menyeluruh sebelum go-live
+- â¸ 8.2: script import data dari `sistem_pos.db` lama (util chain hash sudah siap)
 
-**Langkah rilis yang disarankan:** ganti `JWT_SECRET` & `CRON_SECRET` → isi rekening asli → matikan toko demo → deploy (Vercel/VPS) → daftarkan cron harian → audit Lighthouse.
+**Langkah rilis yang disarankan:** ganti `JWT_SECRET` & `CRON_SECRET` â†’ isi rekening asli â†’ matikan toko demo â†’ deploy (Vercel/VPS) â†’ daftarkan cron harian â†’ audit Lighthouse.
 
 ---
 
-**PROGRESS AKHIR**: ▓▓▓▓▓▓▓▓▓░ **94%** (74/79 item ✅ · 3 🔄 parsial · 2 ⬜ opsional-audit)
+**PROGRESS AKHIR**: â–“â–“â–“â–“â–“â–“â–“â–“â–“â–‘ **94%** (74/79 item âœ… Â· 3 ðŸ”„ parsial Â· 2 â¬œ opsional-audit)
 
 ---
 
@@ -281,7 +281,7 @@ Dari aplikasi Android SQLite standalone → **website SaaS multi-toko berbayar**
 | 9.7 | Rombak struktur root: website/ (Next.js penuh pindah), backend_go/, android/ (kosong, tim lain) | OK | git mv terpakai (riwayat kejaga); dev server lama dibunuh karena mengunci src/ |
 | 9.8 | README.md root baru (petunjuk 3 folder); README Next pindah ke website/ | OK | |
 | 9.9 | backend_go Fase 0: Gin + GORM konek MariaDB, /healthz (ping DB), graceful shutdown | OK | DATABASE_URL mysql:// di-parse ke DSN Go |
-| 9.10 | backend_go Fase 1: /api/auth login+logout+me — kontrak respons identik Node; cookie ms_session HttpSameSite=Lax; exp JWT & cookie = 00.00 WIB | OK | bcrypt + chain legacy diport; register belum (tabel saas banyak, fase berikut) |
+| 9.10 | backend_go Fase 1: /api/auth login+logout+me â€” kontrak respons identik Node; cookie ms_session HttpSameSite=Lax; exp JWT & cookie = 00.00 WIB | OK | bcrypt + chain legacy diport; register belum (tabel saas banyak, fase berikut) |
 | 9.11 | Uji hidup Go: healthz {ok,db:up}; login 401/400 sesuai pesan Node; me 401 "Belum login" | OK | Binary dibungun, server dinyalakan+matikan di smoke test |
 | 9.12 | Uji unit Go: paritas chainLegacyHash vs Node (test123), exp milenium, round-trip token | OK | go test ./... pass |
 | 9.13 | Verifikasi website lokasi baru: bun install 0 error, bun run build sukses | OK | |
@@ -319,24 +319,24 @@ Dari aplikasi Android SQLite standalone → **website SaaS multi-toko berbayar**
 | 11.2 | website env (.env.development/.env.production/.env.example) dibersihkan: hapus APP_NAME, APP_URL, JWT_EXPIRES_IN (exp sesi selalu 00.00 WIB berikutnya) + NODE_ENV isi file (Next menyetel sendiri); tambah PORT=3000; skemaServer env.ts dibuang 3 field mati | OK | bunx tsc --noEmit EXIT=0 |
 | 11.3 | Port lewat env: package.json scripts dibuang hardcoded `-p 3000` (CLI `next dev`/`next start` 15.5.23 pakai .default(3000).env('PORT'), terverifikasi dist/bin/next); run-system.ps1: web EnvKeys +PORT, fungsi Get-PortSvc (PORT dari env file, fallback default) untuk status dinamis | OK | Dev: run-system mengekspor PORT ke proses bun/next; prod: `set -a; source .env.production` sebelum next start |
 | 11.4 | Verifikasi hidup: run-system start -> Next bind :3000 dari PORT env file (log "Environments: .env.local, .env.development"), Go listener :8080; healthz {ok:true,db:up}; /api/auth/me 401 tanpa cookie (normal); status run-system tampil :3000/:8080 dinamis "listen" | OK | Stop bersih: port 3000+8080 bebas, pid files kosong |
-| 11.5 | README "Jalankan cepat" update: manual dev/start sebut PORT env (default 3000/8080), catatan detail ENV | OK | backend-go.md §5a sudah sebut PORT sebelumnya |
+| 11.5 | README "Jalankan cepat" update: manual dev/start sebut PORT env (default 3000/8080), catatan detail ENV | OK | backend-go.md Â§5a sudah sebut PORT sebelumnya |
 
 ---
 
-## Sesi 2 November 2026 — Cut-over Frontend Murni (tanpa akses DB) + ENV
+## Sesi 2 November 2026 â€” Cut-over Frontend Murni (tanpa akses DB) + ENV
 
 | # | Pekerjaan | Status | Catatan |
 |---|---|---|---|
-| 12.1 | Go: 4 endpoint pendamping frontend + `me` diperluas: `GET /api/menu/sidebar` (pohon menu filter izin), `GET /api/dashboard/pos` (agregat ringkas + tren 12 bulan), `GET /api/dashboard/platform` (statistik platform), `GET /api/paket` (publik pricing); `Me` ikut bawa `toko`, `izin` (peta kode→4 aksi), `langganan` | OK | `go build/vet/test` EXIT=0; handler/dashboard.go baru, auth.go Me, main.go routes +4 |
+| 12.1 | Go: 4 endpoint pendamping frontend + `me` diperluas: `GET /api/menu/sidebar` (pohon menu filter izin), `GET /api/dashboard/pos` (agregat ringkas + tren 12 bulan), `GET /api/dashboard/platform` (statistik platform), `GET /api/paket` (publik pricing); `Me` ikut bawa `toko`, `izin` (peta kodeâ†’4 aksi), `langganan` | OK | `go build/vet/test` EXIT=0; handler/dashboard.go baru, auth.go Me, main.go routes +4 |
 | 12.2 | Next.js = frontend murni: hapus 29 route API Node + lib/db, auth, api-guard, menu, tenant, upload, kode-generator, list-server, services/billing; middleware presence-only (tanpa JWT_SECRET); `lib/backend.ts` (sesi, guard, apiGet, MenuNode) membaca `BACKEND_URL` dari env | OK | `bun remove jose jsonwebtoken @types/jsonwebtoken`; bcryptjs/drizzle/mysql2 tetap untuk seed |
 | 12.3 | Layout & halaman direwrite ke backend HTTP: PosLayout & PlatformLayout (guard via /api/auth/me), 14 halaman POS guard via `sesiPosMenu`, dashboard pos/platform via endpoint baru, /pricing via /api/paket, laporan/penjualan & penjualan pakai me.izin/me.toko; Sidebar import type dari lib/backend | OK | Semua link via env BACKEND_URL (tidak hardcode) |
 | 12.4 | ENV frontend dibersihkan: `.env.development/.production/.example` hanya PORT+BACKEND_URL+NEXT_PUBLIC_*; `config/env.ts` skemaServer = NODE_ENV+BACKEND_URL (default http://127.0.0.1:8080); `next.config.mjs` rewrites pakai BACKEND_URL (rename dari GO_API_TARGET); `run-system.ps1` web EnvKeys = PORT+BACKEND_URL; alat DB (drizzle.config.ts + src/drizzle/db.ts + seed.ts) baca DATABASE_URL dari backend_go/.env | OK | `bunx tsc --noEmit` EXIT=0 |
-| 12.5 | Boot verifikasi: Next :3000 + Go :8080; healthz {ok:true,db:up}; proxy /api/auth/me 401 tanpa cookie; register smoke → me bawa izin/toko/langganan; SSR /pos/dashboard, /platform/dashboard, /pricing → 200 dengan isi; /api/dashboard/pos|platform + /api/menu/sidebar JSON benar; smoke_pos.ps1 via :3000 SEMUWA PASS; bersih data uji (smoke + femurni); layanan dimatikan, port 3000+8080 bebas | OK | Sisa toko hanya toko-uji-coba-riko (milik user) |
-| 12.6 | Fix render build: 5 halaman platform (toko/invoice/log/rekening/paket) ditulis ulang UTF-8 bersih via write tool (PowerShell Set-Content sempat bikin file invalid UTF-8); `bun run build` EXIT=0 (30 route); README router count 66→70; grep dead ref di website/src = 0 | OK | Build output: 30 rute (1 root + 6 platform + 16 pos + pricing + auth + assets) |
+| 12.5 | Boot verifikasi: Next :3000 + Go :8080; healthz {ok:true,db:up}; proxy /api/auth/me 401 tanpa cookie; register smoke â†’ me bawa izin/toko/langganan; SSR /pos/dashboard, /platform/dashboard, /pricing â†’ 200 dengan isi; /api/dashboard/pos|platform + /api/menu/sidebar JSON benar; smoke_pos.ps1 via :3000 SEMUWA PASS; bersih data uji (smoke + femurni); layanan dimatikan, port 3000+8080 bebas | OK | Sisa toko hanya toko-uji-coba-riko (milik user) |
+| 12.6 | Fix render build: 5 halaman platform (toko/invoice/log/rekening/paket) ditulis ulang UTF-8 bersih via write tool (PowerShell Set-Content sempat bikin file invalid UTF-8); `bun run build` EXIT=0 (30 route); README router count 66â†’70; grep dead ref di website/src = 0 | OK | Build output: 30 rute (1 root + 6 platform + 16 pos + pricing + auth + assets) |
 
 ---
 
-## Sesi 2 November 2026 — Login Pengelola Dipisah (Rahasia)
+## Sesi 2 November 2026 â€” Login Pengelola Dipisah (Rahasia)
 
 | # | Pekerjaan | Status | Catatan |
 |---|---|---|---|
@@ -344,8 +344,16 @@ Dari aplikasi Android SQLite standalone → **website SaaS multi-toko berbayar**
 
 ---
 
-## Sesi 2 November 2026 — Perbaikan bun audit
+## Sesi 2 November 2026 â€” Perbaikan bun audit
 
 | # | Pekerjaan | Status | Catatan |
 |---|---|---|---|
 | 13.2 | Bun audit: hapus sharp (ganti next/image dengan img, images.unoptimized=true, install --omit=optional); upgrade next 15.5.28, zod 4.6.6, drizzle-orm 0.45.4, postcss 8.5.23, tailwind 3.4.19; override moment/postcss/source-map-js/postcss-selector-parser/esbuild; audit = 0 vulnerabilities | OK | tsc + build EXIT=0 |
+
+---
+
+## Sesi 2 November 2026 — Dokumentasi Pengembangan Selanjutnya
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 13.3 | Buat PENGEMBANGAN.md (intip password login & pengelola, CRUD rute POS, intip+ulangi password & modal ubah password terpisah pada /pos/pengguna, data terlihat akun induk/anak dengan aturan hapus, sidebar POS slide mobile + hamburger); README diperbarui merujuk file ini + catatan arsitektur (compressorjs client-side, frontend murni, login pengelola rahasia) | OK | docs only |
