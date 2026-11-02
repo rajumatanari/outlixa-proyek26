@@ -357,3 +357,18 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | # | Pekerjaan | Status | Catatan |
 |---|---|---|---|
 | 13.3 | Buat PENGEMBANGAN.md (intip password login & pengelola, CRUD rute POS, intip+ulangi password & modal ubah password terpisah pada /pos/pengguna, data terlihat akun induk/anak dengan aturan hapus, sidebar POS slide mobile + hamburger); README diperbarui merujuk file ini + catatan arsitektur (compressorjs client-side, frontend murni, login pengelola rahasia) | OK | docs only |
+
+---
+
+## Sesi 2 November 2026 — Eksekusi PENGEMBANGAN.md item 1–6 (build ulang + fix pengguna + sidebar mobile)
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 14.1 | PasswordInput komponen baru (toggle eye/eye-slash, aria-label intip, pr-11 anti-tabrakan ikon) di components/ui/form/Inputs.tsx; dipasang di /login dan /masuk-pengelola dengan autoComplete="current-password" tetap | OK | tsc EXIT=0 |
+| 14.2 | Lingkungan dev dibangun ulang: start XAMPP MySQL (C:\xampp), DB outlixa_pos_online dibuat ulang + import db/outlixa_pos_online.sql (28 tabel); backend_go\.env & website\.env.development dibuat dari contoh (tergitignore) | OK | Penyebab 80x404 proxy: web dev tak dapat BACKEND_URL (env file tidak ada) |
+| 14.3 | FIX root-cause "tabel pengguna tidak terlihat": rowJoin di PenggunaGet tanpa json tag → respons ID/NamaPengguna kapital sehingga frontend camelCase semua kolom undefined; ditambah json tag camelCase + field `induk` per baris (email == saas_toko.email_owner ATAU namaPengguna "owner" + grup Developer) | OK | Verifikasi curl :8080 & :3000: data lowercase + induk benar |
+| 14.4 | PenggunaPost: validasi ulangiKataSandi (400 "Ulangi password tidak sama", opsional utk klien lama/smoke) + maks 72 byte (batas bcrypt); handler baru PenggunaPasswordPatch via PATCH /api/pengguna/password (guard nav_pengguna/ubah, min 6 maks 72, konfirmasi wajib sama, update kata_sandi + tgl_wkt_edit); route main.go ditambah | OK | |
+| 14.5 | PenggunaDelete guard induk/anak: cek target dulu (404 bila kosong), induk → 403 "Akun induk (owner toko) tidak bisa dihapus. Hubungi pengelola platform.", hapus akun sendiri → 400; anak boleh dihapus oleh induk toko yang sama | OK | smoke: hapus-induk-ditolak 403 + hapus-anak-boleh 200 |
+| 14.6 | PenggunaManager: PasswordInput di modal tambah (password + ulangi, zod refine "Ulangi password tidak sama"); modal Ubah data tanpa field password (payload tak mengirim password kosong); modal khusus "Ubah Password" per baris (tombol Password, endpoint terpisah, konfirmasi wajib); Props + sayaId dari page (session.userId) untuk sembunyikan tombol hapus akun sendiri; tombol Hapus sembunyi utk induk | OK | 3 modal: tambah / ubah data / ubah password |
+| 14.7 | Sidebar POS = drawer slide ala Android paritas platform: selalu mounted transform-gpu (tanpa mount/unmount), lg:translate-x-0 desktop statis, hamburger fixed kiri z-96, overlay fade z-97 + Esc + klik overlay + tombol tutup, auto-tutup saat pindah halaman (pathname effect), aria-hidden+inert saat tertutup; akordeon React satu-buka tetap | OK | next build 30 rute EXIT=0 |
+| 14.8 | smoke_pos.ps1 +5 kasus (18b): pengguna-password-patch 200, pengguna-password-salah 400, pengguna-post-salah-confirm 400, hapus-induk-ditolak 403, hapus-anak-boleh 200; CRON_SECRET kini dibaca dari .env lalu .env.development | OK | SEMUWA PASS via :3000 (proxy Next) dan :8080; tsc, go build/vet, next build semua EXIT=0 |
