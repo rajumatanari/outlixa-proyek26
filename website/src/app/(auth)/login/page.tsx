@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginInput } from "@/lib/validators/auth";
-import { TextInput } from "@/components/ui/form/Inputs";
+import { TextInput, PasswordInput } from "@/components/ui/form/Inputs";
 import { toastError } from "@/components/ui/swal";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
@@ -74,10 +74,9 @@ export default function LoginPage() {
               error={errors.email?.message}
               {...register("email")}
             />
-            <TextInput
+            <PasswordInput
               id="password"
               label="Password"
-              type="password"
               placeholder="••••••••"
               autoComplete="current-password"
               error={errors.password?.message}
