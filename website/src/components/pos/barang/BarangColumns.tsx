@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { BarangRow } from "@/lib/types/master";
 
@@ -33,7 +32,7 @@ export function buatKolomBarang({
       cell: (c) => {
         const f = c.getValue<string>();
         return f ? (
-          <Image
+          <img
             src={f}
             alt={`Foto barang`}
             width={44}

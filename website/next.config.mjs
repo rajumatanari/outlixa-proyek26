@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    remotePatterns: [],
+    unoptimized: true,
   },
   // Backend Go (frontend murni): proxy same-origin "/api/*" →
   // alamat dari env BACKEND_URL — jangan hardcode (backend-go.md §7).

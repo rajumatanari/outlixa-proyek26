@@ -1,4 +1,4 @@
-﻿# 📊 PROGRESS — Outlixa
+# 📊 PROGRESS — Outlixa
 
 > Tracker kemajuan proyek. Update setiap selesai/tambah item.
 > Rencana lengkap lihat **plan.md**.
@@ -341,3 +341,11 @@ Dari aplikasi Android SQLite standalone → **website SaaS multi-toko berbayar**
 | # | Pekerjaan | Status | Catatan |
 |---|---|---|---|
 | 13.1 | Backend: `Login` hanya TOKO; handler `LoginPengelola` baru (PLATFORM) via `POST /api/auth/login-pengelola`; main.go route ditambah. Frontend: halaman tersembunyi `/masuk-pengelola` (noindex, tidak dilink) memanggil endpoint rahasia; hapus kredensial platform dari `/login` publik | OK | tsc + build EXIT=0; push 070e3f3 |
+
+---
+
+## Sesi 2 November 2026 — Perbaikan bun audit
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 13.2 | Bun audit: hapus sharp (ganti next/image dengan img, images.unoptimized=true, install --omit=optional); upgrade next 15.5.28, zod 4.6.6, drizzle-orm 0.45.4, postcss 8.5.23, tailwind 3.4.19; override moment/postcss/source-map-js/postcss-selector-parser/esbuild; audit = 0 vulnerabilities | OK | tsc + build EXIT=0 |

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
 import GlassCard from "@/components/ui/GlassCard";
 import type { BarangKasir } from "@/lib/types/transaksi";
 
@@ -65,7 +64,7 @@ export default function KasirGrid({ barang, onPilih }: KasirGridProps) {
             >
               <GlassCard hover={!b.stok} className="h-full p-3">
                 {b.fotoUrl ? (
-                  <Image
+                  <img
                     src={b.fotoUrl}
                     alt=""
                     width={80}
