@@ -333,3 +333,11 @@ Dari aplikasi Android SQLite standalone → **website SaaS multi-toko berbayar**
 | 12.4 | ENV frontend dibersihkan: `.env.development/.production/.example` hanya PORT+BACKEND_URL+NEXT_PUBLIC_*; `config/env.ts` skemaServer = NODE_ENV+BACKEND_URL (default http://127.0.0.1:8080); `next.config.mjs` rewrites pakai BACKEND_URL (rename dari GO_API_TARGET); `run-system.ps1` web EnvKeys = PORT+BACKEND_URL; alat DB (drizzle.config.ts + src/drizzle/db.ts + seed.ts) baca DATABASE_URL dari backend_go/.env | OK | `bunx tsc --noEmit` EXIT=0 |
 | 12.5 | Boot verifikasi: Next :3000 + Go :8080; healthz {ok:true,db:up}; proxy /api/auth/me 401 tanpa cookie; register smoke → me bawa izin/toko/langganan; SSR /pos/dashboard, /platform/dashboard, /pricing → 200 dengan isi; /api/dashboard/pos|platform + /api/menu/sidebar JSON benar; smoke_pos.ps1 via :3000 SEMUWA PASS; bersih data uji (smoke + femurni); layanan dimatikan, port 3000+8080 bebas | OK | Sisa toko hanya toko-uji-coba-riko (milik user) |
 | 12.6 | Fix render build: 5 halaman platform (toko/invoice/log/rekening/paket) ditulis ulang UTF-8 bersih via write tool (PowerShell Set-Content sempat bikin file invalid UTF-8); `bun run build` EXIT=0 (30 route); README router count 66→70; grep dead ref di website/src = 0 | OK | Build output: 30 rute (1 root + 6 platform + 16 pos + pricing + auth + assets) |
+
+---
+
+## Sesi 2 November 2026 — Login Pengelola Dipisah (Rahasia)
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 13.1 | Backend: `Login` hanya TOKO; handler `LoginPengelola` baru (PLATFORM) via `POST /api/auth/login-pengelola`; main.go route ditambah. Frontend: halaman tersembunyi `/masuk-pengelola` (noindex, tidak dilink) memanggil endpoint rahasia; hapus kredensial platform dari `/login` publik | OK | tsc + build EXIT=0; push 070e3f3 |
