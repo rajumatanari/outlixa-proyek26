@@ -42,7 +42,7 @@ Outlixa_POS_SaaS/
 Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ .env.development/.production  PORT, BACKEND_URL, NEXT_PUBLIC_* (tanpa DB)
 Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ drizzle.config.ts           alat DB lokal (push/studio) Ã¢â‚¬â€ dari backend_go/.env
 Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/
-Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ middleware.ts           guard cookie hadir (verifikasi via backend)
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ proxy.ts                 guard cookie hadir (verifikasi via backend)
 Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ config/env.ts           validasi ENV terpusat (Zod)
 Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ drizzle/                schema.ts (29 tabel), relations.ts, db.ts (alat),
 Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€š                           seed.ts

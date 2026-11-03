@@ -2,14 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE } from "@/lib/constants/session";
 
 /*
-Frontend murni: middleware cuma cek KEHADIRAN cookie sesi (verifikasi
+Frontend murni: proxy cuma cek KEHADIRAN cookie sesi (verifikasi
 token & peran dilakukan backend via /api/auth/me dari layout/halaman —
 lib/backend.ts). Frontend tidak menyimpan JWT_SECRET.
+(Eks middleware.ts — Next 16 mengganti konvensi middleware -> proxy.)
 */
 
 const PROTECTED_PREFIXES = ["/pos", "/platform", "/billing"];
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const adaSesi = Boolean(req.cookies.get(SESSION_COOKIE)?.value);
 

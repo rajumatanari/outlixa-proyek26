@@ -134,7 +134,7 @@ Outlixa_POS_SaaS/
 │   ├── barang/                      ← foto barang
 │   └── bukti-bayar/                 ← bukti transfer invoice
 └── src/
-    ├── middleware.ts                guard /pos /platform /billing
+    ├── proxy.ts                     guard /pos /platform /billing
     ├── config/env.ts                validasi ENV terpusat (Zod)
     ├── drizzle/                     schema.ts (29 tabel), relations.ts, seed.ts
     ├── lib/
