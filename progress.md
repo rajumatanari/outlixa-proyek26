@@ -372,3 +372,13 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 14.6 | PenggunaManager: PasswordInput di modal tambah (password + ulangi, zod refine "Ulangi password tidak sama"); modal Ubah data tanpa field password (payload tak mengirim password kosong); modal khusus "Ubah Password" per baris (tombol Password, endpoint terpisah, konfirmasi wajib); Props + sayaId dari page (session.userId) untuk sembunyikan tombol hapus akun sendiri; tombol Hapus sembunyi utk induk | OK | 3 modal: tambah / ubah data / ubah password |
 | 14.7 | Sidebar POS = drawer slide ala Android paritas platform: selalu mounted transform-gpu (tanpa mount/unmount), lg:translate-x-0 desktop statis, hamburger fixed kiri z-96, overlay fade z-97 + Esc + klik overlay + tombol tutup, auto-tutup saat pindah halaman (pathname effect), aria-hidden+inert saat tertutup; akordeon React satu-buka tetap | OK | next build 30 rute EXIT=0 |
 | 14.8 | smoke_pos.ps1 +5 kasus (18b): pengguna-password-patch 200, pengguna-password-salah 400, pengguna-post-salah-confirm 400, hapus-induk-ditolak 403, hapus-anak-boleh 200; CRON_SECRET kini dibaca dari .env lalu .env.development | OK | SEMUWA PASS via :3000 (proxy Next) dan :8080; tsc, go build/vet, next build semua EXIT=0 |
+
+---
+
+## Sesi 3 November 2026 - Migrasi middleware.ts ke proxy.ts (Next 16)
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 15.1 | website/src/middleware.ts -> proxy.ts (git mv, fungsi middleware -> proxy; logika guard & matcher tetap sama; Next 16 deprecated middleware, Proxy default runtime Node.js) | OK | rename similarity 85% |
+| 15.2 | README.md & website/README.md: struktur file middleware.ts -> proxy.ts | OK | docs only |
+| 15.3 | Verifikasi: bunx tsc --noEmit PASS; next build PASS 37 rute (ringkasan route kini "f Proxy (Middleware)", tanpa peringatan deprecation di log dev); restart run-system.ps1; smoke_pos.ps1 -Base :3000 SEMUWA PASS (44 cek); curl guard tanpa cookie: /pos/dashboard & /billing -> 307 /login?redirect=..., /platform/dashboard -> 307 /masuk-pengelola | OK | commit d0e9996, pushed & terverifikasi di origin/main (d6b09b8..d0e9996) |
