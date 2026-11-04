@@ -382,3 +382,12 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 15.1 | website/src/middleware.ts -> proxy.ts (git mv, fungsi middleware -> proxy; logika guard & matcher tetap sama; Next 16 deprecated middleware, Proxy default runtime Node.js) | OK | rename similarity 85% |
 | 15.2 | README.md & website/README.md: struktur file middleware.ts -> proxy.ts | OK | docs only |
 | 15.3 | Verifikasi: bunx tsc --noEmit PASS; next build PASS 37 rute (ringkasan route kini "f Proxy (Middleware)", tanpa peringatan deprecation di log dev); restart run-system.ps1; smoke_pos.ps1 -Base :3000 SEMUWA PASS (44 cek); curl guard tanpa cookie: /pos/dashboard & /billing -> 307 /login?redirect=..., /platform/dashboard -> 307 /masuk-pengelola | OK | commit d0e9996, pushed & terverifikasi di origin/main (d6b09b8..d0e9996) |
+
+---
+
+## Sesi 4 November 2026 - Build ulang penuh (perintah pertama dieksekusi ulang)
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 16.1 | Bun install --force (220 paket) + next build dari .next bersih (37 rute, ringkasan "f Proxy (Middleware)") + go vet & build 3 binary (server/cleanup/query) EXIT=0 | OK | layanan dinyalakan; smoke_pos via :3000 SEMUWA PASS 44 cek; toko smoke dibersihkan via go run .\cmd\cleanup smoke.234413@outlixa.test (95 baris) |
+| 16.2 | .gitignore root: tambah backend_go/cleanup.exe & backend_go/query.exe (mengikuti pola server.exe); backend_go/.gitignore sementara dihapus; bun.lock hanya beda line-ending, di-restore | OK | commit f8ab449 - push pertama ditolak GitHub "fatal error in commit_refs", sukses saat retry |
