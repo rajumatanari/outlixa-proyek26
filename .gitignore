@@ -32,3 +32,5 @@ next-env.d.ts
 .kilocode/
 .kiro/
 .github/
+backend_go/cleanup.exe
+backend_go/query.exe
