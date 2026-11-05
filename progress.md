@@ -391,3 +391,15 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 |---|---|---|---|
 | 16.1 | Bun install --force (220 paket) + next build dari .next bersih (37 rute, ringkasan "f Proxy (Middleware)") + go vet & build 3 binary (server/cleanup/query) EXIT=0 | OK | layanan dinyalakan; smoke_pos via :3000 SEMUWA PASS 44 cek; toko smoke dibersihkan via go run .\cmd\cleanup smoke.234413@outlixa.test (95 baris) |
 | 16.2 | .gitignore root: tambah backend_go/cleanup.exe & backend_go/query.exe (mengikuti pola server.exe); backend_go/.gitignore sementara dihapus; bun.lock hanya beda line-ending, di-restore | OK | commit f8ab449 - push pertama ditolak GitHub "fatal error in commit_refs", sukses saat retry |
+
+---
+
+## Sesi 5 November 2026 - Perbaikan "tidak bisa memasukkan harga & menambah menu" + MySQL otomatis
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 17.1 | Akar masalah: toko uji-coba-riko tidak punya satuan (0 baris) sehingga form Tambah Barang (satuan wajib) selalu ditolak; form barang juga tidak punya field harga & BarangPost membuat baris harga awal hardcoded "0" | OK | Diagnosa via DB + kode |
+| 17.2 | BarangPost menerima hargaBarang/hargaModal opsional (multipart, angka >= 0) untuk baris harga awal; form modal tambah barang dapat field Harga Jual/Harga Modal; mode ubah menampilkan harga aktif + tautan Setting Harga; pengarah + tautan /pos/satuan bila daftar satuan kosong; BarangManager mengirim FormData | OK | tsc + next build EXIT=0 |
+| 17.3 | Handler Register seed satuan `Pcs`/`Box` + kategori `Umum` per toko baru; toko lama (uji-coba-riko) diinhale langsung via SQL | OK | toko baru dari smoke terbukti mendapat seed |
+| 17.4 | run-system.ps1: mulai MySQL otomatis (cek :3306), status menampilkan baris MYSQL, stop tidak mematikan MySQL | OK | "susah on mysql" selesai - cukup menjalankan run-system start |
+| 17.5 | smoke +kasus: barang-post mengirim hargaBarang=4500 & hargaModal=3000 + asersi hargaJual=4500.00 di barang-get; nama satuan smoke 'Kotak' agar tidak bertabrakan dengan seed | OK | SEMUWA PASS via :3000 (45 cek); go vet+build EXIT=0 |
