@@ -391,6 +391,21 @@ func (h *Handler) Register(c *gin.Context) {
 		}
 	}
 
+	// 3b. Satuan & kategori default - tanpa ini form Tambah Barang tak bisa
+	// disimpan (satuan wajib dipilih) dan kasir kosong (paritas: toko Node lama
+	// sudah punya data satuan; toko baru perlu data awal).
+	for _, ns := range []string{"Pcs", "Box"} {
+		row := repository.Satuan{IDToko: toko.ID, NamaSatuan: ns}
+		if err := h.DB.Create(&row).Error; err != nil {
+			h.internalError(c, err)
+			return
+		}
+	}
+	if err := h.DB.Create(&repository.Kategori{IDToko: toko.ID, KategoriBarang: "Umum"}).Error; err != nil {
+		h.internalError(c, err)
+		return
+	}
+
 	// 4. Identitas toko awal
 	idn := repository.Identitas{IDToko: toko.ID, Namatoko: namaToko, Alamatemailowner: &emailOwner}
 	if err := h.DB.Create(&idn).Error; err != nil {

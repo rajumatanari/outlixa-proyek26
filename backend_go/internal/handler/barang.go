@@ -122,6 +122,26 @@ func (h *Handler) BarangPost(c *gin.Context) {
 		}
 	}
 
+	// Harga awal opsional dari form (input number kirim titik desimal).
+	hargaJual := "0"
+	if v := q("hargaBarang"); v != "" {
+		f, err := strconv.ParseFloat(v, 64)
+		if err != nil || f < 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Harga jual harus angka >= 0"})
+			return
+		}
+		hargaJual = strconv.FormatFloat(f, 'f', 2, 64)
+	}
+	hargaModal := "0"
+	if v := q("hargaModal"); v != "" {
+		f, err := strconv.ParseFloat(v, 64)
+		if err != nil || f < 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Harga modal harus angka >= 0"})
+			return
+		}
+		hargaModal = strconv.FormatFloat(f, 'f', 2, 64)
+	}
+
 	tokoId := g.TokoID
 	kode, err := h.nextKodeBarang(tokoId, nil)
 	if err != nil {
@@ -171,8 +191,9 @@ func (h *Handler) BarangPost(c *gin.Context) {
 		return
 	}
 
-	// Harga awal agar modul setting-harga & transaksi langsung jalan (pola Node)
-	hargaRow := repository.Harga{IDToko: tokoId, IDBarang: baru.ID, HargaBarang: "0", Potongan: 0, HargaModal: "0"}
+	// Harga awal agar modul setting-harga & transaksi langsung jalan (pola Node);
+	// nilai dari form barang (form sends hargaBarang/hargaModal bila diisi user).
+	hargaRow := repository.Harga{IDToko: tokoId, IDBarang: baru.ID, HargaBarang: hargaJual, Potongan: 0, HargaModal: hargaModal}
 	if err := h.DB.Create(&hargaRow).Error; err != nil {
 		h.internalError(c, err)
 		return

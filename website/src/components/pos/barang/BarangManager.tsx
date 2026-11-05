@@ -49,6 +49,8 @@ export default function BarangManager({ bolehSimpan, bolehUbah, bolehHapus }: Iz
         fd.set("kdBarang", editTarget.kdBarang);
       } else {
         fd.set("stokAwal", String(input.stokAwal ?? 0));
+        fd.set("hargaBarang", String(input.hargaBarang ?? 0));
+        fd.set("hargaModal", String(input.hargaModal ?? 0));
       }
       if (foto) fd.set("foto", foto);
 

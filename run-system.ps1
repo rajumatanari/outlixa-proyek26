@@ -21,6 +21,44 @@ $Svcs = @(
        EnvFile = "$GoDir\.env"; EnvKeys = @('DATABASE_URL', 'JWT_SECRET', 'PORT', 'COOKIE_SECURE', 'CRON_SECRET') }
 )
 
+# MySQL (XAMPP) — disematkan supaya tidak perlu buka XAMPP Control Panel manual.
+# start otomatis menyalakan MySQL bila port 3306 belum listen; stop tidak mematikan MySQL.
+$MySqlBat  = 'C:\xampp\mysql_start.bat'
+$MySqlPort = 3306
+$MySqlWait = 40  # detik maksimum menunggu MySQL listen
+
+function Test-DbUp {
+    return [bool](Get-NetTCPConnection -LocalPort $MySqlPort -State Listen -ErrorAction SilentlyContinue)
+}
+
+function Ensure-MySql {
+    if (Test-DbUp) { Write-Host "  MYSQL   (MySQL): sudah jalan (:$MySqlPort listen)"; return }
+    if (-not (Test-Path $MySqlBat)) {
+        Write-Host "  MYSQL   (MySQL): "$MySqlBat" tidak ada - lewati (DB di mesin lain?)"
+        return
+    }
+    Write-Host "  MYSQL   (MySQL): port :$MySqlPort bebas - menyalakan XAMPP MySQL..."
+    Start-Process -FilePath $MySqlBat -WindowStyle Hidden
+    $batas = (Get-Date).AddSeconds($MySqlWait)
+    while ((Get-Date) -lt $batas) {
+        Start-Sleep -Milliseconds 800
+        if (Test-DbUp) { Write-Host "  MYSQL   (MySQL): siap (:$MySqlPort listen)"; return }
+    }
+    Write-Host "  MYSQL   (MySQL): PERINGATAN - $MySqlWait s belum listen :$MySqlPort. Cek C:\xampp\mysql\data\<nama>.err"
+}
+
+function Show-DbLine {
+    if (Test-DbUp) {
+        $listen = Get-NetTCPConnection -LocalPort $MySqlPort -State Listen -ErrorAction SilentlyContinue
+        $p = $null
+        if ($listen) { $p = Get-Process -Id ($listen | Select-Object -First 1 -ExpandProperty OwningProcess) -ErrorAction SilentlyContinue }
+        $ram = $(if ($p) { [Math]::Round($p.WorkingSet64 / 1MB, 1) } else { 0 })
+        Write-Host ("  [AKTIF] {0,-20} PID {1,-7}                    RAM {2,7:N1} MB  :{3} listen" -f 'MYSQL   (DB)', $(if ($p) { $p.Id } else { '-' }), $ram, $MySqlPort)
+    } else {
+        Write-Host ("  [MATI ] {0,-20}       :{1} bebas - 'run-system start' akan menyalakan otomatis" -f 'MYSQL   (DB)', $MySqlPort)
+    }
+}
+
 # Port efektif: nilai PORT di env file layanan (jika ada), selain itu default atas.
 function Get-PortSvc($s) {
     $p = (Get-EnvMap $s.EnvFile)['PORT']
@@ -115,13 +153,14 @@ function Stop-Svc($s) {
 function Show-All {
     Write-Host ''
     Write-Host "Status $(Get-Date -Format 'HH:mm:ss') - RAM = total pohon proses (main + anak):"
+    Show-DbLine
     foreach ($s in $Svcs) { Show-Status $s }
     Write-Host ''
 }
 
 switch ($Aksi.ToLower()) {
-    'start'  { foreach ($s in $Svcs) { Start-Svc $s }; Show-All }
-    'stop'   { foreach ($s in $Svcs) { Stop-Svc $s } }
+    'start'  { Ensure-MySql; foreach ($s in $Svcs) { Start-Svc $s }; Show-All }
+    'stop'   { foreach ($s in $Svcs) { Stop-Svc $s }; Write-Host "  (MYSQL dibiarkan jalan - matikan manual lewat XAMPP Control Panel bila perlu)" }
     'status' { Show-All }
     '' {
         while ($true) {
@@ -130,7 +169,7 @@ switch ($Aksi.ToLower()) {
             Write-Host "  4) Mulai Web saja 5) Mulai Go saja    6) Hentikan Web   7) Hentikan Go   0) Keluar"
             $pilih = Read-Host "Pilih"
             switch ($pilih.Trim()) {
-                '1' { foreach ($s in $Svcs) { Start-Svc $s } }
+                '1' { Ensure-MySql; foreach ($s in $Svcs) { Start-Svc $s } }
                 '2' { foreach ($s in $Svcs) { Stop-Svc $s } }
                 '3' { }
                 '4' { Start-Svc $Svcs[0] }

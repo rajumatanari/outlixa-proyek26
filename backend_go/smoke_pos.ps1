@@ -57,7 +57,7 @@ if ($me -and $me.data) { Write-Host ("      me: userId={0} slug={1} grup={2} rol
 Check 'login-salah-password' (Req 'POST' '/api/auth/login' @{ email=$email; password='password-salah' }) 401 $false
 
 # ---- 5 satuan CRUD  ----
-Check 'satuan-post' (Req 'POST' '/api/satuan' @{ namaSatuan='Pcs' }) 200 $true
+Check 'satuan-post' (Req 'POST' '/api/satuan' @{ namaSatuan='Kotak' }) 200 $true
 $s1 = Check 'satuan-get' (Req 'GET' '/api/satuan' $null) 200 $true
 $kdSatuan = @($s1.data)[0].kdSatuan
 Check 'satuan-patch' (Req 'PATCH' '/api/satuan' @{ kdSatuan=$kdSatuan; namaSatuan='Koli' }) 200 $true
@@ -77,12 +77,13 @@ Write-Host ("      supplier kd={0}" -f @($sup1.data)[0].kdSuplier)
 # ---- 8 barang multipart foto  ----
 $png = Join-Path $env:TEMP 'outlixa_smoke.png'
 [System.IO.File]::WriteAllBytes($png, [byte[]](0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0,0,0,13,0x49,0x48,0x44,0x52,0,0,0,1,0,0,0,1,8,6,0,0,0,0x1F,0x15,0xC4,0x89,0,0,0,10,0x49,0x44,0x41,0x54,0x78,0x9C,0x63,0,1,0,0,5,0,1,0x0D,0x0A,0x2D,0xB4,0,0,0,0,0x49,0x45,0x4E,0x44,0xAE,0x42,0x60,0x82))
-$form = @('-F','namaBarang=Susu Uji Gores','-F','deskripsiBarang=testing','--form',"kdSatuan=$kdSatuan",'--form',"kdKategoriBarang=$kdKat",'--form','stokAwal=10','--form',"foto=@$png")
+$form = @('-F','namaBarang=Susu Uji Gores','-F','deskripsiBarang=testing','--form',"kdSatuan=$kdSatuan",'--form',"kdKategoriBarang=$kdKat",'--form','stokAwal=10','--form','hargaBarang=4500','--form','hargaModal=3000','--form',"foto=@$png")
 Check 'barang-post' (Req 'POST' '/api/barang' $null $form) 200 $true
 $b1 = Check 'barang-get' (Req 'GET' '/api/barang' $null) 200 $true
 $b0 = @($b1.data)[0]
 $idBrg = $b0.id
-Write-Host ("      barang id={0} kd={1} fotoUrl={2}" -f $idBrg, $b0.kdBarang, $b0.fotoUrl)
+if ("$($b0.hargaJual)" -ne '4500.00') { Write-Host "[BAD] barang-get hargaJual=$($b0.hargaJual) (harap 4500.00)" ; $script:fail++ }
+Write-Host ("      barang id={0} kd={1} fotoUrl={2} hargaJual={3} hargaModal={4}" -f $idBrg, $b0.kdBarang, $b0.fotoUrl, $b0.hargaJual, $b0.hargaModal)
 
 # ---- 9 setting-harga  ----
 Check 'setharga-put' (Req 'PUT' '/api/setting-harga' @{ idBarang=$idBrg; hargaBarang=5000; potongan=10 }) 200 $true
