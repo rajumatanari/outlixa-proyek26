@@ -404,3 +404,15 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 17.4 | run-system.ps1: mulai MySQL otomatis (cek :3306), status menampilkan baris MYSQL, stop tidak mematikan MySQL | OK | "susah on mysql" selesai - cukup menjalankan run-system start |
 | 17.5 | smoke +kasus: barang-post mengirim hargaBarang=4500 & hargaModal=3000 + asersi hargaJual=4500.00 di barang-get; nama satuan smoke 'Kotak' agar tidak bertabrakan dengan seed | OK | SEMUWA PASS via :3000 (45 cek); go vet+build EXIT=0 |
 | 17.6 | Laporan "tidak bisa melakukan pembayaran" = perilaku by-design: langganan toko uji kedaluwarsa (TRIAL tglBerakhir 2026-09-05, LOCKED 61 hari) -> guardLangganan menolak semua write selain nav_billing (403); banner peringatan sudah ada di layout POS | OK | Bukan bug; tglBerakhir toko uji & demo diperpanjang via SQL ke 2026-12-05; verifikasi e2e: me status=OK sisa 30 hari, bayar tunai POST /api/penjualan 200 (JUAL-2611-00001 kembalian 0), transaksi uji dihapus |
+
+---
+
+## Sesi 6 November 2026 - Persiapan kesiapan menyeluruh (sematang-matangnya)
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 18.1 | Test perdana fitur MySQL otomatis: run-system start menyalakan XAMPP MySQL sendiri (:3306 bebas -> siap) | OK | layanan web/go ikut ACtif |
+| 18.2 | Attestation penuh: tsc, next build (37 rute), go vet + build 3 binary EXIT=0; smoke_pos via :3000 SEMUWA PASS (45 cek); toko smoke dibersihkan (95 baris) | OK | checkout utuh dari nol hari ini |
+| 18.3 | Verifikasi e2e sisi platform: login superadmin@outlixa.test/superadmin123 via /api/auth/login-pengelola 200, GET /api/platform/toko 2 toko, /api/platform/invoice 200 (uji awal pakai endpoint /login itu jadi 401 - bukan bug) | OK | akun platform terdokumentasi README valid |
+| 18.4 | README: koreksi baris akun demo ("belum ada di DB" -> dipulihkan; langganan s.d. 5 Des 2026) + catatan MySQL otomatis di menyarankan cepat | OK | docs only |
+| 18.5 | DB akhir: 2 toko asli (DemA AKTIF & Riko TRIAL, keduanya langganan diperpanjang s.d. 5 Des 2026), satuan 2/2, barang demo 2, superadmin 1, invoice demo PAID 1; data smoke nihil | OK | siap demo |

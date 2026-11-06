@@ -18,6 +18,9 @@ Dokumen rencana utama: `plan.md`, `progress.md`, `backend-go.md`, `android.md`.
 # Semua lewat satu menu (Next.js + Go): mulai/mati/status + info RAM
 .\run-system.bat            # atau: powershell -NoProfile -ExecutionPolicy Bypass -File .\run-system.ps1
 
+# MySQL XAMPP ikut dinyalakan otomatis oleh run-system bila :3306 belum listen
+# (tidak perlu buka XAMPP Control Panel lagi).
+
 # Atau manual (port dari variabel PORT di env file masing-masing):
 cd website && bun install && bun run dev    # PORT .env.development Ã¢â€ â€™ default 3000
 cd backend_go && go run ./cmd/server        # PORT .env Ã¢â€ â€™ default 8080 (run-system mengekspor env)
@@ -504,7 +507,7 @@ Catatan arsitektur terkini: kompresi gambar dilakukan **client-side via compress
 | Email | Password | Peran | Catatan |
 |---|---|---|---|
  | superadmin@outlixa.test | superadmin123 | **Superadmin Platform** | login di halaman pengelola tersembunyi (path tidak dipublikasikan) -> redirect /platform/dashboard. Kelola toko, paket, invoice, rekening, log |
-| `owner@toko-demo.test` | `password123` | **Owner Toko Demo** (grup Developer) | dibuat `bun run db:seed`. **Saat ini belum ada di DB** (data demo terhapus 1 Nov 2026 saat pembersihan smoke) Ã¢â‚¬â€ jalankan seed ulang untuk hidupkan |
+| `owner@toko-demo.test` | `password123` | **Owner Toko Demo** (grup Developer) | dibuat `bun run db:seed` â€” aktif sekarang (data demo dipulihkan 3 Nov 2026); langganan Pro perpanjangan uji s.d. 5 Des 2026 |
 | *akun milikmu* | *milikmu* | Owner `uji@rikotest.com` (Toko Uji Coba Riko, TRIAL) | password tak tercatat di repo Ã¢â‚¬â€ hanya kamu yang tahu |
 | *baru* | Ã¢â‚¬â€ | Owner toko baru | daftar di `/register` Ã¢â€ â€™ otomatis trial 14 hari paket Pro |
 
