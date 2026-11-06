@@ -5,7 +5,14 @@ Semuanya cukup dari folder project ini — tidak perlu buka XAMPP Control Panel.
 
 ---
 
-## 1) Menyalakan sistem
+## 0) Cara paling mudah (cukup dobel-klik)
+
+- Dobel-klik **`BUKA-OUTLIXA.bat`** di folder project — **atau** shortcut
+  **Outlixa** yang sudah dipasang di **Desktop**.
+- Semua layanan disiapkan otomatis (MySQL ikut), lalu **browser terbuka
+  sendiri** ke halaman login Outlixa. Selesai.
+
+## 1) Menyalakan sistem (cara klasik via menu)
 
 1. Buka folder project: `C:\Users\user\Documents\GitHub\Outlixa_POS_SaaS`
 2. **Dobel-klik file `run-system.bat`** → muncul jendela hitam dengan menu:
