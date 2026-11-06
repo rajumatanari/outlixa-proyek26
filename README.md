@@ -29,6 +29,9 @@ cd backend_go && go run ./cmd/server        # PORT .env Ã¢â€ â€™ defa
 Detail ENV: `website/.env.example` dan `backend_go/.env.example` (semua variabel terpakai;
 port layanan diatur lewat `PORT`).
 
+> **Cara buka web manual untuk pemula:** lihat [CARA-PAKAI.md](./CARA-PAKAI.md) —
+> langkah dobel-klik `run-system.bat`, alamat login, dan daftar masalah umum.
+
 ---
 
 ## Ã°Å¸â€œÂ Struktur Folder (detail)
