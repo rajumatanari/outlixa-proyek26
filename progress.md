@@ -447,3 +447,13 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 20.2 | PlatformLogTable: peta label aksi (10 kode, mis. `INVOICE_VERIFIKASI` -> "Pembayaran disetujui"), kolom "Aksi" -> "Kejadian" dengan `title` kode asli, kolom Detail -> kalimat manusia (`"2026-10-05"` -> "5 Okt 2026", rupiah `Intl` id-ID, CRON_MANUAL ringkas "N toko kedaluwarsa, M invoice baru") | OK | fallback JSON apa adanya utk kode tak dikenal |
 | 20.3 | Salinan halaman & sidebar: subtitel diperjelas; grup "Sistem" -> "Riwayat & Log" (ikon `fa-clock-rotate-left`, `kode: "sistem"` tetap agar rute aman) | OK | |
 | 20.4 | Verifikasi: `bunx tsc --noEmit` EXIT=0, `bun run build` EXIT=0, GET `/platform/log` (sesi superadmin) = 200 + salinan baru & kolom "Kejadian" tampil, `/api/platform/log` = 200 | OK | dev server hot-reload |
+
+---
+
+## Sesi 8 November 2026 (lanjutan) - Menu utama "Manajemen Toko" di sidebar toko
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 20.5 | Menu utama baru: grup `Pengaturan` diberi nama ulang menjadi **"Manajemen Toko"** (ikon `fa-store`), + pindahkan `Billing & Langganan` dari level utama ke anak ke-5 grup tersebut (urutan agar: Identitas, Menu, Pengguna, Hak Akses, Billing) | OK | langsung di `saas_menu` (UPDATE 2 baris; kode & id tidak berubah sehingga izin `nav_*` aman) |
+| 20.6 | Cermin struktur di `website/src/drizzle/seed.ts` (MENU_TREE) agar penginstalan baru menghasilkan menu yang sama | OK | `ensureMenuDatabase` idempotent |
+| 20.7 | Verifikasi: `bunx tsc --noEmit` EXIT=0, `bun run build` EXIT=0; API `/api/menu/sidebar` (sesi owner-demo) grup = "Manajemen Toko" dengan 5 anak; `nav_billing` tak lagi top-level; HTML `/pos/dashboard` memuat "Manajemen Toko" | OK | dev server |

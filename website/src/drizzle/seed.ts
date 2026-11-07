@@ -78,16 +78,16 @@ export const MENU_TREE: MenuDef[] = [
   },
   {
     kode: "pengaturan",
-    label: "Pengaturan",
-    ikon: "fa-solid fa-gear",
+    label: "Manajemen Toko",
+    ikon: "fa-solid fa-store",
     anak: [
       { kode: "nav_identitas", label: "Identitas Toko", ikon: "fa-solid fa-id-card", url: "/pos/identitas" },
       { kode: "nav_menu", label: "Manajemen Menu", ikon: "fa-solid fa-list-check", url: "/pos/menu" },
       { kode: "nav_pengguna", label: "Pengguna", ikon: "fa-solid fa-users", url: "/pos/pengguna" },
       { kode: "nav_hak_akses", label: "Hak Akses", ikon: "fa-solid fa-user-shield", url: "/pos/hak-akses" },
+      { kode: "nav_billing", label: "Billing & Langganan", ikon: "fa-solid fa-wallet", url: "/pos/billing" },
     ],
   },
-  { kode: "nav_billing", label: "Billing & Langganan", ikon: "fa-solid fa-wallet", url: "/pos/billing" },
   { kode: "nav_profile", label: "Profile", ikon: "fa-solid fa-user-gear", url: "/pos/profile" },
 ];
 
