@@ -236,6 +236,91 @@ func (h *Handler) TokoPatch(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"ok": true})
 }
 
+/* ---------- /api/platform/toko/detail (pantau satu toko) ---------- */
+
+func (h *Handler) TokoDetailGet(c *gin.Context) {
+	if _, ok := h.guardPlatform(c); !ok {
+		return
+	}
+	id, err := strconv.ParseInt(c.Query("id"), 10, 64)
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Data tidak valid"})
+		return
+	}
+	var tokos []repository.SaasToko
+	if err := h.DB.Where("id = ?", id).Find(&tokos).Error; err != nil {
+		h.internalError(c, err)
+		return
+	}
+	if len(tokos) == 0 {
+		c.JSON(http.StatusNotFound, gin.H{"ok": false, "pesan": "Toko tidak ditemukan."})
+		return
+	}
+	t := tokos[0]
+
+	jumlahUser, err := services.HitungUserToko(h.DB, t.ID)
+	if err != nil {
+		h.internalError(c, err)
+		return
+	}
+
+	type lgnRow struct {
+		ID          int64   `gorm:"column:id"`
+		NamaPaket   *string `gorm:"column:namaPaket"`
+		Harga       *string `gorm:"column:harga"`
+		Status      string  `gorm:"column:status"`
+		TglMulai    tu.DATE `gorm:"column:tglMulai"`
+		TglBerakhir tu.DATE `gorm:"column:tglBerakhir"`
+	}
+	var lgns []lgnRow
+	if err := h.DB.Table("saas_langganan l").
+		Select("l.id, p.nama_paket AS namaPaket, p.harga_bulanan AS harga, l.status, l.tgl_mulai AS tglMulai, l.tgl_berakhir AS tglBerakhir").
+		Joins("LEFT JOIN saas_paket p ON p.id = l.id_paket").
+		Where("l.id_toko = ?", id).
+		Order("l.id DESC").Limit(1).Scan(&lgns).Error; err != nil {
+		h.internalError(c, err)
+		return
+	}
+	var langganan any
+	if len(lgns) == 1 {
+		l := lgns[0]
+		langganan = gin.H{
+			"id": l.ID, "namaPaket": l.NamaPaket, "hargaBulanan": l.Harga,
+			"status": l.Status, "tglMulai": l.TglMulai, "tglBerakhir": l.TglBerakhir,
+		}
+	}
+
+	var nBarang int64
+	if err := h.DB.Table("outlixa_barang").Where("id_toko = ?", id).Count(&nBarang).Error; err != nil {
+		h.internalError(c, err)
+		return
+	}
+	var nInvPending int64
+	if err := h.DB.Model(&repository.SaasInvoice{}).
+		Where("id_toko = ? AND status = ?", id, "MENUNGGU_VERIFIKASI").Count(&nInvPending).Error; err != nil {
+		h.internalError(c, err)
+		return
+	}
+	var nLog int64
+	if err := h.DB.Model(&repository.SaasLogAktivitas{}).Where("id_toko = ?", id).Count(&nLog).Error; err != nil {
+		h.internalError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"ok": true, "data": gin.H{
+		"toko": gin.H{
+			"id": t.ID, "slug": t.Slug, "namaToko": t.NamaToko, "emailOwner": t.EmailOwner,
+			"telepon": t.Telepon, "alamat": t.Alamat, "status": t.Status,
+			"trialSampai": t.TrialSampai, "dibuatPada": t.DibuatPada,
+		},
+		"jumlahUser": jumlahUser,
+		"langganan":  langganan,
+		"statistik": gin.H{
+			"barang": nBarang, "invoiceMenunggu": nInvPending, "logToko": nLog,
+		},
+	}})
+}
+
 /* ---------- /api/platform/rekening ---------- */
 
 type inRekening struct {
@@ -386,6 +471,7 @@ func (h *Handler) InvoiceGet(c *gin.Context) {
 		return
 	}
 	status := c.Query("status")
+	idTokoQ := c.Query("idtoko")
 	lp := parseListQuery(c, 10, 100)
 
 	var ket []string
@@ -393,6 +479,12 @@ func (h *Handler) InvoiceGet(c *gin.Context) {
 	if status != "" {
 		ket = append(ket, "status = ?")
 		args = append(args, status)
+	}
+	if idTokoQ != "" {
+		if v, err := strconv.ParseInt(idTokoQ, 10, 64); err == nil && v > 0 {
+			ket = append(ket, "id_toko = ?")
+			args = append(args, v)
+		}
 	}
 	if lp.Q != "" {
 		ket = append(ket, "nomor_invoice LIKE ?")
@@ -625,6 +717,12 @@ func (h *Handler) PlatformLogGet(c *gin.Context) {
 		pola := polaLike(lp.Q)
 		kond = "(actor LIKE ? OR aksi LIKE ?)"
 		args = append(args, pola, pola)
+	}
+	if idTokoQ := c.Query("idtoko"); idTokoQ != "" {
+		if v, err := strconv.ParseInt(idTokoQ, 10, 64); err == nil && v > 0 {
+			kond += " AND id_toko = ?"
+			args = append(args, v)
+		}
 	}
 	var total int64
 	if lp.Paged {

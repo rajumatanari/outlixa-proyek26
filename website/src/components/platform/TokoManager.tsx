@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import DataTable from "@/components/ui/DataTable";
@@ -115,6 +116,14 @@ export default function TokoManager() {
         const t = c.row.original;
         return (
           <div className="flex flex-wrap justify-end gap-1.5">
+            <Link
+              href={`/platform/toko/${t.id}`}
+              title="Detail & pantauan toko"
+              className="cursor-pointer rounded-lg border border-primary/40 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+            >
+              <i className="fa-solid fa-gauge-high mr-1" aria-hidden="true" />
+              Detail
+            </Link>
             <input
               type="month"
               value={periode}

@@ -116,7 +116,7 @@ function kalimatDetail(aksi: string, d: Detail): string {
   return JSON.stringify(d);
 }
 
-function PlatformLogTable() {
+function PlatformLogTable({ params }: { params?: Record<string, string | undefined> } = {}) {
   const columns: ColumnDef<LogRow, unknown>[] = useMemo(
     () => [
       {
@@ -160,7 +160,8 @@ function PlatformLogTable() {
   return (
     <DataTable
       url="/api/platform/log"
-      queryKey="log"
+      queryKey={["log", params?.idtoko ?? "semua"]}
+      params={params}
       columns={columns}
       pageSize={10}
       emptyTitle="Belum ada aktivitas"

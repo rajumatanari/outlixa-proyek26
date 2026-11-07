@@ -467,3 +467,15 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 20.8 | Sidebar platform: grup `Kelola SaaS` berganti nama jadi **"Manajemen Toko"** (ikon `fa-store`); anak "Toko" -> "Daftar Toko", "Paket" -> "Paket Langganan" (kode `kelola-saas` & rute tetap) | OK | components/platform/Sidebar.tsx |
 | 20.9 | Halaman `/platform/toko`: judul "Kelola Toko" -> "Manajemen Toko", metadata sama, subtitel manusiawi (aktifkan/jeda, jumlah pengguna, invoice manual per periode) | OK | app/(platform)/platform/toko/page.tsx |
 | 20.10 | Verifikasi: tsc EXIT=0, build EXIT=0; GET /platform/toko (sesi superadmin) 200 + teks baru tampil, "Kelola SaaS" nihil | OK | dev server hot-reload |
+
+---
+
+## Sesi 8 November 2026 (lanjutan 3) - Pantau per toko di panel pengelola (/platform/toko/[id])
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 20.11 | Backend: `GET /api/platform/toko/detail?id=` baru (toko + langganan/paket + statistik barang/invoice-menunggu/log), filter `idtoko` di `/api/platform/invoice` & `/api/platform/log`; rute `TokoDetailGet` di main.go | OK | go vet + build EXIT=0 |
+| 20.12 | Halaman `platform/toko/[id]`: identitas + badge status (label Indonesia), tombol aksi status (Aktifkan/Jadikan Uji Coba/Tangguhkan dgn konfirmasi), 4 kartu pantauan (Pengguna/Barang/Invoice menunggu/Aktivitas), kartu info + langganan, tabel Invoice toko + Log per toko | OK | TokoStatusActions.tsx & TokoInvoiceTable.tsx baru; PlatformLogTable kini terima prop `params` |
+| 20.13 | TokoManager: kolom aksi baru "Detail" (ikon gauge) -> `/platform/toko/{id}` | OK | Link client-side |
+| 20.14 | Bug selama uji: `apiGet` mengembalikan isi `data` langsung (bukan objek pembungkus) -> interface halaman diubah DetailData | OK | tsc EXIT=0; build EXIT=0 |
+| 20.15 | Verifikasi runtime: `/api/platform/toko/detail?id=1` 200 (Pro, s.d. 2026-12-05, statistik terisi); detail id=99 -> 404; invoice & log filter idtoko=1 masing2 200; HTML /platform/toko/1 memuat nama toko, kartu langganan, statistik, tombol aksi | OK | smoke_pos SEMUWA PASS (45 cek) + tokonya tokos dibersihkan (95 baris) |
