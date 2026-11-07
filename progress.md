@@ -513,3 +513,13 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 22.2 | Pangkal: `START-LAYANAN-HIDDEN.vbs` + shortcut `Outlixa-layanan.lnk` di folder Startup Windows (`%APPDATA%\...\Startup`) => Safari MySQL+Web+Go otomatis disiapkan tiap login (tanpa jendela, browser tidak ikut dibuka); shortcut Outlixa Desktop tetap utk nyalakan+browsing | OK | diuji manual wscript: layanan yang sudah hidup diskip |
 | 22.3 | Poles TokoPenggunaManager: ikon tombol aksi (fa-pen/fa-user-slash|fa-user-check/fa-trash-can), tooltip per tombol, subjudul penjelas, empty-state dgn ikon users + CTA "Tambah Pengguna Pertama", baris tabel hover + latar lembut utk akun Pemilik, konfirmasi Suspend kini khusus & berisi peringatan utk akun pemilik/induk | OK | tsc + bun build EXIT=0 |
 | 22.4 | Verifikasi: halaman detail memuat ikon & teks baru; smoke_pos SEMUWA PASS; toko smoke dibersihkan (95 baris) | OK | commit+push |
+
+---
+
+## Sesi 7 November 2026 (lanjutan 3) - ERD Outlixa dalam PDF
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 23.1 | Generator `tools/erd/generate.ts`: baca skema ASLI dari information_schema (28 tabel, 232 kolom, 4 FK InnoDB) via mysql.exe -> SVG per halaman A3 landscape (chip PK/FK/UQ, tipe diringkas, enum dgn daftar nilai, kotak subset utk barang lintas-domain) -> `docs/erd-outlixa.html` + per-halaman | OK | bun tools/erd/generate.ts |
+| 23.2 | ERD 3 halaman: (1) Domain SaaS: paket/toko->langganan->invoice, admin sebagai verifikator, log opsional, menu self-ref; (2) POS Master & Pengguna: pengguna/grup/hak, barang/satuan/kategori/harga3; (3) POS Transaksi & Log: supplier->pembelian(+detail), penjualan(+detail), penyetokkan(+detail), historiprint x3; relasi logis digambar putus abu (FK asli biru) | OK | screenshot tiap halaman diverifikasi visual (kotak tak terpotong, judul panjang otomatis kecil) |
+| 23.3 | PDF: render via Chrome headless (--print-to-pdf, A3 landscape); debug pagination: svg+header melebihi tinggi konten -> svg 1000px & .hal.terakhir page-break auto -> 3 halaman persis | OK | `ERD-Outlixa.pdf` (269 KB) di root repo + docs/erd-outlixa.html utk zoom |
