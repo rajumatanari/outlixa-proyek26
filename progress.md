@@ -436,3 +436,14 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 19.6 | Buat 2 akun kasir Toko Demo via `POST /api/pengguna` (login owner: `owner@toko-demo.test`, grup `Developer`) | OK | `kasir1@toko-demo.test` & `kasir2@toko-demo.test`, password `password123`, grup KASIR, 200 |
 | 19.7 | Daftar toko baru via `POST /api/auth/register`: Toko Baru, `toko@baru.test`/`password123` | OK | slug `toko-baru`, TRIAL s.d. 21 Nov 2026, me=grup Developer; seed 2 satuan + 1 kategori + 4 grup terkonfirmasi |
 | 19.8 | Verifikasi login 7 akun toko = 200; `CARA-PAKAI.md` & README tabel akun diperluas jadi 7 akun | OK | catatan contoh register diperbarui |
+
+---
+
+## Sesi 8 November 2026 - Log Aktivitas panel pengelola dibuat berbahasa manusia
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 20.1 | Diagnosa: grup "Sistem" di sidebar platform hanya memuat Log Aktivitas; kolom Detail menampilkan JSON mentah (`JSON.stringify`) yang tak bisa dibaca manusia | Dianalisa | sumber: PlatformLogTable.tsx + katalog kode aksi backend (platform.go, billing.go) |
+| 20.2 | PlatformLogTable: peta label aksi (10 kode, mis. `INVOICE_VERIFIKASI` -> "Pembayaran disetujui"), kolom "Aksi" -> "Kejadian" dengan `title` kode asli, kolom Detail -> kalimat manusia (`"2026-10-05"` -> "5 Okt 2026", rupiah `Intl` id-ID, CRON_MANUAL ringkas "N toko kedaluwarsa, M invoice baru") | OK | fallback JSON apa adanya utk kode tak dikenal |
+| 20.3 | Salinan halaman & sidebar: subtitel diperjelas; grup "Sistem" -> "Riwayat & Log" (ikon `fa-clock-rotate-left`, `kode: "sistem"` tetap agar rute aman) | OK | |
+| 20.4 | Verifikasi: `bunx tsc --noEmit` EXIT=0, `bun run build` EXIT=0, GET `/platform/log` (sesi superadmin) = 200 + salinan baru & kolom "Kejadian" tampil, `/api/platform/log` = 200 | OK | dev server hot-reload |

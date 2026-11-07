@@ -45,8 +45,8 @@ const GRUP: MenuGrup[] = [
   },
   {
     kode: "sistem",
-    label: "Sistem",
-    ikon: "fa-solid fa-sliders",
+    label: "Riwayat & Log",
+    ikon: "fa-solid fa-clock-rotate-left",
     anak: [
       { kode: "log", label: "Log Aktivitas", ikon: "fa-solid fa-clipboard-list", url: "/platform/log" },
     ],
