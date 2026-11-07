@@ -150,6 +150,44 @@ function Stop-Svc($s) {
     Write-Host "  $($s.Nama): dimatikan (PID $pidline)"
 }
 
+function Build-Web {
+    Write-Host "  BUILD  (Next.js): bun run build di $WebDir ..."
+    $env:BACKEND_URL = (Get-EnvMap $WebDir\.env.development)['BACKEND_URL']
+    & bun.exe --cwd $WebDir run build 2>&1 | ForEach-Object { Write-Host "    $_" }
+    if ($LASTEXITCODE -eq 0) { Write-Host "  BUILD  (Next.js): SELESAI" } else { Write-Host "  BUILD  (Next.js): GAGAL (exit $LASTEXITCODE)" }
+}
+
+function Build-Go {
+    Write-Host "  BUILD  (Go): go build ./cmd/server di $GoDir ..."
+    Push-Location $GoDir
+    try {
+        $out = "$Run\backend_go.exe"
+        go.exe build -o $out ./cmd/server 2>&1 | ForEach-Object { Write-Host "    $_" }
+        if ($LASTEXITCODE -eq 0) { Write-Host "  BUILD  (Go): SELESAI -> $out" } else { Write-Host "  BUILD  (Go): GAGAL (exit $LASTEXITCODE)" }
+    } finally { Pop-Location }
+}
+
+function Build-All { Build-Web; Build-Go }
+
+function Monitor-Log($s) {
+    $log = $s.Log; $err = $s.Log + '.err'
+    $running = [bool](Get-PidFile $s)
+    $portSvc = Get-PortSvc $s
+    Write-Host ''
+    Write-Host "MONITOR $($s.Nama)  :$portSvc  $(if ($running) { '(AKTIF)' } else { '(Mati)' })"
+    Write-Host "  log: $log   err: $err"
+    Write-Host "  (Ctrl+C untuk kembali ke menu)"
+    Write-Host ('-' * 60)
+    $files = @($log) + $(if (Test-Path $err) { $err })
+    if (-not (Test-Path $log)) { Write-Host "  (log belum ada - jalankan layanan dulu)"; return }
+    Get-Content -Wait -Path $files -Tail 40 -ErrorAction SilentlyContinue
+    Write-Host ''
+    Write-Host "  (kembali ke menu)"
+}
+
+function Monitor-Web { Monitor-Log $Svcs[0] }
+function Monitor-Go  { Monitor-Log $Svcs[1] }
+
 function Show-All {
     Write-Host ''
     Write-Host "Status $(Get-Date -Format 'HH:mm:ss') - RAM = total pohon proses (main + anak):"
@@ -159,14 +197,21 @@ function Show-All {
 }
 
 switch ($Aksi.ToLower()) {
-    'start'  { Ensure-MySql; foreach ($s in $Svcs) { Start-Svc $s }; Show-All }
-    'stop'   { foreach ($s in $Svcs) { Stop-Svc $s }; Write-Host "  (MYSQL dibiarkan jalan - matikan manual lewat XAMPP Control Panel bila perlu)" }
-    'status' { Show-All }
-    '' {
+    'start'     { Ensure-MySql; foreach ($s in $Svcs) { Start-Svc $s }; Show-All }
+    'stop'      { foreach ($s in $Svcs) { Stop-Svc $s }; Write-Host "  (MYSQL dibiarkan jalan - matikan manual lewat XAMPP Control Panel bila perlu)" }
+    'status'    { Show-All }
+    'build-web' { Build-Web }
+    'build-go'  { Build-Go }
+    'build-all' { Build-All }
+    'monitor-web' { Monitor-Web }
+    'monitor-go'  { Monitor-Go }
+    ''          {
         while ($true) {
             Show-All
             Write-Host "  1) Mulai semua    2) Hentikan semua    3) Refresh status"
-            Write-Host "  4) Mulai Web saja 5) Mulai Go saja    6) Hentikan Web   7) Hentikan Go   0) Keluar"
+            Write-Host "  4) Mulai Web saja 5) Mulai Go saja    6) Hentikan Web   7) Hentikan Go"
+            Write-Host "  8) Build Web (Next.js)  9) Build Go   a) Build semua"
+            Write-Host "  b) Monitor Web   c) Monitor Go   0) Keluar"
             $pilih = Read-Host "Pilih"
             switch ($pilih.Trim()) {
                 '1' { Ensure-MySql; foreach ($s in $Svcs) { Start-Svc $s } }
@@ -176,6 +221,11 @@ switch ($Aksi.ToLower()) {
                 '5' { Start-Svc $Svcs[1] }
                 '6' { Stop-Svc $Svcs[0] }
                 '7' { Stop-Svc $Svcs[1] }
+                '8' { Build-Web }
+                '9' { Build-Go }
+                'a' { Build-All }
+                'b' { Monitor-Web }
+                'c' { Monitor-Go }
                 '0' { break }
                 default { Write-Host "  Pilihan tidak dikenal: '$pilih'" }
             }
@@ -183,6 +233,6 @@ switch ($Aksi.ToLower()) {
         }
         Write-Host 'Sampai jumpa. ( Layanan tetap jalan di latar bila tidak dihentikan )'
     }
-    'help'   { Write-Host 'Argumen: start | stop | status | (kosong = menu)' }
-    default  { Write-Host "Argumen '$Aksi' tidak dikenal. Pakai: start | stop | status" }
+    'help'   { Write-Host 'Argumen: start | stop | status | build-web | build-go | build-all | monitor-web | monitor-go | (kosong = menu)' }
+    default  { Write-Host "Argumen '$Aksi' tidak dikenal. Pakai: start | stop | status | build-web | build-go | build-all | monitor-web | monitor-go" }
 }
