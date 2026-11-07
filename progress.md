@@ -479,3 +479,13 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 20.13 | TokoManager: kolom aksi baru "Detail" (ikon gauge) -> `/platform/toko/{id}` | OK | Link client-side |
 | 20.14 | Bug selama uji: `apiGet` mengembalikan isi `data` langsung (bukan objek pembungkus) -> interface halaman diubah DetailData | OK | tsc EXIT=0; build EXIT=0 |
 | 20.15 | Verifikasi runtime: `/api/platform/toko/detail?id=1` 200 (Pro, s.d. 2026-12-05, statistik terisi); detail id=99 -> 404; invoice & log filter idtoko=1 masing2 200; HTML /platform/toko/1 memuat nama toko, kartu langganan, statistik, tombol aksi | OK | smoke_pos SEMUWA PASS (45 cek) + tokonya tokos dibersihkan (95 baris) |
+
+---
+
+## Sesi 8 November 2026 (lanjutan 4) - Daftar pengguna di halaman detail per toko
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 20.16 | `GET /api/platform/toko/detail` kini menyertakan `pengguna[]` (id, namaPengguna, email, namaLengkap, grup, statusUser, terakhirLogin, induk); tanda "Pemilik" = email cocok email_owner ATAU nama "owner" + grup Developer (paritas PenggunaGet) | OK | go vet + build EXIT=0 |
+| 20.17 | Halaman detail: kartu "Pengguna Toko (N)" berisi tabel (nama+chip Pemilik+nama lengkap, email, grup chip, status warna, login terakhir / "Belum pernah login"); state kosong "Belum ada pengguna." | OK | server-rendered, tanpa fetch tambahan |
+| 20.18 | Verifikasi: Toko Demo tampil 4 pengguna (owner=Pemilik, sari, kasir1, kasir2) dengan login terakhir; tsc/build/smoke SEMUWA PASS; toko smoke dibersihkan (95 baris) | OK | catatan: `(4)` di HTML dipecah komentar RSC React -> dicek per kata |

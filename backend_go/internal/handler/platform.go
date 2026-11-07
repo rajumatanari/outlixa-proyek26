@@ -307,6 +307,36 @@ func (h *Handler) TokoDetailGet(c *gin.Context) {
 		return
 	}
 
+	// Daftar pengguna toko ini (untuk kartu "Pengguna" di halaman detail).
+	type usrRow struct {
+		ID            int64   `gorm:"column:id"`
+		NamaPengguna  string  `gorm:"column:namaPengguna"`
+		Email         string  `gorm:"column:email"`
+		NamaLengkap   *string `gorm:"column:namaLengkap"`
+		Grup          string  `gorm:"column:grup"`
+		StatusUser    string  `gorm:"column:statusUser"`
+		TerakhirLogin tu.DT   `gorm:"column:terakhirLogin"`
+	}
+	var usrs []usrRow
+	if err := h.DB.Table("outlixa_pengguna").
+		Select("id, nama_pengguna AS namaPengguna, email, nama_lengkap AS namaLengkap, grup, status_user AS statusUser, terakhir_login AS terakhirLogin").
+		Where("id_toko = ?", id).Order("id ASC").Find(&usrs).Error; err != nil {
+		h.internalError(c, err)
+		return
+	}
+	pengguna := make([]gin.H, 0, len(usrs))
+	for _, u := range usrs {
+		induk := t.EmailOwner != "" && u.Email == t.EmailOwner
+		if !induk && u.NamaPengguna == "owner" && u.Grup == grupBypass {
+			induk = true
+		}
+		pengguna = append(pengguna, gin.H{
+			"id": u.ID, "namaPengguna": u.NamaPengguna, "email": u.Email,
+			"namaLengkap": u.NamaLengkap, "grup": u.Grup, "statusUser": u.StatusUser,
+			"terakhirLogin": u.TerakhirLogin, "induk": induk,
+		})
+	}
+
 	c.JSON(http.StatusOK, gin.H{"ok": true, "data": gin.H{
 		"toko": gin.H{
 			"id": t.ID, "slug": t.Slug, "namaToko": t.NamaToko, "emailOwner": t.EmailOwner,
@@ -318,6 +348,7 @@ func (h *Handler) TokoDetailGet(c *gin.Context) {
 		"statistik": gin.H{
 			"barang": nBarang, "invoiceMenunggu": nInvPending, "logToko": nLog,
 		},
+		"pengguna": pengguna,
 	}})
 }
 
