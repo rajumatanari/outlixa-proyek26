@@ -502,3 +502,14 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 21.4 | PlatformLogTable: 3 kode baru berbahasa manusia (Pengguna toko ditambah/diubah/dihapus) + kalimatDetail spesifik (suspend/aktif, reset password, hapus pemilik) sebelum fallback TOKO_<status> | OK | fallback "Status toko diubah" tak lagi salah menangkap kode pengguna |
 | 21.5 | Uji runtime: POST tambah (id baru) -> PATCH ubah+suspend -> PATCH reset password (partial) -> DELETE; login saat suspend -> 403 "Akun tidak aktif..."; NEG: tanpa ulangi 400, email ganda 409, grup salah 400, hapus 404; halaman detail memuat Tambah Pengguna/Suspend/Hapus/Ubah/Pemilik | OK | log idtoko=1 memuat TOKO_PENGGUNA_* |
 | 21.6 | Attestasi: smoke_pos SEMUWA PASS + toko smoke dibersihkan (95 baris) | OK | layanan direstart utk handler baru |
+
+---
+
+## Sesi 7 November 2026 (lanjutan 2) - Web tak bisa dibuka lagi + poles UI pengguna + auto-start saat login
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 22.1 | Insiden "kenapa tidak bisa langsung buka webnya": status = MySQL hidup, WEBSITE & BACKEND [MATI] (pola setelah PC restart/tidur); layanan dinyalakan ulang, semua AKTIF & login 200 | OK | penyebab kronis: Web/Go proses biasa, bukan layanan Windows |
+| 22.2 | Pangkal: `START-LAYANAN-HIDDEN.vbs` + shortcut `Outlixa-layanan.lnk` di folder Startup Windows (`%APPDATA%\...\Startup`) => Safari MySQL+Web+Go otomatis disiapkan tiap login (tanpa jendela, browser tidak ikut dibuka); shortcut Outlixa Desktop tetap utk nyalakan+browsing | OK | diuji manual wscript: layanan yang sudah hidup diskip |
+| 22.3 | Poles TokoPenggunaManager: ikon tombol aksi (fa-pen/fa-user-slash|fa-user-check/fa-trash-can), tooltip per tombol, subjudul penjelas, empty-state dgn ikon users + CTA "Tambah Pengguna Pertama", baris tabel hover + latar lembut utk akun Pemilik, konfirmasi Suspend kini khusus & berisi peringatan utk akun pemilik/induk | OK | tsc + bun build EXIT=0 |
+| 22.4 | Verifikasi: halaman detail memuat ikon & teks baru; smoke_pos SEMUWA PASS; toko smoke dibersihkan (95 baris) | OK | commit+push |

@@ -183,11 +183,14 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
 
   async function toggleStatus(p: TokoPenggunaRow): Promise<void> {
     const jadi = p.statusUser === "Aktif" ? "Nonaktif" : "Aktif";
+    const pemilik = p.induk && jadi === "Nonaktif";
     const ok =
       jadi === "Nonaktif"
         ? await confirmAksi(
-            `Suspend pengguna "${p.namaPengguna}"?`,
-            "Akun ini tidak bisa login sampai diaktifkan kembali.",
+            pemilik ? `Suspend akun PEMILIK "${p.namaPengguna}"?` : `Suspend pengguna "${p.namaPengguna}"?`,
+            pemilik
+              ? "Ini akun induk — memilikinya ditangguhkan juga membuatnya tak bisa masuk ke tokonya terkandang. Pastikan ini memang diinginkan."
+              : "Akun ini tidak bisa login sampai diaktifkan kembali.",
             "Ya, Suspend",
           )
         : await confirmAksi(`Aktifkan kembali "${p.namaPengguna}"?`, undefined, "Ya, Aktifkan");
@@ -215,16 +218,28 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
   return (
     <section className={kartu}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-heading text-base font-bold">
-          Pengguna Toko <span className="text-slate-400">({pengguna.length})</span>
-        </h2>
+        <div>
+          <h2 className="font-heading text-base font-bold">
+            Pengguna Toko <span className="text-slate-400">({pengguna.length})</span>
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            Akun yang bisa masuk ke POS milik toko ini — kelola mereka
+            langsung dari panel pengelola.
+          </p>
+        </div>
         <GlassButton ikon="fa-solid fa-user-plus" onClick={() => setTambahOpen(true)}>
           Tambah Pengguna
         </GlassButton>
       </div>
 
       {pengguna.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Belum ada pengguna.</p>
+        <div className="mt-4 flex flex-col items-center gap-3 rounded-xl border border-dashed border-black/10 py-8 text-center dark:border-white/15">
+          <i className="fa-solid fa-users text-2xl text-slate-300" aria-hidden="true" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">Toko ini belum punya pengguna sama sekali.</p>
+          <GlassButton ikon="fa-solid fa-user-plus" onClick={() => setTambahOpen(true)}>
+            Tambah Pengguna Pertama
+          </GlassButton>
+        </div>
       ) : (
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-sm">
@@ -240,7 +255,12 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
             </thead>
             <tbody>
               {pengguna.map((u) => (
-                <tr key={u.id} className="border-t border-black/5 dark:border-white/10">
+                <tr
+                  key={u.id}
+                  className={`border-t border-black/5 transition hover:bg-black/[0.02] dark:border-white/10 dark:hover:bg-white/[0.03] ${
+                    u.induk ? "bg-primary/[0.04] dark:bg-primary/[0.06]" : ""
+                  }`}
+                >
                   <td className="py-2 pr-3">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{u.namaPengguna}</span>
@@ -289,28 +309,37 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
                             kataSandiBaru: "",
                           });
                         }}
-                        className="cursor-pointer rounded-lg border border-primary/40 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+                        title="Ubah data / reset password"
+                        className="cursor-pointer rounded-lg border border-primary/40 px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
                       >
+                        <i className="fa-solid fa-pen mr-1" aria-hidden="true" />
                         Ubah
                       </button>
                       <button
                         type="button"
                         onClick={() => toggleStatus(u)}
                         disabled={statusMutasi.isPending}
-                        className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-50 ${
+                        title={u.statusUser === "Aktif" ? "Tangguhkan (nonaktifkan) akun" : "Aktifkan kembali akun"}
+                        className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
                           u.statusUser === "Aktif"
                             ? "border-amber-400/60 text-amber-600 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-500/10"
                             : "border-emerald-400/60 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-500/10"
                         }`}
                       >
+                        <i
+                          className={`fa-solid ${u.statusUser === "Aktif" ? "fa-user-slash" : "fa-user-check"} mr-1`}
+                          aria-hidden="true"
+                        />
                         {u.statusUser === "Aktif" ? "Suspend" : "Aktifkan"}
                       </button>
                       <button
                         type="button"
                         onClick={() => hapus(u)}
                         disabled={hapusMutasi.isPending}
-                        className="cursor-pointer rounded-lg border border-destructive/40 px-2.5 py-1.5 text-xs font-semibold text-destructive hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-500/10"
+                        title={u.induk ? "Hapus akun pemilik (perlu konfirmasi ekstra)" : "Hapus pengguna"}
+                        className="cursor-pointer rounded-lg border border-destructive/40 px-2.5 py-1.5 text-xs font-semibold text-destructive transition hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-500/10"
                       >
+                        <i className="fa-solid fa-trash-can mr-1" aria-hidden="true" />
                         Hapus
                       </button>
                     </div>
