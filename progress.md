@@ -416,3 +416,15 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 18.3 | Verifikasi e2e sisi platform: login superadmin@outlixa.test/superadmin123 via /api/auth/login-pengelola 200, GET /api/platform/toko 2 toko, /api/platform/invoice 200 (uji awal pakai endpoint /login itu jadi 401 - bukan bug) | OK | akun platform terdokumentasi README valid |
 | 18.4 | README: koreksi baris akun demo ("belum ada di DB" -> dipulihkan; langganan s.d. 5 Des 2026) + catatan MySQL otomatis di menyarankan cepat | OK | docs only |
 | 18.5 | DB akhir: 2 toko asli (DemA AKTIF & Riko TRIAL, keduanya langganan diperpanjang s.d. 5 Des 2026), satuan 2/2, barang demo 2, superadmin 1, invoice demo PAID 1; data smoke nihil | OK | siap demo |
+
+---
+
+## Sesi 7 November 2026 - Satukan kredensial semua akun + pulihkan insiden encoding README
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 19.1 | Reset password `uji@rikotest.com` & `sari@toko-demo.test` -> `password123` (hash bcrypt `$2b$10$k4pc...bWJjSMS`) | OK | insiden pertama: PS double-quoted memakan `$k4pc...` -> hash rusak `.bWJjSMS`; diperbaiki via pipe single-quoted ke mysql; login keduanya 200 |
+| 19.2 | Akun baru via `POST /api/auth/register`: `riko@outlixa.test`/`password123` -> toko `toko-riko-baru` | OK | trial s.d. 21 Nov 2026; seed otomatis 2 satuan + 1 kategori + 4 grup terkonfirmasi; login 200 |
+| 19.3 | `CARA-PAKAI.md`: tabel alamat/akun diperluas jadi 4 akun login + register | OK | semua password seragam `password123` |
+| 19.4 | `README.md` tabel Akun Login: baris uji di-reset + riko & sari ditambahkan | OK | insiden: `Get-Content` ANSI + `WriteAllLines` UTF8 menggandakan mojibake (174/172 baris) -> dipulihkan via `git restore` + ulangi saja 3 Replace ASCII-exact via .NET ReadAllText(getUTF8)/WriteAllText(UTF8 no BOM); diff final hanya 3 baris akun |
+| 19.5 | Push ke `origin/main` | OK | README + CARA-PAKAI + progress |

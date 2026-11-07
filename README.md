@@ -511,7 +511,9 @@ Catatan arsitektur terkini: kompresi gambar dilakukan **client-side via compress
 |---|---|---|---|
  | superadmin@outlixa.test | superadmin123 | **Superadmin Platform** | login di halaman pengelola tersembunyi (path tidak dipublikasikan) -> redirect /platform/dashboard. Kelola toko, paket, invoice, rekening, log |
 | `owner@toko-demo.test` | `password123` | **Owner Toko Demo** (grup Developer) | dibuat `bun run db:seed` â€” aktif sekarang (data demo dipulihkan 3 Nov 2026); langganan Pro perpanjangan uji s.d. 5 Des 2026 |
-| *akun milikmu* | *milikmu* | Owner `uji@rikotest.com` (Toko Uji Coba Riko, TRIAL) | password tak tercatat di repo Ã¢â‚¬â€ hanya kamu yang tahu |
+| `uji@rikotest.com` | `password123` | Owner (Toko Uji Coba Riko, TRIAL) | password di-reset ke `password123` saat uji lokal (7 Nov 2026) - ganti lewat menu Ubah Password bila perlu |
+| `riko@outlixa.test` | `password123` | Owner **Toko Riko Baru** | contoh riil alur `/register` (7 Nov 2026, TRIAL s.d. 21 Nov 2026); toko baru otomatis dapat Pcs/Box + kategori Umum |
+| `sari@toko-demo.test` | `password123` | Kasir Toko Demo (grup KASIR) | melihat batas hak akses kasir; password bisa diganti owner demo via `/pos/pengguna` |
 | *baru* | Ã¢â‚¬â€ | Owner toko baru | daftar di `/register` Ã¢â€ â€™ otomatis trial 14 hari paket Pro |
 
 Reset data awal (idempotent Ã¢â‚¬â€ yang sudah ada tidak dibuat lagi):
