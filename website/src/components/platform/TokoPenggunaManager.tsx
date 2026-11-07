@@ -1,0 +1,436 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import GlassButton from "@/components/ui/GlassButton";
+import GlassModal from "@/components/ui/GlassModal";
+import { SelectInput, TextInput, PasswordInput } from "@/components/ui/form/Inputs";
+import { toastError, toastSuccess, confirmAksi, confirmHapus } from "@/components/ui/swal";
+import { ambilJson, type ApiSukses } from "@/lib/queries";
+
+export interface TokoPenggunaRow {
+  id: number;
+  namaPengguna: string;
+  email: string;
+  namaLengkap: string | null;
+  grup: string;
+  statusUser: string;
+  terakhirLogin: string | null;
+  /** true = akun induk (pemilik toko) — boleh dihapus oleh platform, tapi dengan konfirmasi ekstra. */
+  induk: boolean;
+}
+
+interface Props {
+  idToko: number;
+  pengguna: TokoPenggunaRow[];
+  /** Daftar grup milik toko (untuk pilihan select). */
+  grups: string[];
+}
+
+const buatSchema = z
+  .object({
+    namaLengkap: z.string().trim().min(3, "Nama lengkap minimal 3 karakter").max(50, "Maksimal 50 karakter"),
+    namaPengguna: z.string().trim().min(3, "Username minimal 3 karakter").max(50, "Maksimal 50 karakter"),
+    email: z.string().trim().email("Format email tidak valid"),
+    kataSandi: z.string().min(6, "Password minimal 6 karakter").max(72, "Password maksimal 72 karakter"),
+    ulangiKataSandi: z.string(),
+    grup: z.string().min(1, "Grup wajib dipilih"),
+  })
+  .refine((v) => v.ulangiKataSandi === v.kataSandi, {
+    message: "Ulangi password tidak sama",
+    path: ["ulangiKataSandi"],
+  });
+type BuatInput = z.infer<typeof buatSchema>;
+
+const ubahSchema = z
+  .object({
+    namaLengkap: z.string().trim().min(3, "Nama lengkap minimal 3 karakter").max(50, "Maksimal 50 karakter"),
+    grup: z.string().min(1, "Grup wajib dipilih"),
+    statusUser: z.enum(["Aktif", "Nonaktif"]),
+    kataSandiBaru: z.string(),
+  })
+  .refine(
+    (v) =>
+      v.kataSandiBaru === "" ||
+      (v.kataSandiBaru.length >= 6 && v.kataSandiBaru.length <= 72),
+    {
+      message: "Password baru minimal 6 / maksimal 72 karakter (kosongkan bila tidak diubah)",
+      path: ["kataSandiBaru"],
+    },
+  );
+type UbahInput = z.infer<typeof ubahSchema>;
+
+/** Kelola (tambah/ubah/status/hapus) pengguna satu toko dari panel pengelola. */
+export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) {
+  const router = useRouter();
+  const [tambahOpen, setTambahOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<TokoPenggunaRow | null>(null);
+
+  const opsiGrup = [
+    { value: "", label: "— Pilih —" },
+    ...grups.map((g) => ({ value: g, label: g })),
+  ];
+
+  const formBuat = useForm<BuatInput>({
+    resolver: zodResolver(buatSchema),
+    defaultValues: { namaLengkap: "", namaPengguna: "", email: "", kataSandi: "", ulangiKataSandi: "", grup: "" },
+  });
+  const formUbah = useForm<UbahInput>({
+    resolver: zodResolver(ubahSchema),
+    defaultValues: { namaLengkap: "", grup: "", statusUser: "Aktif", kataSandiBaru: "" },
+  });
+
+  /* ---------- mutasi (semua -> router.refresh agar data server ikut segar) ---------- */
+  const buatMutasi = useMutation({
+    mutationFn: async (v: BuatInput) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/platform/toko/pengguna",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToko, ...v }),
+        },
+        "Gagal menambah pengguna",
+      ),
+    onSuccess: (_r, v) => {
+      toastSuccess(`Pengguna "${v.namaPengguna}" ditambahkan`);
+      setTambahOpen(false);
+      router.refresh();
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  const ubahMutasi = useMutation({
+    mutationFn: async (v: { id: number; input: UbahInput }) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/platform/toko/pengguna",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: v.id,
+            idToko,
+            namaLengkap: v.input.namaLengkap,
+            grup: v.input.grup,
+            statusUser: v.input.statusUser,
+            // kataSandiBaru kosong = password tidak diubah
+            kataSandiBaru: v.input.kataSandiBaru,
+          }),
+        },
+        "Gagal menyimpan pengguna",
+      ),
+    onSuccess: () => {
+      toastSuccess("Pengguna diperbarui");
+      setEditTarget(null);
+      router.refresh();
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  const statusMutasi = useMutation({
+    mutationFn: async (p: { id: number; statusUser: string }) =>
+      ambilJson<ApiSukses<unknown>>(
+        "/api/platform/toko/pengguna",
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: p.id, idToko, statusUser: p.statusUser }),
+        },
+        "Gagal mengubah status",
+      ),
+    onSuccess: (_r, p) => {
+      toastSuccess(p.statusUser === "Aktif" ? "Pengguna diaktifkan kembali" : "Pengguna ditangguhkan (suspend)");
+      router.refresh();
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  const hapusMutasi = useMutation({
+    mutationFn: async (p: TokoPenggunaRow) =>
+      ambilJson<ApiSukses<unknown>>(
+        `/api/platform/toko/pengguna?id=${p.id}&idToko=${idToko}`,
+        { method: "DELETE" },
+        "Gagal menghapus pengguna",
+      ),
+    onSuccess: () => {
+      toastSuccess("Pengguna dihapus");
+      router.refresh();
+    },
+    onError: (e) => toastError(e.message),
+  });
+
+  /* ---------- aksi dengan konfirmasi ---------- */
+  async function simpanBuat(v: BuatInput): Promise<void> {
+    try {
+      await buatMutasi.mutateAsync(v);
+    } catch {
+      // pesan sudah ditampilkan onError
+    }
+  }
+
+  async function simpanUbah(v: UbahInput): Promise<void> {
+    if (!editTarget) return;
+    try {
+      await ubahMutasi.mutateAsync({ id: editTarget.id, input: v });
+    } catch {
+      // pesan sudah ditampilkan onError
+    }
+  }
+
+  async function toggleStatus(p: TokoPenggunaRow): Promise<void> {
+    const jadi = p.statusUser === "Aktif" ? "Nonaktif" : "Aktif";
+    const ok =
+      jadi === "Nonaktif"
+        ? await confirmAksi(
+            `Suspend pengguna "${p.namaPengguna}"?`,
+            "Akun ini tidak bisa login sampai diaktifkan kembali.",
+            "Ya, Suspend",
+          )
+        : await confirmAksi(`Aktifkan kembali "${p.namaPengguna}"?`, undefined, "Ya, Aktifkan");
+    if (!ok) return;
+    statusMutasi.mutate({ id: p.id, statusUser: jadi });
+  }
+
+  async function hapus(p: TokoPenggunaRow): Promise<void> {
+    if (p.induk) {
+      const ok = await confirmAksi(
+        `Hapus akun PEMILIK "${p.namaPengguna}"?`,
+        "Akun ini adalah pemilik toko (akun induk). Setelah dihapus, pemilik kehilangan akses login ke toko ini. Lanjutkan?",
+        "Ya, Hapus Pemilik",
+      );
+      if (!ok) return;
+    } else if (!(await confirmHapus(`Hapus pengguna "${p.namaPengguna}"?`))) {
+      return;
+    }
+    hapusMutasi.mutate(p);
+  }
+
+  const kartu =
+    "rounded-2xl border border-black/5 bg-white/70 p-5 backdrop-blur-xl dark:border-white/10 dark:bg-white/5";
+
+  return (
+    <section className={kartu}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-heading text-base font-bold">
+          Pengguna Toko <span className="text-slate-400">({pengguna.length})</span>
+        </h2>
+        <GlassButton ikon="fa-solid fa-user-plus" onClick={() => setTambahOpen(true)}>
+          Tambah Pengguna
+        </GlassButton>
+      </div>
+
+      {pengguna.length === 0 ? (
+        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Belum ada pengguna.</p>
+      ) : (
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs uppercase tracking-wide text-slate-400">
+                <th className="pb-2 pr-3 font-semibold">Pengguna</th>
+                <th className="pb-2 pr-3 font-semibold">Email</th>
+                <th className="pb-2 pr-3 font-semibold">Grup</th>
+                <th className="pb-2 pr-3 font-semibold">Status</th>
+                <th className="pb-2 pr-3 font-semibold">Login Terakhir</th>
+                <th className="pb-2 text-right font-semibold">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pengguna.map((u) => (
+                <tr key={u.id} className="border-t border-black/5 dark:border-white/10">
+                  <td className="py-2 pr-3">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold">{u.namaPengguna}</span>
+                      {u.induk && (
+                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                          Pemilik
+                        </span>
+                      )}
+                      {u.namaLengkap && (
+                        <span className="text-xs text-slate-500 dark:text-slate-400">({u.namaLengkap})</span>
+                      )}
+                    </span>
+                  </td>
+                  <td className="py-2 pr-3 font-data text-xs">{u.email}</td>
+                  <td className="py-2 pr-3">
+                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                      {u.grup}
+                    </span>
+                  </td>
+                  <td className="py-2 pr-3">
+                    {u.statusUser === "Aktif" ? (
+                      <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                        Aktif
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                        Nonaktif
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-2 pr-3 font-data text-xs">
+                    {u.terakhirLogin
+                      ? new Date(u.terakhirLogin).toLocaleString("id-ID")
+                      : "Belum pernah login"}
+                  </td>
+                  <td className="py-2 text-right">
+                    <div className="flex flex-wrap justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditTarget(u);
+                          formUbah.reset({
+                            namaLengkap: u.namaLengkap ?? "",
+                            grup: u.grup,
+                            statusUser: u.statusUser === "Aktif" ? "Aktif" : "Nonaktif",
+                            kataSandiBaru: "",
+                          });
+                        }}
+                        className="cursor-pointer rounded-lg border border-primary/40 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10"
+                      >
+                        Ubah
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleStatus(u)}
+                        disabled={statusMutasi.isPending}
+                        className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-50 ${
+                          u.statusUser === "Aktif"
+                            ? "border-amber-400/60 text-amber-600 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-500/10"
+                            : "border-emerald-400/60 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-500/10"
+                        }`}
+                      >
+                        {u.statusUser === "Aktif" ? "Suspend" : "Aktifkan"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => hapus(u)}
+                        disabled={hapusMutasi.isPending}
+                        className="cursor-pointer rounded-lg border border-destructive/40 px-2.5 py-1.5 text-xs font-semibold text-destructive hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-500/10"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Modal: tambah pengguna */}
+      <GlassModal open={tambahOpen} onClose={() => setTambahOpen(false)} title={`Tambah Pengguna Toko`}>
+        <form onSubmit={formBuat.handleSubmit(simpanBuat)} className="space-y-4" noValidate>
+          <TextInput
+            id="tp-nama"
+            label="Nama Lengkap"
+            placeholder="Contoh: Budi Santoso"
+            error={formBuat.formState.errors.namaLengkap?.message}
+            {...formBuat.register("namaLengkap")}
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextInput
+              id="tp-user"
+              label="Username"
+              placeholder="budi"
+              error={formBuat.formState.errors.namaPengguna?.message}
+              {...formBuat.register("namaPengguna")}
+            />
+            <SelectInput
+              id="tp-grup"
+              label="Grup"
+              options={opsiGrup}
+              error={formBuat.formState.errors.grup?.message}
+              {...formBuat.register("grup")}
+            />
+          </div>
+          <TextInput
+            id="tp-email"
+            type="email"
+            label="Email (untuk login)"
+            placeholder="budi@contoh.com"
+            error={formBuat.formState.errors.email?.message}
+            {...formBuat.register("email")}
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <PasswordInput
+              id="tp-pass"
+              label="Password"
+              placeholder="Min. 6 karakter"
+              autoComplete="new-password"
+              error={formBuat.formState.errors.kataSandi?.message}
+              {...formBuat.register("kataSandi")}
+            />
+            <PasswordInput
+              id="tp-pass2"
+              label="Ulangi Password"
+              placeholder="Ketik ulang password"
+              autoComplete="new-password"
+              error={formBuat.formState.errors.ulangiKataSandi?.message}
+              {...formBuat.register("ulangiKataSandi")}
+            />
+          </div>
+          <p className="text-xs text-slate-400">Akun baru dibuat langsung dengan status Aktif.</p>
+          <div className="flex justify-end">
+            <GlassButton type="submit" disabled={formBuat.formState.isSubmitting || buatMutasi.isPending}>
+              Tambah
+            </GlassButton>
+          </div>
+        </form>
+      </GlassModal>
+
+      {/* Modal: ubah pengguna (password opsional) */}
+      <GlassModal open={editTarget !== null} onClose={() => setEditTarget(null)} title="Ubah Pengguna Toko">
+        {editTarget && (
+          <form onSubmit={formUbah.handleSubmit(simpanUbah)} className="space-y-4" noValidate>
+            <p className="text-xs text-slate-400">
+              Mengubah <span className="font-semibold">{editTarget.namaPengguna}</span> ({editTarget.email})
+            </p>
+            <TextInput
+              id="te-nama"
+              label="Nama Lengkap"
+              error={formUbah.formState.errors.namaLengkap?.message}
+              {...formUbah.register("namaLengkap")}
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SelectInput
+                id="te-grup"
+                label="Grup"
+                options={grups.map((g) => ({ value: g, label: g }))}
+                error={formUbah.formState.errors.grup?.message}
+                {...formUbah.register("grup")}
+              />
+              <SelectInput
+                id="te-status"
+                label="Status"
+                options={[
+                  { value: "Aktif", label: "Aktif" },
+                  { value: "Nonaktif", label: "Nonaktif (suspend)" },
+                ]}
+                error={formUbah.formState.errors.statusUser?.message}
+                {...formUbah.register("statusUser")}
+              />
+            </div>
+            <PasswordInput
+              id="te-pass"
+              label="Password Baru (opsional — reset)"
+              placeholder="Kosongkan bila tidak diubah"
+              autoComplete="new-password"
+              error={formUbah.formState.errors.kataSandiBaru?.message}
+              {...formUbah.register("kataSandiBaru")}
+            />
+            <div className="flex justify-end">
+              <GlassButton type="submit" disabled={formUbah.formState.isSubmitting || ubahMutasi.isPending}>
+                Simpan
+              </GlassButton>
+            </div>
+          </form>
+        )}
+      </GlassModal>
+    </section>
+  );
+}

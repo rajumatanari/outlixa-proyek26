@@ -489,3 +489,16 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 20.16 | `GET /api/platform/toko/detail` kini menyertakan `pengguna[]` (id, namaPengguna, email, namaLengkap, grup, statusUser, terakhirLogin, induk); tanda "Pemilik" = email cocok email_owner ATAU nama "owner" + grup Developer (paritas PenggunaGet) | OK | go vet + build EXIT=0 |
 | 20.17 | Halaman detail: kartu "Pengguna Toko (N)" berisi tabel (nama+chip Pemilik+nama lengkap, email, grup chip, status warna, login terakhir / "Belum pernah login"); state kosong "Belum ada pengguna." | OK | server-rendered, tanpa fetch tambahan |
 | 20.18 | Verifikasi: Toko Demo tampil 4 pengguna (owner=Pemilik, sari, kasir1, kasir2) dengan login terakhir; tsc/build/smoke SEMUWA PASS; toko smoke dibersihkan (95 baris) | OK | catatan: `(4)` di HTML dipecah komentar RSC React -> dicek per kata |
+
+---
+
+## Sesi 7 November 2026 (lanjutan) - CRUD + suspend pengguna per toko dari panel pengelola
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 21.1 | Backend: `TokoPenggunaPost/Patch/Delete` di platform.go + rute `/api/platform/toko/pengguna` (POST/PATCH/DELETE) di main.go; `TokoDetailGet` kini menyertakan `grups` (grup milik toko utk select form) | OK | go vet + build EXIT=0; POST paritas pengguna.go (valShort, email unik GLOBAL, grup milik toko, hash bcrypt, status baru Aktif) |
+| 21.2 | PATCH fleksibel (idToko+wajib id): namaLengkap/grup/statusUser/kataSandiBaru opsional, tiap yg dikirim divalidasi, grup dicek milik toko; log TOKO_PENGGUNA_UBAH dgn ringkasan; Hapus via query id+idToko (akun induk BOLEH oleh platform, tercatat `induk:true`); gagal FK -> 409 "Pengguna masih terhubung data transaksi."; semua aksi di-log TOKO_PENGGUNA_TAMBAH/UBAH/HAPUS | OK | - |
+| 21.3 | `TokoPenggunaManager.tsx` (client) menggantikan tabel statis: card "Pengguna Toko (N)" + tombol Tambah Pengguna (modal: nama lengkap, username, grup, email, password+ulangi), per-baris Ubah (modal: nama, grup, status, reset password opsional), Suspend<->Aktifkan (konfirmasi; PATCH status saja), Hapus (konfirmasi ekstra akut dsn peringatan PEMILIK utk akun induk); semua mutasi -> router.refresh() | OK | tsc + bun build EXIT=0 |
+| 21.4 | PlatformLogTable: 3 kode baru berbahasa manusia (Pengguna toko ditambah/diubah/dihapus) + kalimatDetail spesifik (suspend/aktif, reset password, hapus pemilik) sebelum fallback TOKO_<status> | OK | fallback "Status toko diubah" tak lagi salah menangkap kode pengguna |
+| 21.5 | Uji runtime: POST tambah (id baru) -> PATCH ubah+suspend -> PATCH reset password (partial) -> DELETE; login saat suspend -> 403 "Akun tidak aktif..."; NEG: tanpa ulangi 400, email ganda 409, grup salah 400, hapus 404; halaman detail memuat Tambah Pengguna/Suspend/Hapus/Ubah/Pemilik | OK | log idtoko=1 memuat TOKO_PENGGUNA_* |
+| 21.6 | Attestasi: smoke_pos SEMUWA PASS + toko smoke dibersihkan (95 baris) | OK | layanan direstart utk handler baru |

@@ -26,6 +26,9 @@ const LABEL_AKSI: Record<string, string> = {
   REKENING_HAPUS: "Rekening bank dihapus",
   PAKET_UBAH: "Paket diperbarui",
   CRON_MANUAL: "Pemeriksaan langganan (manual)",
+  TOKO_PENGGUNA_TAMBAH: "Pengguna toko ditambahkan",
+  TOKO_PENGGUNA_UBAH: "Pengguna toko diubah",
+  TOKO_PENGGUNA_HAPUS: "Pengguna toko dihapus",
 };
 
 function labelAksi(aksi: string): string {
@@ -90,6 +93,27 @@ function kalimatDetail(aksi: string, d: Detail): string {
       return `Rekening bank ID ${n("id") ?? "-"} dihapus.`;
     case "PAKET_UBAH":
       return `Paket ${s("nama") ?? "(tak dikenal)"} (ID ${n("id") ?? "-"}) diperbarui.`;
+    case "TOKO_PENGGUNA_TAMBAH": {
+      const u = s("namaPengguna") ?? s("email") ?? "-";
+      const g = s("grup");
+      return `Pengguna baru "${u}"${g ? ` (grup ${g})` : ""} ditambahkan ke toko ini.`;
+    }
+    case "TOKO_PENGGUNA_UBAH": {
+      const u = s("namaPengguna") ?? s("email") ?? "-";
+      const status = s("status");
+      const adaPerubahan: string[] = [];
+      if (status) adaPerubahan.push(`status kini ${status === "Aktif" ? "Aktif" : "Nonaktif (suspend)"}`);
+      if (s("grup")) adaPerubahan.push(`grup jadi ${s("grup")}`);
+      if (d["sandiBaru"] === true) adaPerubahan.push("password direset");
+      return `Pengguna "${u}" diperbarui` + (adaPerubahan.length ? ` — ${adaPerubahan.join(", ")}.` : ".");
+    }
+    case "TOKO_PENGGUNA_HAPUS": {
+      const u = s("namaPengguna") ?? s("email") ?? "-";
+      return (
+        `Pengguna "${u}" dihapus dari toko ini` +
+        (d["induk"] === true ? " (termasuk akun pemilik/induk)." : ".")
+      );
+    }
     case "CRON_MANUAL": {
       const expired = Array.isArray(d["expired"]) ? (d["expired"] as unknown[]).length : 0;
       const dibuat = Array.isArray(d["invoiceDibuat"]) ? (d["invoiceDibuat"] as Record<string, unknown>[]) : [];

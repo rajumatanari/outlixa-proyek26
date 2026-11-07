@@ -154,6 +154,9 @@ func main() {
 	r.GET("/api/platform/toko", h.TokoGet)
 	r.PATCH("/api/platform/toko", h.TokoPatch)
 	r.GET("/api/platform/toko/detail", h.TokoDetailGet)
+	r.POST("/api/platform/toko/pengguna", h.TokoPenggunaPost)
+	r.PATCH("/api/platform/toko/pengguna", h.TokoPenggunaPatch)
+	r.DELETE("/api/platform/toko/pengguna", h.TokoPenggunaDelete)
 
 	r.GET("/api/platform/rekening", h.RekeningGet)
 	r.POST("/api/platform/rekening", h.RekeningPost)

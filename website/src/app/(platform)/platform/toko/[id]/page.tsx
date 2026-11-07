@@ -2,6 +2,7 @@ import Link from "next/link";
 import { apiGet, sesiPlatform } from "@/lib/backend";
 import TokoStatusActions from "@/components/platform/TokoStatusActions";
 import TokoInvoiceTable from "@/components/platform/TokoInvoiceTable";
+import TokoPenggunaManager, { type TokoPenggunaRow } from "@/components/platform/TokoPenggunaManager";
 import { PlatformLogTable } from "@/components/platform/PlatformLogTable";
 
 export const dynamic = "force-dynamic";
@@ -29,16 +30,8 @@ interface DetailData {
     tglBerakhir: string;
   } | null;
   statistik: { barang: number; invoiceMenunggu: number; logToko: number };
-  pengguna: Array<{
-    id: number;
-    namaPengguna: string;
-    email: string;
-    namaLengkap: string | null;
-    grup: string;
-    statusUser: string;
-    terakhirLogin: string | null;
-    induk: boolean;
-  }>;
+  pengguna: TokoPenggunaRow[];
+  grups: Array<{ id: number; namaGrup: string }>;
 }
 
 const LABEL_STATUS: Record<string, string> = {
@@ -93,12 +86,7 @@ export default async function TokoDetailPage({ params }: { params: Promise<{ id:
     );
   }
 
-  const { toko, jumlahUser, langganan, statistik, pengguna } = api;
-
-  const LABEL_STATUS_USER: Record<string, string> = {
-    Aktif: "Aktif",
-    TidakAktif: "Tidak Aktif",
-  };
+  const { toko, jumlahUser, langganan, statistik, pengguna, grups } = api;
 
   const kartu =
     "rounded-2xl border border-black/5 bg-white/70 p-5 backdrop-blur-xl dark:border-white/10 dark:bg-white/5";
@@ -204,72 +192,12 @@ export default async function TokoDetailPage({ params }: { params: Promise<{ id:
         </div>
       </div>
 
-      {/* Daftar pengguna toko ini */}
-      <section className={kartu}>
-        <h2 className="font-heading text-base font-bold">
-          Pengguna Toko <span className="text-slate-400">({pengguna.length})</span>
-        </h2>
-        {pengguna.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Belum ada pengguna.</p>
-        ) : (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-400">
-                  <th className="pb-2 pr-3 font-semibold">Pengguna</th>
-                  <th className="pb-2 pr-3 font-semibold">Email</th>
-                  <th className="pb-2 pr-3 font-semibold">Grup</th>
-                  <th className="pb-2 pr-3 font-semibold">Status</th>
-                  <th className="pb-2 font-semibold">Login Terakhir</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pengguna.map((u) => (
-                  <tr key={u.id} className="border-t border-black/5 dark:border-white/10">
-                    <td className="py-2 pr-3">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold">{u.namaPengguna}</span>
-                        {u.induk && (
-                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                            Pemilik
-                          </span>
-                        )}
-                        {u.namaLengkap && (
-                          <span className="text-xs text-slate-500 dark:text-slate-400">
-                            ({u.namaLengkap})
-                          </span>
-                        )}
-                      </span>
-                    </td>
-                    <td className="py-2 pr-3 font-data text-xs">{u.email}</td>
-                    <td className="py-2 pr-3">
-                      <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-                        {u.grup}
-                      </span>
-                    </td>
-                    <td className="py-2 pr-3">
-                      <span
-                        className={`text-xs font-semibold ${
-                          LABEL_STATUS_USER[u.statusUser] === "Aktif"
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-slate-400"
-                        }`}
-                      >
-                        {LABEL_STATUS_USER[u.statusUser] ?? u.statusUser}
-                      </span>
-                    </td>
-                    <td className="py-2 font-data text-xs">
-                      {u.terakhirLogin
-                        ? new Date(u.terakhirLogin).toLocaleString("id-ID")
-                        : "Belum pernah login"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      {/* Daftar pengguna toko ini — CRUD + suspend dari panel pengelola */}
+      <TokoPenggunaManager
+        idToko={toko.id}
+        pengguna={pengguna as TokoPenggunaRow[]}
+        grups={grups.map((g) => g.namaGrup)}
+      />
 
       {/* Invoice & log toko ini */}
       <section className="space-y-3">
