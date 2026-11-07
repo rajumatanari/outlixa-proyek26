@@ -428,3 +428,11 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 19.3 | `CARA-PAKAI.md`: tabel alamat/akun diperluas jadi 4 akun login + register | OK | semua password seragam `password123` |
 | 19.4 | `README.md` tabel Akun Login: baris uji di-reset + riko & sari ditambahkan | OK | insiden: `Get-Content` ANSI + `WriteAllLines` UTF8 menggandakan mojibake (174/172 baris) -> dipulihkan via `git restore` + ulangi saja 3 Replace ASCII-exact via .NET ReadAllText(getUTF8)/WriteAllText(UTF8 no BOM); diff final hanya 3 baris akun |
 | 19.5 | Push ke `origin/main` | OK | README + CARA-PAKAI + progress |
+
+### Sesi 19 lanjutan (7 Nov 2026 - siang) - tambahan akun atas permintaan pengguna
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 19.6 | Buat 2 akun kasir Toko Demo via `POST /api/pengguna` (login owner: `owner@toko-demo.test`, grup `Developer`) | OK | `kasir1@toko-demo.test` & `kasir2@toko-demo.test`, password `password123`, grup KASIR, 200 |
+| 19.7 | Daftar toko baru via `POST /api/auth/register`: Toko Baru, `toko@baru.test`/`password123` | OK | slug `toko-baru`, TRIAL s.d. 21 Nov 2026, me=grup Developer; seed 2 satuan + 1 kategori + 4 grup terkonfirmasi |
+| 19.8 | Verifikasi login 7 akun toko = 200; `CARA-PAKAI.md` & README tabel akun diperluas jadi 7 akun | OK | catatan contoh register diperbarui |

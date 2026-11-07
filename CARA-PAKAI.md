@@ -34,8 +34,8 @@ Semuanya cukup dari folder project ini — tidak perlu buka XAMPP Control Panel.
 
 | Tujuan | Alamat | Akun |
 |---|---|---|
-| **POS toko (utama)** | <http://localhost:3000/login> | 4 akun siap pakai — password semuanya `password123`: `owner@toko-demo.test` (Toko Demo, Developer), `sari@toko-demo.test` (Toko Demo, KASIR), `uji@rikotest.com` (Toko Uji Coba Riko), `riko@outlixa.test` (Toko Riko Baru, TRIAL s.d. 21 Nov 2026) |
-| Register toko baru | <http://localhost:3000/register> | tidak butuh akun untuk membukanya; isi nama toko + email owner (baru) + password (trial 14 hari) — hasilnya langsung jadi akun pemilik toko. Contoh hasil riil: `riko@outlixa.test` |
+| **POS toko (utama)** | <http://localhost:3000/login> | 7 akun siap pakai — password semuanya `password123`: `owner@toko-demo.test` (Toko Demo, Developer), `sari@toko-demo.test` (Toko Demo, KASIR), `kasir1@toko-demo.test` (Toko Demo, Kasir), `kasir2@toko-demo.test` (Toko Demo, Kasir), `uji@rikotest.com` (Toko Uji Coba Riko), `riko@outlixa.test` (Toko Riko Baru), `toko@baru.test` (Toko Baru) |
+| Register toko baru | <http://localhost:3000/register> | tidak butuh akun untuk membukanya; isi nama toko + email owner (baru) + password (trial 14 hari) — hasilnya langsung jadi akun pemilik toko. Contoh nyata hasilnya: `toko@baru.test` (Toko Baru) & `riko@outlixa.test` (Toko Riko Baru) |
 | Panel pengelola (platform) | <http://localhost:3000/masuk-pengelola> | `superadmin@outlixa.test` / `superadmin123` |
 | Halaman publik | <http://localhost:3000> | — |
 

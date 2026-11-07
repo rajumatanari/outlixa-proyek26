@@ -514,6 +514,9 @@ Catatan arsitektur terkini: kompresi gambar dilakukan **client-side via compress
 | `uji@rikotest.com` | `password123` | Owner (Toko Uji Coba Riko, TRIAL) | password di-reset ke `password123` saat uji lokal (7 Nov 2026) - ganti lewat menu Ubah Password bila perlu |
 | `riko@outlixa.test` | `password123` | Owner **Toko Riko Baru** | contoh riil alur `/register` (7 Nov 2026, TRIAL s.d. 21 Nov 2026); toko baru otomatis dapat Pcs/Box + kategori Umum |
 | `sari@toko-demo.test` | `password123` | Kasir Toko Demo (grup KASIR) | melihat batas hak akses kasir; password bisa diganti owner demo via `/pos/pengguna` |
+| `kasir1@toko-demo.test` | `password123` | Kasir Toko Demo (grup KASIR) | akun uji buat kasir (7 Nov 2026) — untuk coba mode kasir |
+| `kasir2@toko-demo.test` | `password123` | Kasir Toko Demo (grup KASIR) | akun uji kedua (7 Nov 2026) |
+| `toko@baru.test` | `password123` | Owner **Toko Baru** | hasil uji `/register` (7 Nov 2026, TRIAL s.d. 21 Nov 2026) — seed otomatis aktif |
 | *baru* | Ã¢â‚¬â€ | Owner toko baru | daftar di `/register` Ã¢â€ â€™ otomatis trial 14 hari paket Pro |
 
 Reset data awal (idempotent Ã¢â‚¬â€ yang sudah ada tidak dibuat lagi):
