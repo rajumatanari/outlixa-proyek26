@@ -457,3 +457,13 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 20.5 | Menu utama baru: grup `Pengaturan` diberi nama ulang menjadi **"Manajemen Toko"** (ikon `fa-store`), + pindahkan `Billing & Langganan` dari level utama ke anak ke-5 grup tersebut (urutan agar: Identitas, Menu, Pengguna, Hak Akses, Billing) | OK | langsung di `saas_menu` (UPDATE 2 baris; kode & id tidak berubah sehingga izin `nav_*` aman) |
 | 20.6 | Cermin struktur di `website/src/drizzle/seed.ts` (MENU_TREE) agar penginstalan baru menghasilkan menu yang sama | OK | `ensureMenuDatabase` idempotent |
 | 20.7 | Verifikasi: `bunx tsc --noEmit` EXIT=0, `bun run build` EXIT=0; API `/api/menu/sidebar` (sesi owner-demo) grup = "Manajemen Toko" dengan 5 anak; `nav_billing` tak lagi top-level; HTML `/pos/dashboard` memuat "Manajemen Toko" | OK | dev server |
+
+---
+
+## Sesi 8 November 2026 (lanjutan 2) - Menu utama "Manajemen Toko" di panel pengelola
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 20.8 | Sidebar platform: grup `Kelola SaaS` berganti nama jadi **"Manajemen Toko"** (ikon `fa-store`); anak "Toko" -> "Daftar Toko", "Paket" -> "Paket Langganan" (kode `kelola-saas` & rute tetap) | OK | components/platform/Sidebar.tsx |
+| 20.9 | Halaman `/platform/toko`: judul "Kelola Toko" -> "Manajemen Toko", metadata sama, subtitel manusiawi (aktifkan/jeda, jumlah pengguna, invoice manual per periode) | OK | app/(platform)/platform/toko/page.tsx |
+| 20.10 | Verifikasi: tsc EXIT=0, build EXIT=0; GET /platform/toko (sesi superadmin) 200 + teks baru tampil, "Kelola SaaS" nihil | OK | dev server hot-reload |

@@ -27,11 +27,11 @@ interface SidebarProps {
 const GRUP: MenuGrup[] = [
   {
     kode: "kelola-saas",
-    label: "Kelola SaaS",
-    ikon: "fa-solid fa-layer-group",
+    label: "Manajemen Toko",
+    ikon: "fa-solid fa-store",
     anak: [
-      { kode: "toko", label: "Toko", ikon: "fa-solid fa-store", url: "/platform/toko" },
-      { kode: "paket", label: "Paket", ikon: "fa-solid fa-box-open", url: "/platform/paket" },
+      { kode: "toko", label: "Daftar Toko", ikon: "fa-solid fa-store", url: "/platform/toko" },
+      { kode: "paket", label: "Paket Langganan", ikon: "fa-solid fa-box-open", url: "/platform/paket" },
     ],
   },
   {
