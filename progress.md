@@ -523,3 +523,14 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 23.1 | Generator `tools/erd/generate.ts`: baca skema ASLI dari information_schema (28 tabel, 232 kolom, 4 FK InnoDB) via mysql.exe -> SVG per halaman A3 landscape (chip PK/FK/UQ, tipe diringkas, enum dgn daftar nilai, kotak subset utk barang lintas-domain) -> `docs/erd-outlixa.html` + per-halaman | OK | bun tools/erd/generate.ts |
 | 23.2 | ERD 3 halaman: (1) Domain SaaS: paket/toko->langganan->invoice, admin sebagai verifikator, log opsional, menu self-ref; (2) POS Master & Pengguna: pengguna/grup/hak, barang/satuan/kategori/harga3; (3) POS Transaksi & Log: supplier->pembelian(+detail), penjualan(+detail), penyetokkan(+detail), historiprint x3; relasi logis digambar putus abu (FK asli biru) | OK | screenshot tiap halaman diverifikasi visual (kotak tak terpotong, judul panjang otomatis kecil) |
 | 23.3 | PDF: render via Chrome headless (--print-to-pdf, A3 landscape); debug pagination: svg+header melebihi tinggi konten -> svg 1000px & .hal.terakhir page-break auto -> 3 halaman persis | OK | `ERD-Outlixa.pdf` (269 KB) di root repo + docs/erd-outlixa.html utk zoom |
+
+---
+
+## Sesi 11 November 2026 - Instalasi Skill REA (Reverse-Engineer-Anything)
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 24.1 | Skill REA terpasang & ter-load di `%USERPROFILE%\.agents\skills\reverse-engineer-anything` (SKILL.md + 8 panduan referensi) | OK | versi skill 49 = ekspektasi CLI (aligned), 229 tool |
+| 24.2 | Doctor REA (`rea-agents@6.8.0 doctor --client opencode --json`): node HILANG di PC -> setup menolak (needs_human). Prasyarat dipenuhi: Node.js v22.23.4 (zip resmi nodejs.org) diekstrak ke `C:\Users\user\.nodejs\node-v22.23.4-win-x64` + ditambah ke PATH user (tanpa admin) -> doctor: node ok=True (healthy) | OK | Bun 1.4.2 tidak cukup utk doctor; npx dipakai via `npx.cmd` (npm cache) |
+| 24.3 | Registrasi MCP REA di `C:\Users\user\.config\opencode\opencode.json`: server `rea` = `node.exe C:\Users\user\.bun\install\global\node_modules\rea-agents\scripts\rea.mjs mcp` (rea-agents 6.8.0 ter-install global via bun); backup otomatis `.rea.backup` dibuat setup; entry headroom dipertahankan | OK | tanpa Hopper/Ghidra/IDA/jadx/kuna (mesin analisis native/Android = opsional, butuh persetujuan terpisah) |
+| 24.4 | Verifikasi koneksi: server REA hidup - katalog tool sesi menampilkan 229 tool `tools.rea.*` (fungsi runtime Frida, debugger Rizin/GDB, navigasi, dll.) | OK | restart OpenCode oleh user membuat server termuat |
