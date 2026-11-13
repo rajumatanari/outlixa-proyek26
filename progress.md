@@ -545,3 +545,14 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 25.2 | Backend `TokoPatch` diperluas (platform.go): PATCH fleksibel pointer-opsional — `namaToko` (3–150), `emailOwner` (valid email), `telepon` (≤20, regex angka/-+() spasi), `alamat` (≤500), `status` tetap; wajib ≥1 perubahan ("Tidak ada perubahan yang dikirim"); log `TOKO_PROFIL_UBAH` (detail kolom yg berubah) + `TOKO_<status>` utk ubah status; kompatibel payload lama `{id,status}` (TokoStatusActions tak berubah) | OK | go vet + go build lulus |
 | 25.3 | Frontend: komponen baru `TokoProfilEditor.tsx` (tampil/edit inline, zod mirror validasi backend, router.refresh setelah simpan, tombol Edit Profil/Simpan/Batal) dipasang menggantikan kartu statis "Informasi Toko" di halaman detail toko; `PlatformLogTable` diberi label "Profil toko diubah" + kalimat detail kolom utk TOKO_PROFIL_UBAH | OK | tsc --noEmit + bun run build lulus |
 | 25.4 | Verifikasi runtime: layanan di-restart via run-system.ps1; uji hidup PATCH profil penuh/parsial/status semua ok=true + terverifikasi di DB; 6 uji negatif (nama pendek, email salah, telepon huruf, tanpa field, id 0, toko tak ada) semuanya balasan 400/404 dgn pesan Indonesia benar; smoke SEMUWA PASS; toko smoke dibersihkan (95 rows) | OK | commit & push |
+
+---
+
+## Sesi 14 November 2026 - Halaman Profil POS (/pos/profile)
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 26.1 | Akar masalah "belum bisa edit toko" ketemu: user (owner toko) mengeklik menu "Profile" di sidebar POS → `GET /pos/profile 404` berulang di web.log — menu id 18 `nav_profile` → `/pos/profile` aktif di DB tapi halamannya tidak pernah dibuat. (Fitur edit-profil toko di panel pengelola 25.x tetap valid & ter-push 576be77) | OK | bukti: .run/web.log + saas_menu |
+| 26.2 | Halaman baru `website/src/app/(pos)/pos/profile/page.tsx`: guard `sesiPosMenu("nav_profile")`; kartu "Akun Saya" read-only (namaLengkap/namaPengguna/email/grup dari `Sesi` server-side); kartu "Profil Toko" reuse `IdentitasForm` dari `../identitas/` (GET/PATCH `/api/identitas`). Ubah password sengaja TIDAK ikut — `PATCH /api/pengguna/password` dijaga izin `nav_pengguna/ubah` (perlu endpoint sendiri bila diminta) | OK | pola identik page identitas (GlassCard, font-heading) |
+| 26.3 | Label menu id 18 "Profile" → "Profil": UPDATE saas_menu hidup + seed db/outlixa_pos_online.sql line 874 | OK | konsistensi bahasa Indonesia |
+| 26.4 | Verifikasi: tsc --noEmit + bun run build lulus; uji hidup: login owner@toko-demo.test → GET /pos/profile 200 (Ada "Akun Saya"/"Profil Toko"/email owner), PATCH /api/identitas via :3000 ok=true (namatoko terbaca balik), sidebar mengandung /pos/profile; smoke SEMUWA PASS; toko smoke dibersihkan (95 rows) | OK | commit & push |

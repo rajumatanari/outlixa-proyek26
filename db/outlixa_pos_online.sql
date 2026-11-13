@@ -871,7 +871,7 @@ INSERT INTO `saas_menu` (`id`, `kode`, `label`, `ikon`, `url`, `parent_id`, `uru
 (15, 'nav_pengguna', 'Pengguna', 'fa-solid fa-users', '/pos/pengguna', 12, 3, 1),
 (16, 'nav_hak_akses', 'Hak Akses', 'fa-solid fa-user-shield', '/pos/hak-akses', 12, 4, 1),
 (17, 'nav_billing', 'Billing & Langganan', 'fa-solid fa-wallet', '/pos/billing', NULL, 11, 1),
-(18, 'nav_profile', 'Profile', 'fa-solid fa-user-gear', '/pos/profile', NULL, 12, 1);
+(18, 'nav_profile', 'Profil', 'fa-solid fa-user-gear', '/pos/profile', NULL, 12, 1);
 
 -- --------------------------------------------------------
 
