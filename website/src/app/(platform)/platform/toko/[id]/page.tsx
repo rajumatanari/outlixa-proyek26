@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { apiGet, sesiPlatform } from "@/lib/backend";
 import TokoStatusActions from "@/components/platform/TokoStatusActions";
+import TokoProfilEditor from "@/components/platform/TokoProfilEditor";
 import TokoInvoiceTable from "@/components/platform/TokoInvoiceTable";
 import TokoPenggunaManager, { type TokoPenggunaRow } from "@/components/platform/TokoPenggunaManager";
 import { PlatformLogTable } from "@/components/platform/PlatformLogTable";
@@ -139,19 +140,16 @@ export default async function TokoDetailPage({ params }: { params: Promise<{ id:
       <div className="grid gap-4 lg:grid-cols-2">
         <div className={kartu}>
           <h2 className="font-heading text-base font-bold">Informasi Toko</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <div>
-              <p className={label}>Email Owner</p>
-              <p className={nilai}>{toko.emailOwner}</p>
-            </div>
-            <div>
-              <p className={label}>Telepon</p>
-              <p className={nilai}>{toko.telepon || "-"}</p>
-            </div>
-            <div>
-              <p className={label}>Alamat</p>
-              <p className={nilai}>{toko.alamat || "-"}</p>
-            </div>
+          <TokoProfilEditor
+            toko={{
+              id: toko.id,
+              namaToko: toko.namaToko,
+              emailOwner: toko.emailOwner,
+              telepon: toko.telepon,
+              alamat: toko.alamat,
+            }}
+          />
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div>
               <p className={label}>Terdaftar Sejak</p>
               <p className={nilai}>{formatTanggal(toko.dibuatPada)}</p>

@@ -534,3 +534,14 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 24.2 | Doctor REA (`rea-agents@6.8.0 doctor --client opencode --json`): node HILANG di PC -> setup menolak (needs_human). Prasyarat dipenuhi: Node.js v22.23.4 (zip resmi nodejs.org) diekstrak ke `C:\Users\user\.nodejs\node-v22.23.4-win-x64` + ditambah ke PATH user (tanpa admin) -> doctor: node ok=True (healthy) | OK | Bun 1.4.2 tidak cukup utk doctor; npx dipakai via `npx.cmd` (npm cache) |
 | 24.3 | Registrasi MCP REA di `C:\Users\user\.config\opencode\opencode.json`: server `rea` = `node.exe C:\Users\user\.bun\install\global\node_modules\rea-agents\scripts\rea.mjs mcp` (rea-agents 6.8.0 ter-install global via bun); backup otomatis `.rea.backup` dibuat setup; entry headroom dipertahankan | OK | tanpa Hopper/Ghidra/IDA/jadx/kuna (mesin analisis native/Android = opsional, butuh persetujuan terpisah) |
 | 24.4 | Verifikasi koneksi: server REA hidup - katalog tool sesi menampilkan 229 tool `tools.rea.*` (fungsi runtime Frida, debugger Rizin/GDB, navigasi, dll.) | OK | restart OpenCode oleh user membuat server termuat |
+
+---
+
+## Sesi 14 November 2026 - Edit Profil Toko dari Panel Pengelola
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 25.1 | Diagnosis "tidak bisa edit toko": `TokoPatch` hanya bisa ubah status (TRIAL/AKTIF/SUSPENDED); halaman detail toko menampilkan profil sebagai teks statis — mengedit profil toko (nama/email/telepon/alamat) memang belum ada. (+ sidelight: PATCH /api/identitas sebenarnya sehat — kegagalan tes awal adalah artefak quoting curl di PowerShell; server di-restart dgn kode terkini) | OK | uji hidup memastikan rantai web:3000→go:8080 sehat |
+| 25.2 | Backend `TokoPatch` diperluas (platform.go): PATCH fleksibel pointer-opsional — `namaToko` (3–150), `emailOwner` (valid email), `telepon` (≤20, regex angka/-+() spasi), `alamat` (≤500), `status` tetap; wajib ≥1 perubahan ("Tidak ada perubahan yang dikirim"); log `TOKO_PROFIL_UBAH` (detail kolom yg berubah) + `TOKO_<status>` utk ubah status; kompatibel payload lama `{id,status}` (TokoStatusActions tak berubah) | OK | go vet + go build lulus |
+| 25.3 | Frontend: komponen baru `TokoProfilEditor.tsx` (tampil/edit inline, zod mirror validasi backend, router.refresh setelah simpan, tombol Edit Profil/Simpan/Batal) dipasang menggantikan kartu statis "Informasi Toko" di halaman detail toko; `PlatformLogTable` diberi label "Profil toko diubah" + kalimat detail kolom utk TOKO_PROFIL_UBAH | OK | tsc --noEmit + bun run build lulus |
+| 25.4 | Verifikasi runtime: layanan di-restart via run-system.ps1; uji hidup PATCH profil penuh/parsial/status semua ok=true + terverifikasi di DB; 6 uji negatif (nama pendek, email salah, telepon huruf, tanpa field, id 0, toko tak ada) semuanya balasan 400/404 dgn pesan Indonesia benar; smoke SEMUWA PASS; toko smoke dibersihkan (95 rows) | OK | commit & push |

@@ -194,8 +194,12 @@ func (h *Handler) TokoGet(c *gin.Context) {
 }
 
 type inTokoPatch struct {
-	ID     int64  `json:"id"`
-	Status string `json:"status"`
+	ID         int64   `json:"id"`
+	Status     *string `json:"status"`
+	NamaToko   *string `json:"namaToko"`
+	EmailOwner *string `json:"emailOwner"`
+	Telepon    *string `json:"telepon"`
+	Alamat     *string `json:"alamat"`
 }
 
 func (h *Handler) TokoPatch(c *gin.Context) {
@@ -212,10 +216,6 @@ func (h *Handler) TokoPatch(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Data tidak valid"})
 		return
 	}
-	if in.Status != "TRIAL" && in.Status != "AKTIF" && in.Status != "SUSPENDED" {
-		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Data tidak valid"})
-		return
-	}
 	var target []repository.SaasToko
 	if err := h.DB.Where("id = ?", in.ID).Find(&target).Error; err != nil {
 		h.internalError(c, err)
@@ -225,15 +225,86 @@ func (h *Handler) TokoPatch(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"ok": false, "pesan": "Toko tidak ditemukan."})
 		return
 	}
-	if err := h.DB.Model(&repository.SaasToko{}).Where("id = ?", in.ID).
-		Update("status", in.Status).Error; err != nil {
+
+	updates := map[string]any{}
+	if in.Status != nil {
+		st := strings.TrimSpace(*in.Status)
+		if st != "" && st != "TRIAL" && st != "AKTIF" && st != "SUSPENDED" {
+			c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Data tidak valid"})
+			return
+		}
+		if st != "" {
+			updates["status"] = st
+		}
+	}
+	profilDiubah := false
+	if in.NamaToko != nil {
+		nt := strings.TrimSpace(*in.NamaToko)
+		if pesan := valShort(nt, "Nama toko minimal 3 karakter", 3, 150); pesan != "" {
+			c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": pesan})
+			return
+		}
+		updates["nama_toko"] = nt
+		profilDiubah = true
+	}
+	if in.EmailOwner != nil {
+		eo := strings.TrimSpace(*in.EmailOwner)
+		if !auth.ValidEmail(eo) {
+			c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Format email tidak valid"})
+			return
+		}
+		updates["email_owner"] = eo
+		profilDiubah = true
+	}
+	if in.Telepon != nil {
+		tp := strings.TrimSpace(*in.Telepon)
+		if len(tp) > 20 {
+			c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": zmaxDefault(20)})
+			return
+		}
+		if tp != "" && !regexTelpIdentitas(tp) {
+			c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Nomor telepon tidak valid"})
+			return
+		}
+		updates["telepon"] = ptrNilEmpty(tp)
+		profilDiubah = true
+	}
+	if in.Alamat != nil {
+		al := strings.TrimSpace(*in.Alamat)
+		if len(al) > 500 {
+			c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": zmaxDefault(500)})
+			return
+		}
+		updates["alamat"] = ptrNilEmpty(al)
+		profilDiubah = true
+	}
+	if len(updates) == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"ok": false, "pesan": "Tidak ada perubahan yang dikirim"})
+		return
+	}
+
+	if err := h.DB.Model(&repository.SaasToko{}).Where("id = ?", in.ID).Updates(updates).Error; err != nil {
 		h.internalError(c, err)
 		return
 	}
+
 	actor := p.Email
-	_ = services.LogAktivitas(h.DB, actor, "TOKO_"+in.Status, map[string]any{
-		"tokoId": in.ID, "slug": target[0].Slug, "dari": target[0].Status,
-	}, &in.ID)
+	if st, ada := updates["status"]; ada {
+		_ = services.LogAktivitas(h.DB, actor, "TOKO_"+st.(string), map[string]any{
+			"tokoId": in.ID, "slug": target[0].Slug, "dari": target[0].Status,
+		}, &in.ID)
+	}
+	if profilDiubah {
+		kolom := []string{}
+		for _, f := range []string{"nama_toko", "email_owner", "telepon", "alamat"} {
+			if _, ada := updates[f]; ada {
+				kolom = append(kolom, f)
+			}
+		}
+		_ = services.LogAktivitas(h.DB, actor, "TOKO_PROFIL_UBAH", map[string]any{
+			"tokoId": in.ID, "slug": target[0].Slug, "kolom": kolom,
+		}, &in.ID)
+	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
 }
 

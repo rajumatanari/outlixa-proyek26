@@ -29,6 +29,7 @@ const LABEL_AKSI: Record<string, string> = {
   TOKO_PENGGUNA_TAMBAH: "Pengguna toko ditambahkan",
   TOKO_PENGGUNA_UBAH: "Pengguna toko diubah",
   TOKO_PENGGUNA_HAPUS: "Pengguna toko dihapus",
+  TOKO_PROFIL_UBAH: "Profil toko diubah",
 };
 
 function labelAksi(aksi: string): string {
@@ -112,6 +113,19 @@ function kalimatDetail(aksi: string, d: Detail): string {
       return (
         `Pengguna "${u}" dihapus dari toko ini` +
         (d["induk"] === true ? " (termasuk akun pemilik/induk)." : ".")
+      );
+    }
+    case "TOKO_PROFIL_UBAH": {
+      const kolom = Array.isArray(d["kolom"]) ? (d["kolom"] as string[]) : [];
+      const namaKolom: Record<string, string> = {
+        nama_toko: "nama toko",
+        email_owner: "email owner",
+        telepon: "telepon",
+        alamat: "alamat",
+      };
+      const ubah = kolom.map((k) => namaKolom[k] ?? k).join(", ");
+      return (
+        `Profil toko (${s("slug") ?? "-"}) diperbarui` + (ubah ? ` — kolom: ${ubah}.` : ".")
       );
     }
     case "CRON_MANUAL": {
