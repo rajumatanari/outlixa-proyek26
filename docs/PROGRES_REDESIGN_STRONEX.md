@@ -231,6 +231,12 @@ modern yang datar (tanpa gradasi warna) dengan font Geist:
 - Kualitas: typecheck + production build lulus; smoke test runtime lulus;
   tidak ada sisa brand lama pada permukaan pengguna.
 
+## Perbaikan Desember 2026 (pasca redesign)
+
+- Drawer mobile POS & platform sekarang pakai `useDrawerGeser`: geser dari tepi kiri buka, geser drawer/overlay ke kiri tutup, posisi ikut jari, ambang kecepatan saat dilepas, gerak vertikal tidak ganggu scroll, klik sisa drag diblokir.
+- `DataTable` tampil sebagai list kartu di layar kecil (di bawah `lg`), tabel tetap di desktop; tabel custom di beberapa manager (pengguna toko, billing, penyetokkan, laporan, hak akses, item pembelian, transaksi dashboard) sudah menyesuaikan. Tabel cetak PDF tidak diubah.
+- Verifikasi: `tsc --noEmit` dan `bun run build` lulus; uji sentuh mode mobile dan desktop tanpa error konsol maupun overflow horizontal.
+
 ## Status Akhir & Catatan
 
 Redesign total selesai pada lapisan presentasi. Perubahan mengikuti

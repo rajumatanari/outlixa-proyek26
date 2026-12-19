@@ -42,6 +42,12 @@ Verifikasi tiap rute di bawah punya halaman, guard izin, dan CRUD lewat proxy Go
 - [x] Auto-tutup saat pindah halaman.
 - [x] Desktop (lg+) tetap statis terbuka (konten digeser).
 
+## Drawer mobile & list view tabel (Desember 2026)
+
+- Sidebar POS & platform pakai hook `useDrawerGeser` (`website/src/hooks/useDrawerGeser.ts`): tarik dari tepi kiri untuk membuka, tarik drawer atau overlay ke kiri untuk menutup, posisi drawer mengikuti jari selama drag, ambang kecepatan/posisi saat dilepas, gerakan vertikal tidak mengganggu scroll, klik sisa drag diblokir, `touch-pan-y`, tombol/Escape/inert tetap bekerja.
+- `DataTable` (`website/src/components/ui/DataTable.tsx`) menampilkan list-kartu di bawah breakpoint `lg` dari kolom dan sel yang sama: kolom nomor `#` tidak ditampilkan, kolom header kosong non-aksi menjadi media utama, kolom aksi `id: "aksi"` menjadi footer tombol; desktop `lg+` tetap tabel dengan sort/filter/pagination.
+- Tabel custom di beberapa manager (pengguna toko, billing, penyetokkan, laporan transaksi, hak akses dua tabel, item pembelian, transaksi terbaru dashboard) memakai listview mobile masing-masing; tabel desktop dibungkus `hidden lg:block`. Tabel cetak PDF (`CetakLaporan.tsx`) tidak diubah.
+
 ## Catatan arsitektur
 - Kompresi gambar **client-side via compressorjs** (sudah ada dep); jangan pakai sharp/server-side.
 - Frontend murni (tanpa akses DB); semua data via `BACKEND_URL`.

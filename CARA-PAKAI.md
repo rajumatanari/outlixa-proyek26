@@ -37,6 +37,9 @@ Semuanya cukup dari folder project ini — tidak perlu buka XAMPP Control Panel.
 
 ## 2) Membuka aplikasi di browser
 
+Di layar kecil (ponsel), sidebar POS dan platform bisa dibuka/ditutup dengan geser: tarik dari tepi kiri layar ke kanan untuk membuka drawer, lalu tarik drawer atau overlay gelap ke kiri untuk menutup. Tombol hamburger, Escape, dan klik di luar drawer tetap bekerja seperti biasa.
+
+
 | Tujuan | Alamat | Akun |
 |---|---|---|
 | **POS toko (utama)** | <http://localhost:3014/login> | `owner@toko-demo.test` (Toko Demo Stronex, grup Developer) — password `bb563e1963b42b0169dd26332d479fbb` |

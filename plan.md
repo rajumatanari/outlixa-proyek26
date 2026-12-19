@@ -473,6 +473,12 @@ Halaman publik (landing, pricing, login, register) dioptimalkan penuh; halaman p
 - [ ] Build production & deploy
 
 ### Fase 9 — Hardening (Oktober 2026)
+- [x] Gestur drawer mobile ala Android (`useDrawerGeser`) di sidebar POS & platform: tarik tepi kiri buka, tarik drawer/overlay ke kiri tutup, posisi ikut jari, ambang kecepatan saat dilepas, gerak vertikal tidak ganggu scroll, klik sisa drag diblokir | `website/src/hooks/useDrawerGeser.ts`
+- [x] `DataTable` tampil sebagai list kartu di bawah `lg` (kolom `#` disembunyikan, kolom header kosong jadi media utama, kolom aksi jadi footer tombol); desktop `lg+` tetap tabel | `website/src/components/ui/DataTable.tsx`
+- [x] Tabel custom di beberapa manager (pengguna toko, billing, penyetokkan, laporan transaksi, hak akses dua tabel, item pembelian, transaksi terbaru dashboard) pakai listview mobile masing-masing; tabel desktop dibungkus `hidden lg:block`
+- [x] Verifikasi: `tsc --noEmit` dan `bun run build` lulus; uji mode sentuh mobile (edge-swipe buka, drag overlay/drawer tutup, geser vertikal, ketuk overlay, tap menu) dan desktop (tabel + sidebar statis) tanpa error konsol dan overflow horizontal
+
+### Fase 9 — Hardening (Oktober 2026)
 - [x] Konfigurasi penting pindah ke ENV: `.env.development` / `.env.production` / `.env.example` (credential tidak ikut Git)
 - [x] Validasi ENV terpusat `src/config/env.ts` (Zod, fail-fast) — dipakai db, auth, middleware, upload, route
 - [x] TanStack Query untuk seluruh CRUD: `useApiList`/`useMutation` + `invalidateQueries` (helper `src/lib/queries.ts`)

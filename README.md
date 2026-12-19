@@ -12,6 +12,8 @@ Sistem POS website SaaS multi-toko (migrasi dari MediaSoft POS standalone).
 
 Dokumen rencana utama: `plan.md`, `progress.md`, `backend-go.md`, `android.md`.
 
+Fitur terbaru (Desember 2026): geser drawer mobile ala Android (`useDrawerGeser`) di sidebar POS & platform, dan tampilan list-kartunya `DataTable` di bawah layar `lg` (tabel tetap di desktop).
+
 ## Menjalankan cepat
 
 Semua nilai sensitif hanya tinggal di file ENV masing-masing (gitignored, chmod 600).

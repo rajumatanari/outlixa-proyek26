@@ -19,6 +19,8 @@
 | 📦 **Penyetokan** | Catat barang masuk manual beserta stok tersisa & total. |
 | ⚙️ **Manajemen Menu Dinamis** | Menu & submenu sidebar diambil dari database, bisa diubah urutannya dengan drag & drop (MetisMenuJS akordeon — satu dibuka, lainnya kuncup). |
 | 🌗 **Mode Terang/Gelap** | Toggle tema di semua halaman, kontras WCAG AA. |
+| 📲 Drawer Geser Mobile | Sidebar POS & platform bisa dibuka/ditutup dengan geser dari tepi kiri (ala Android), posisi ikut jari, ambang kecepatan saat dilepas. |
+| 🃏 DataTable List Mobile | Tabel berubah jadi list kartu di layar kecil; desktop tetap tabel dengan sort/filter/pagination. |
 | 🔐 **File Upload Aman** | Foto barang & bukti transfer disimpan di luar folder publik (`upload_data/`), dilayani via API dengan proteksi path-traversal + CORS. |
 
 ---
@@ -221,6 +223,7 @@ Stronex_POS_SaaS/
 | **MetisMenuJS** | Sidebar akordeon (satu dibuka, lainnya kuncup) |
 | **SortableJS** | Drag & drop sortir menu |
 | **next-themes** | Toggle terang/gelap tanpa FOUC |
+| **Hook `useDrawerGeser`** | Geser drawer mobile ala Android di sidebar POS & platform (share hook di `src/hooks/useDrawerGeser.ts`) |
 
 ---
 
