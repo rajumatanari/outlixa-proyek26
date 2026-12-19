@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>ERD Stronex POS SaaS</title>
+<style>
+  @page { size: 420mm 297mm; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #f8fafc; }
+  .hal { width: 1587px; height: 1120px; box-sizing: border-box; padding: 20px 14px; page-break-after: always; position: relative; background: #f8fafc; }
+  .hal.terakhir { page-break-after: auto; }
+  h1 { font-family: system-ui, sans-serif; font-size: 22px; margin: 0 0 2px; color: #0f172a; }
+  .sub { font-family: system-ui; font-size: 12px; color: #64748b; margin: 0 0 10px 2px; }
+  .legenda { position: absolute; top: 18px; right: 20px; font: 11px/1.7 system-ui; color: #334155; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; }
+  svg text, svg tspan { font-family: system-ui, "Segoe UI", sans-serif; }
+</style></head><body><div class="hal"><h1>Halaman 1 — Domain SaaS (Panel Pengelola Platform)</h1><p class="sub">Paket · Langganan · Invoice · Toko · Menu · Log</p><div class="legenda">
+<b>Legenda</b><br><span style="color:#9a3412;font-weight:700">PK</span> primary key · <span style="color:#1d4ed8;font-weight:700">FK</span> foreign key · <span style="color:#6d28d9;font-weight:700">UQ</span> unique<br>
+<span style="color:#1d4ed8;font-weight:700;">—— (biru)</span> FK asli InnoDB · <span style="color:#64748b;font-weight:600;">- - - (abu)</span> relasi logis (ditopang aplikasi, tanpa FK tabel)<br>
+Semua tabel POS (stronex_*) membawa kolom <b>id_toko</b> — pemiliknya saas_toko.
+</div><svg width="1587" height="1000" viewBox="0 0 1587 1000"><defs><marker id="panah" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#64748b"/></marker></defs>
+<path d="M396 394 C 492.3 394, 513.7 134, 610 134" stroke="#1d4ed8" fill="none" stroke-width="1.7" marker-end="url(#panah)"/><text x="505.14" y="233" font-size="9.5" fill="#1d4ed8" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — paket yang dipilih toko</text>
+<path d="M396 166 C 492.3 166, 513.7 118, 610 118" stroke="#1d4ed8" fill="none" stroke-width="1.7" marker-end="url(#panah)"/><text x="505.14" y="132.2" font-size="9.5" fill="#1d4ed8" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — riwayat langganan toko</text>
+<path d="M396 166 C 492.3 166, 513.7 314, 610 314" stroke="#1d4ed8" fill="none" stroke-width="1.7" marker-end="url(#panah)"/><text x="505.14" y="249.8" font-size="9.5" fill="#1d4ed8" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — tagihan bulanan</text>
+<path d="M790 202 C 790 221, 800 221, 800 240" stroke="#1d4ed8" fill="none" stroke-width="1.7" marker-end="url(#panah)"/><text x="800" y="221" font-size="9.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — invoice untuk periode</text>
+<path d="M790 706 C 790 473, 800 473, 800 240" stroke="#1d4ed8" fill="none" stroke-width="1.7" marker-end="url(#panah)"/><text x="800" y="473" font-size="9.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — memverifikasi pembayaran</text>
+<path d="M396 166 C 492.3 166, 513.7 802, 610 802" stroke="#64748b" fill="none" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#panah)"/><text x="505.14" y="542.6" font-size="9.5" fill="#64748b" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">0..N — log (bisa nol)</text>
+<rect x="46" y="64" width="350" height="186" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M46 94 H396" stroke="#94a3b8" stroke-width="1"/><rect x="46" y="64" width="350" height="30" rx="12" fill="#f1f5f9"/><rect x="46" y="86" width="350" height="8" fill="#f1f5f9"/>
+<text x="60" y="84" font-size="13.5" font-weight="700" fill="#0f172a">saas_toko</text>
+<text x="384" y="84" font-size="10.5" text-anchor="end" fill="#94a3b8">9 kolom</text>
+<text x="58" y="110" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="126" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#6d28d9">UQ</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">slug</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(80)</tspan></text>
+<text x="58" y="142" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">nama_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(150)</tspan></text>
+<text x="58" y="158" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#6d28d9">UQ</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">email_owner</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(120)</tspan></text>
+<text x="58" y="174" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">telepon</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(20)</tspan></text>
+<text x="58" y="190" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">alamat</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">text</tspan></text>
+<text x="58" y="206" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">status</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">enum TRIAL | AKTIF | SUSPENDED</tspan></text>
+<text x="58" y="222" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">trial_sampai</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<text x="58" y="238" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">dibuat_pada</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<rect x="46" y="292" width="350" height="186" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M46 322 H396" stroke="#94a3b8" stroke-width="1"/><rect x="46" y="292" width="350" height="30" rx="12" fill="#f1f5f9"/><rect x="46" y="314" width="350" height="8" fill="#f1f5f9"/>
+<text x="60" y="312" font-size="13.5" font-weight="700" fill="#0f172a">saas_paket</text>
+<text x="384" y="312" font-size="10.5" text-anchor="end" fill="#94a3b8">9 kolom</text>
+<text x="58" y="338" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="58" y="354" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#6d28d9">UQ</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">kode_paket</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(30)</tspan></text>
+<text x="58" y="370" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">nama_paket</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(100)</tspan></text>
+<text x="58" y="386" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">harga_bulanan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(12,2)</tspan></text>
+<text x="58" y="402" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">max_user</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="58" y="418" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">max_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="58" y="434" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">fitur</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">longtext</tspan></text>
+<text x="58" y="450" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">is_active</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">tinyint</tspan></text>
+<text x="58" y="466" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">urutan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<rect x="46" y="520" width="350" height="122" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M46 550 H396" stroke="#94a3b8" stroke-width="1"/><rect x="46" y="520" width="350" height="30" rx="12" fill="#f1f5f9"/><rect x="46" y="542" width="350" height="8" fill="#f1f5f9"/>
+<text x="60" y="540" font-size="13.5" font-weight="700" fill="#0f172a">saas_rekening</text>
+<text x="384" y="540" font-size="10.5" text-anchor="end" fill="#94a3b8">5 kolom</text>
+<text x="58" y="566" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="58" y="582" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">nama_bank</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="58" y="598" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">no_rekening</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(40)</tspan></text>
+<text x="58" y="614" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">atas_nama</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(100)</tspan></text>
+<text x="58" y="630" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">is_active</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">tinyint</tspan></text>
+<rect x="610" y="64" width="360" height="138" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M610 94 H970" stroke="#94a3b8" stroke-width="1"/><rect x="610" y="64" width="360" height="30" rx="12" fill="#f1f5f9"/><rect x="610" y="86" width="360" height="8" fill="#f1f5f9"/>
+<text x="624" y="84" font-size="13.5" font-weight="700" fill="#0f172a">saas_langganan</text>
+<text x="958" y="84" font-size="10.5" text-anchor="end" fill="#94a3b8">6 kolom</text>
+<text x="622" y="110" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="622" y="126" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="622" y="142" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_paket</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="622" y="158" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">tgl_mulai</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">date</tspan></text>
+<text x="622" y="174" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">tgl_berakhir</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">date</tspan></text>
+<text x="622" y="190" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">status</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">enum TRIAL | AKTIF | JATUH_TEMPO | EXPIRED | DIBATALKAN</tspan></text>
+<rect x="610" y="244" width="380" height="282" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M610 274 H990" stroke="#94a3b8" stroke-width="1"/><rect x="610" y="244" width="380" height="30" rx="12" fill="#f1f5f9"/><rect x="610" y="266" width="380" height="8" fill="#f1f5f9"/>
+<text x="624" y="264" font-size="13.5" font-weight="700" fill="#0f172a">saas_invoice</text>
+<text x="978" y="264" font-size="10.5" text-anchor="end" fill="#94a3b8">15 kolom</text>
+<text x="622" y="290" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="622" y="306" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#6d28d9">UQ</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">nomor_invoice</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(40)</tspan></text>
+<text x="622" y="322" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="622" y="338" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_langganan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="622" y="354" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">periode</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">char(7)</tspan></text>
+<text x="622" y="370" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">jumlah</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(12,2)</tspan></text>
+<text x="622" y="386" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">total</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(12,2)</tspan></text>
+<text x="622" y="402" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">status</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">enum UNPAID | MENUNGGU_VERIFIKASI | PAID | OVERDUE | DIBATALKAN</tspan></text>
+<text x="622" y="418" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">jatuh_tempo</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">date</tspan></text>
+<text x="622" y="434" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">metode_pembayaran</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="622" y="450" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">bukti_bayaran</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(255)</tspan></text>
+<text x="622" y="466" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">diverifikasi_oleh</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="622" y="482" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">verified_at</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<text x="622" y="498" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">catatan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">text</tspan></text>
+<text x="622" y="514" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">dibuat_pada</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<rect x="610" y="568" width="360" height="138" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M610 598 H970" stroke="#94a3b8" stroke-width="1"/><rect x="610" y="568" width="360" height="30" rx="12" fill="#f1f5f9"/><rect x="610" y="590" width="360" height="8" fill="#f1f5f9"/>
+<text x="624" y="588" font-size="13.5" font-weight="700" fill="#0f172a">saas_admin_platform</text>
+<text x="958" y="588" font-size="10.5" text-anchor="end" fill="#94a3b8">6 kolom</text>
+<text x="622" y="614" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="622" y="630" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">nama</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(100)</tspan></text>
+<text x="622" y="646" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#6d28d9">UQ</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">email</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(120)</tspan></text>
+<text x="622" y="662" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kata_sandi</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(255)</tspan></text>
+<text x="622" y="678" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">status_aktif</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">tinyint</tspan></text>
+<text x="622" y="694" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">dibuat_pada</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<rect x="610" y="748" width="380" height="138" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M610 778 H990" stroke="#94a3b8" stroke-width="1"/><rect x="610" y="748" width="380" height="30" rx="12" fill="#f1f5f9"/><rect x="610" y="770" width="380" height="8" fill="#f1f5f9"/>
+<text x="624" y="768" font-size="13.5" font-weight="700" fill="#0f172a">saas_log_aktivitas</text>
+<text x="978" y="768" font-size="10.5" text-anchor="end" fill="#94a3b8">6 kolom</text>
+<text x="622" y="794" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="622" y="810" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="622" y="826" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">actor</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(120)</tspan></text>
+<text x="622" y="842" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">aksi</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(255)</tspan></text>
+<text x="622" y="858" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">detail</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">longtext</tspan></text>
+<text x="622" y="874" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">created_at</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<rect x="1160" y="64" width="350" height="170" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M1160 94 H1510" stroke="#94a3b8" stroke-width="1"/><rect x="1160" y="64" width="350" height="30" rx="12" fill="#f1f5f9"/><rect x="1160" y="86" width="350" height="8" fill="#f1f5f9"/>
+<text x="1174" y="84" font-size="13.5" font-weight="700" fill="#0f172a">saas_menu</text>
+<text x="1498" y="84" font-size="10.5" text-anchor="end" fill="#94a3b8">8 kolom</text>
+<text x="1172" y="110" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="1172" y="126" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#6d28d9">UQ</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">kode</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="1172" y="142" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">label</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(100)</tspan></text>
+<text x="1172" y="158" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">ikon</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(60)</tspan></text>
+<text x="1172" y="174" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">url</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(120)</tspan></text>
+<text x="1172" y="190" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">parent_id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="1172" y="206" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">urutan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="1172" y="222" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">aktif</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">tinyint</tspan></text></svg></div><div class="hal"><h1>Halaman 2 — Domain POS: Master &amp; Pengguna</h1><p class="sub">Semua tabel POS milik satu toko (kolom id_toko → saas_toko.id, FK asli di barang &amp; grup)</p><div class="legenda">
+<b>Legenda</b><br><span style="color:#9a3412;font-weight:700">PK</span> primary key · <span style="color:#1d4ed8;font-weight:700">FK</span> foreign key · <span style="color:#6d28d9;font-weight:700">UQ</span> unique<br>
+<span style="color:#1d4ed8;font-weight:700;">—— (biru)</span> FK asli InnoDB · <span style="color:#64748b;font-weight:600;">- - - (abu)</span> relasi logis (ditopang aplikasi, tanpa FK tabel)<br>
+Semua tabel POS (stronex_*) membawa kolom <b>id_toko</b> — pemiliknya saas_toko.
+</div><svg width="1587" height="1000" viewBox="0 0 1587 1000"><defs><marker id="panah" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#64748b"/></marker></defs>
+<path d="M376 362 C 472.3 362, 493.7 134, 590 134" stroke="#1d4ed8" fill="none" stroke-width="1.7" marker-end="url(#panah)"/><text x="485.14" y="220.2" font-size="9.5" fill="#1d4ed8" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — izin tambahan per user</text>
+<path d="M211 446 C 211 465, 211 465, 211 484" stroke="#64748b" fill="none" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#panah)"/><text x="221" y="465" font-size="9.5" fill="#64748b" stroke="#ffffff" stroke-width="3" paint-order="stroke">N : 1 — via kolom teks `grup` (bukan id)</text>
+<path d="M376 542 C 472.3 542, 493.7 298, 590 298" stroke="#1d4ed8" fill="none" stroke-width="1.7" marker-end="url(#panah)"/><text x="485.14" y="390.6" font-size="9.5" fill="#1d4ed8" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — hak akses grup</text>
+<path d="M920 494 C 1010 494, 1030 246, 1120 246" stroke="#1d4ed8" fill="none" stroke-width="1.7" marker-end="url(#panah)"/><text x="1022" y="340.2" font-size="9.5" fill="#1d4ed8" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — barang dalam kategori</text>
+<path d="M920 626 C 1010 626, 1030 214, 1120 214" stroke="#1d4ed8" fill="none" stroke-width="1.7" marker-end="url(#panah)"/><text x="1022" y="373.8" font-size="9.5" fill="#1d4ed8" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — satuan barang</text>
+<path d="M1300 266 C 1300 285, 1290 285, 1290 304" stroke="#1d4ed8" fill="none" stroke-width="1.7" marker-end="url(#panah)"/><text x="1310" y="285" font-size="9.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : 1 — harga aktif per barang</text>
+<path d="M1300 266 C 1300 375, 1295 375, 1295 484" stroke="#64748b" fill="none" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#panah)"/><text x="1310" y="375" font-size="9.5" fill="#64748b" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — antrean ubah harga</text>
+<path d="M1300 266 C 1300 465, 1300 465, 1300 664" stroke="#64748b" fill="none" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#panah)"/><text x="1310" y="465" font-size="9.5" fill="#64748b" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — riwayat harga</text>
+<rect x="46" y="64" width="330" height="154" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M46 94 H376" stroke="#94a3b8" stroke-width="1"/><rect x="46" y="64" width="330" height="30" rx="12" fill="#f1f5f9"/><rect x="46" y="86" width="330" height="8" fill="#f1f5f9"/>
+<text x="60" y="84" font-size="13.5" font-weight="700" fill="#0f172a">stronex_identitas</text>
+<text x="364" y="84" font-size="10.5" text-anchor="end" fill="#94a3b8">7 kolom</text>
+<text x="58" y="110" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="126" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#6d28d9">UQ</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="142" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">namatoko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(255)</tspan></text>
+<text x="58" y="158" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">alamattoko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">text</tspan></text>
+<text x="58" y="174" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">nomortelptoko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(30)</tspan></text>
+<text x="58" y="190" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">nomorwaowner</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(14)</tspan></text>
+<text x="58" y="206" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">alamatemailowner</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(100)</tspan></text>
+<rect x="46" y="260" width="330" height="186" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M46 290 H376" stroke="#94a3b8" stroke-width="1"/><rect x="46" y="260" width="330" height="30" rx="12" fill="#f1f5f9"/><rect x="46" y="282" width="330" height="8" fill="#f1f5f9"/>
+<text x="60" y="280" font-size="13.5" font-weight="700" fill="#0f172a">stronex_pengguna</text>
+<text x="364" y="280" font-size="10.5" text-anchor="end" fill="#94a3b8">11 kolom</text>
+<text x="58" y="306" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="322" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="338" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#6d28d9">UQ</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">email</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(120)</tspan></text>
+<text x="58" y="354" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kata_sandi</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(255)</tspan></text>
+<text x="58" y="370" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">nama_lengkap</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="58" y="386" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">grup</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="58" y="402" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">tgl_wkt_edit</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<text x="58" y="418" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">status_user</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(11)</tspan></text>
+<text x="58" y="434" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">terakhir_login</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<rect x="46" y="488" width="330" height="90" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M46 518 H376" stroke="#94a3b8" stroke-width="1"/><rect x="46" y="488" width="330" height="30" rx="12" fill="#f1f5f9"/><rect x="46" y="510" width="330" height="8" fill="#f1f5f9"/>
+<text x="60" y="508" font-size="13.5" font-weight="700" fill="#0f172a">stronex_grup_pengguna</text>
+<text x="364" y="508" font-size="10.5" text-anchor="end" fill="#94a3b8">3 kolom</text>
+<text x="58" y="534" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="550" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="566" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">nama_grup</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<rect x="590" y="64" width="360" height="122" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M590 94 H950" stroke="#94a3b8" stroke-width="1"/><rect x="590" y="64" width="360" height="30" rx="12" fill="#f1f5f9"/><rect x="590" y="86" width="360" height="8" fill="#f1f5f9"/>
+<text x="604" y="84" font-size="11" font-weight="700" fill="#0f172a">stronex_pengguna_hak_akses</text>
+<text x="938" y="84" font-size="10.5" text-anchor="end" fill="#94a3b8">5 kolom</text>
+<text x="602" y="110" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="602" y="126" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="602" y="142" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_pengguna</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="602" y="158" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_hak</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="602" y="174" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">status</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(5)</tspan></text>
+<rect x="590" y="228" width="380" height="170" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M590 258 H970" stroke="#94a3b8" stroke-width="1"/><rect x="590" y="228" width="380" height="30" rx="12" fill="#f1f5f9"/><rect x="590" y="250" width="380" height="8" fill="#f1f5f9"/>
+<text x="604" y="248" font-size="11" font-weight="700" fill="#0f172a">stronex_grup_pengguna_hak_akses</text>
+<text x="958" y="248" font-size="10.5" text-anchor="end" fill="#94a3b8">8 kolom</text>
+<text x="602" y="274" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="602" y="290" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="602" y="306" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_grup</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="602" y="322" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">menu_code</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="602" y="338" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">tampil</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(5)</tspan></text>
+<text x="602" y="354" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">simpan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(5)</tspan></text>
+<text x="602" y="370" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">ubah</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(5)</tspan></text>
+<text x="602" y="386" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">hapus</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(5)</tspan></text>
+<rect x="590" y="440" width="330" height="90" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M590 470 H920" stroke="#94a3b8" stroke-width="1"/><rect x="590" y="440" width="330" height="30" rx="12" fill="#f1f5f9"/><rect x="590" y="462" width="330" height="8" fill="#f1f5f9"/>
+<text x="604" y="460" font-size="11" font-weight="700" fill="#0f172a">stronex_kategori_barang</text>
+<text x="908" y="460" font-size="10.5" text-anchor="end" fill="#94a3b8">3 kolom</text>
+<text x="602" y="486" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">kd_kategori_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="602" y="502" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="602" y="518" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kategori_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<rect x="590" y="572" width="330" height="90" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M590 602 H920" stroke="#94a3b8" stroke-width="1"/><rect x="590" y="572" width="330" height="30" rx="12" fill="#f1f5f9"/><rect x="590" y="594" width="330" height="8" fill="#f1f5f9"/>
+<text x="604" y="592" font-size="13.5" font-weight="700" fill="#0f172a">stronex_satuan</text>
+<text x="908" y="592" font-size="10.5" text-anchor="end" fill="#94a3b8">3 kolom</text>
+<text x="602" y="618" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">kd_satuan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="602" y="634" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="602" y="650" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">nama_satuan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(30)</tspan></text>
+<rect x="1120" y="64" width="360" height="202" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M1120 94 H1480" stroke="#94a3b8" stroke-width="1"/><rect x="1120" y="64" width="360" height="30" rx="12" fill="#f1f5f9"/><rect x="1120" y="86" width="360" height="8" fill="#f1f5f9"/>
+<text x="1134" y="84" font-size="13.5" font-weight="700" fill="#0f172a">stronex_barang</text>
+<text x="1468" y="84" font-size="10.5" text-anchor="end" fill="#94a3b8">13 kolom</text>
+<text x="1132" y="110" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1132" y="126" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1132" y="142" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(25)</tspan></text>
+<text x="1132" y="158" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">nama_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(150)</tspan></text>
+<text x="1132" y="174" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">foto_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(255)</tspan></text>
+<text x="1132" y="190" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">deskripsi_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(255)</tspan></text>
+<text x="1132" y="206" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">stok</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="1132" y="222" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_satuan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="1132" y="238" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">jenis_transaksi</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(7)</tspan></text>
+<text x="1132" y="254" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_kategori_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<rect x="1120" y="308" width="340" height="138" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M1120 338 H1460" stroke="#94a3b8" stroke-width="1"/><rect x="1120" y="308" width="340" height="30" rx="12" fill="#f1f5f9"/><rect x="1120" y="330" width="340" height="8" fill="#f1f5f9"/>
+<text x="1134" y="328" font-size="13.5" font-weight="700" fill="#0f172a">stronex_harga</text>
+<text x="1448" y="328" font-size="10.5" text-anchor="end" fill="#94a3b8">6 kolom</text>
+<text x="1132" y="354" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1132" y="370" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1132" y="386" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1132" y="402" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">harga_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="1132" y="418" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">potongan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="1132" y="434" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">harga_modal</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<rect x="1120" y="488" width="350" height="138" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M1120 518 H1470" stroke="#94a3b8" stroke-width="1"/><rect x="1120" y="488" width="350" height="30" rx="12" fill="#f1f5f9"/><rect x="1120" y="510" width="350" height="8" fill="#f1f5f9"/>
+<text x="1134" y="508" font-size="13.5" font-weight="700" fill="#0f172a">stronex_harga_temp</text>
+<text x="1458" y="508" font-size="10.5" text-anchor="end" fill="#94a3b8">8 kolom</text>
+<text x="1132" y="534" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">kd_harga_temp</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1132" y="550" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1132" y="566" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1132" y="582" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">harga_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="1132" y="598" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">harga_modal</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="1132" y="614" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">potongan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<rect x="1120" y="668" width="360" height="154" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M1120 698 H1480" stroke="#94a3b8" stroke-width="1"/><rect x="1120" y="668" width="360" height="30" rx="12" fill="#f1f5f9"/><rect x="1120" y="690" width="360" height="8" fill="#f1f5f9"/>
+<text x="1134" y="688" font-size="13.5" font-weight="700" fill="#0f172a">stronex_histori_harga</text>
+<text x="1468" y="688" font-size="10.5" text-anchor="end" fill="#94a3b8">7 kolom</text>
+<text x="1132" y="714" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">kd_histori_harga</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1132" y="730" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1132" y="746" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1132" y="762" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">tgl_penetappan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<text x="1132" y="778" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">harga_modal</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="1132" y="794" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">harga_jual</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="1132" y="810" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">disc</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text></svg></div><div class="hal terakhir"><h1>Halaman 3 — Domain POS: Transaksi, Stok &amp; Log Cetak</h1><p class="sub">Penjualan · Pembelian · Penyetokkan · Riwayat cetak struk/laporan</p><div class="legenda">
+<b>Legenda</b><br><span style="color:#9a3412;font-weight:700">PK</span> primary key · <span style="color:#1d4ed8;font-weight:700">FK</span> foreign key · <span style="color:#6d28d9;font-weight:700">UQ</span> unique<br>
+<span style="color:#1d4ed8;font-weight:700;">—— (biru)</span> FK asli InnoDB · <span style="color:#64748b;font-weight:600;">- - - (abu)</span> relasi logis (ditopang aplikasi, tanpa FK tabel)<br>
+Semua tabel POS (stronex_*) membawa kolom <b>id_toko</b> — pemiliknya saas_toko.
+</div><svg width="1587" height="1000" viewBox="0 0 1587 1000"><defs><marker id="panah" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0 L9 3.5 L0 7 Z" fill="#64748b"/></marker></defs>
+<path d="M211 382 C 211 401, 211 401, 211 420" stroke="#1d4ed8" fill="none" stroke-width="1.7" marker-end="url(#panah)"/><text x="221" y="401" font-size="9.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — transaksi beli supplier</text>
+<path d="M376 542 C 458.8 542, 477.2 134, 560 134" stroke="#64748b" fill="none" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#panah)"/><text x="469.84" y="292.2" font-size="9.5" fill="#64748b" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — rincian item beli</text>
+<path d="M376 134 C 458.8 134, 477.2 166, 560 166" stroke="#64748b" fill="none" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#panah)"/><text x="469.84" y="148.2" font-size="9.5" fill="#64748b" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — barang yang dibeli</text>
+<path d="M376 770 C 458.8 770, 477.2 394, 560 394" stroke="#64748b" fill="none" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#panah)"/><text x="469.84" y="539.4" font-size="9.5" fill="#64748b" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — barang dilepas</text>
+<path d="M376 134 C 458.8 134, 477.2 426, 560 426" stroke="#64748b" fill="none" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#panah)"/><text x="469.84" y="304.2" font-size="9.5" fill="#64748b" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — tambah stok</text>
+<path d="M1170 282 C 1170 301, 1170 301, 1170 320" stroke="#64748b" fill="none" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#panah)"/><text x="1180" y="301" font-size="9.5" fill="#64748b" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — rincian item jual</text>
+<path d="M376 134 C 670.3 134, 735.7 426, 1030 426" stroke="#64748b" fill="none" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#panah)"/><text x="709.54" y="304.2" font-size="9.5" fill="#64748b" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 : N — barang terjual</text>
+<rect x="46" y="64" width="330" height="122" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M46 94 H376" stroke="#94a3b8" stroke-width="1"/><rect x="46" y="64" width="330" height="30" rx="12" fill="#f1f5f9"/><rect x="46" y="86" width="330" height="8" fill="#f1f5f9"/>
+<text x="60" y="84" font-size="13.5" font-weight="700" fill="#0f172a">stronex_barang</text>
+<text x="364" y="84" font-size="10.5" text-anchor="end" fill="#94a3b8">5/13 kolom (ringkas)</text>
+<text x="58" y="110" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="126" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="142" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(25)</tspan></text>
+<text x="58" y="158" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">nama_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(150)</tspan></text>
+<text x="58" y="174" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">stok</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<rect x="46" y="228" width="330" height="154" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M46 258 H376" stroke="#94a3b8" stroke-width="1"/><rect x="46" y="228" width="330" height="30" rx="12" fill="#f1f5f9"/><rect x="46" y="250" width="330" height="8" fill="#f1f5f9"/>
+<text x="60" y="248" font-size="13.5" font-weight="700" fill="#0f172a">stronex_supplier</text>
+<text x="364" y="248" font-size="10.5" text-anchor="end" fill="#94a3b8">9 kolom</text>
+<text x="58" y="274" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="290" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="306" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_suplier</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="58" y="322" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">nama_suplier</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(150)</tspan></text>
+<text x="58" y="338" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">alamat_suplier</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(255)</tspan></text>
+<text x="58" y="354" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">no_telp_hp</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(14)</tspan></text>
+<text x="58" y="370" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">tgl_wkt_edit</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<rect x="46" y="424" width="330" height="218" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M46 454 H376" stroke="#94a3b8" stroke-width="1"/><rect x="46" y="424" width="330" height="30" rx="12" fill="#f1f5f9"/><rect x="46" y="446" width="330" height="8" fill="#f1f5f9"/>
+<text x="60" y="444" font-size="13.5" font-weight="700" fill="#0f172a">stronex_pembelian</text>
+<text x="364" y="444" font-size="10.5" text-anchor="end" fill="#94a3b8">11 kolom</text>
+<text x="58" y="470" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="486" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="502" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_tansaksi_beli</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="58" y="518" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">tgl_wkt_transaksi</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<text x="58" y="534" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">deskripsi</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(255)</tspan></text>
+<text x="58" y="550" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_suplier</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="566" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">username_transaksi</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="58" y="582" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">total_qty</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="58" y="598" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">sub_total</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="58" y="614" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">yang_dibayar</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="58" y="630" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kembalian</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<rect x="46" y="684" width="330" height="138" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M46 714 H376" stroke="#94a3b8" stroke-width="1"/><rect x="46" y="684" width="330" height="30" rx="12" fill="#f1f5f9"/><rect x="46" y="706" width="330" height="8" fill="#f1f5f9"/>
+<text x="60" y="704" font-size="13.5" font-weight="700" fill="#0f172a">stronex_penyetokkan</text>
+<text x="364" y="704" font-size="10.5" text-anchor="end" fill="#94a3b8">6 kolom</text>
+<text x="58" y="730" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="746" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="58" y="762" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_penyetokkan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="58" y="778" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">tgl_wkt_nyetok</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<text x="58" y="794" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">username_nyetok</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="58" y="810" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">total_inputan_nyetok</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<rect x="560" y="64" width="340" height="218" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M560 94 H900" stroke="#94a3b8" stroke-width="1"/><rect x="560" y="64" width="340" height="30" rx="12" fill="#f1f5f9"/><rect x="560" y="86" width="340" height="8" fill="#f1f5f9"/>
+<text x="574" y="84" font-size="11" font-weight="700" fill="#0f172a">stronex_pembelian_detail</text>
+<text x="888" y="84" font-size="10.5" text-anchor="end" fill="#94a3b8">13 kolom</text>
+<text x="572" y="110" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">kd_trans_beli_detail</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="572" y="126" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="572" y="142" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_pembelian</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="572" y="158" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_tansaksi_beli</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="572" y="174" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="572" y="190" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(25)</tspan></text>
+<text x="572" y="206" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">harga_beli</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="572" y="222" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">qty</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="572" y="238" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">disc</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="572" y="254" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">harga_disc</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="572" y="270" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">total_harga_beli</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<rect x="560" y="324" width="340" height="186" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M560 354 H900" stroke="#94a3b8" stroke-width="1"/><rect x="560" y="324" width="340" height="30" rx="12" fill="#f1f5f9"/><rect x="560" y="346" width="340" height="8" fill="#f1f5f9"/>
+<text x="574" y="344" font-size="11" font-weight="700" fill="#0f172a">stronex_penyetokkan_detail</text>
+<text x="888" y="344" font-size="10.5" text-anchor="end" fill="#94a3b8">11 kolom</text>
+<text x="572" y="370" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">kd_nyetok_detail</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="572" y="386" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="572" y="402" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_penyetokkan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="572" y="418" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_penyetokkan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="572" y="434" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="572" y="450" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(25)</tspan></text>
+<text x="572" y="466" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">qty</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="572" y="482" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">stok_tersisa</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="572" y="498" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">total_stok</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<rect x="1030" y="64" width="280" height="218" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M1030 94 H1310" stroke="#94a3b8" stroke-width="1"/><rect x="1030" y="64" width="280" height="30" rx="12" fill="#f1f5f9"/><rect x="1030" y="86" width="280" height="8" fill="#f1f5f9"/>
+<text x="1044" y="84" font-size="13.5" font-weight="700" fill="#0f172a">stronex_penjualan</text>
+<text x="1298" y="84" font-size="10.5" text-anchor="end" fill="#94a3b8">11 kolom</text>
+<text x="1042" y="110" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1042" y="126" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1042" y="142" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_tansaksi_jual</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(25)</tspan></text>
+<text x="1042" y="158" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">tgl_wkt_transaksi</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<text x="1042" y="174" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">deskripsi</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(255)</tspan></text>
+<text x="1042" y="190" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">username_transaksi</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="1042" y="206" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">total_qty</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="1042" y="222" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">sub_total</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="1042" y="238" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">yang_dibayar</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="1042" y="254" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kembalian</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="1042" y="270" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">jenis_pembayaran</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(20)</tspan></text>
+<rect x="1030" y="324" width="280" height="234" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M1030 354 H1310" stroke="#94a3b8" stroke-width="1"/><rect x="1030" y="324" width="280" height="30" rx="12" fill="#f1f5f9"/><rect x="1030" y="346" width="280" height="8" fill="#f1f5f9"/>
+<text x="1044" y="344" font-size="11" font-weight="700" fill="#0f172a">stronex_penjualan_detail</text>
+<text x="1298" y="344" font-size="10.5" text-anchor="end" fill="#94a3b8">14 kolom</text>
+<text x="1042" y="370" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">kd_trans_jual_detail</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1042" y="386" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1042" y="402" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_penjualan</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1042" y="418" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_tansaksi_jual</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(25)</tspan></text>
+<text x="1042" y="434" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">id_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1042" y="450" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_barang</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(25)</tspan></text>
+<text x="1042" y="466" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">harga_modal</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="1042" y="482" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">harga_jual</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="1042" y="498" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">qty</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="1042" y="514" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">disc</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">int</tspan></text>
+<text x="1042" y="530" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">harga_disc</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<text x="1042" y="546" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">total_harga_jual</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">decimal(14,2)</tspan></text>
+<rect x="1326" y="64" width="244" height="154" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M1326 94 H1570" stroke="#94a3b8" stroke-width="1"/><rect x="1326" y="64" width="244" height="30" rx="12" fill="#f1f5f9"/><rect x="1326" y="86" width="244" height="8" fill="#f1f5f9"/>
+<text x="1340" y="84" font-size="11" font-weight="700" fill="#0f172a">stronex_historiprint_pemasukan</text>
+<text x="1558" y="84" font-size="10.5" text-anchor="end" fill="#94a3b8">7 kolom</text>
+<text x="1338" y="110" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1338" y="126" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1338" y="142" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">tgl_wkt_print</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<text x="1338" y="158" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">username_print</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="1338" y="174" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_print_masuk</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(25)</tspan></text>
+<text x="1338" y="190" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">dari_tanggal</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">date</tspan></text>
+<text x="1338" y="206" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">sampai_tanggal</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">date</tspan></text>
+<rect x="1326" y="260" width="244" height="154" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M1326 290 H1570" stroke="#94a3b8" stroke-width="1"/><rect x="1326" y="260" width="244" height="30" rx="12" fill="#f1f5f9"/><rect x="1326" y="282" width="244" height="8" fill="#f1f5f9"/>
+<text x="1340" y="280" font-size="11" font-weight="700" fill="#0f172a">stronex_historiprint_pengeluaran</text>
+<text x="1558" y="280" font-size="10.5" text-anchor="end" fill="#94a3b8">7 kolom</text>
+<text x="1338" y="306" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1338" y="322" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1338" y="338" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">tgl_wkt_print</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<text x="1338" y="354" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">username_print</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="1338" y="370" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_print_keluar</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(25)</tspan></text>
+<text x="1338" y="386" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">dari_tanggal</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">date</tspan></text>
+<text x="1338" y="402" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">sampai_tanggal</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">date</tspan></text>
+<rect x="1326" y="456" width="244" height="122" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+<path d="M1326 486 H1570" stroke="#94a3b8" stroke-width="1"/><rect x="1326" y="456" width="244" height="30" rx="12" fill="#f1f5f9"/><rect x="1326" y="478" width="244" height="8" fill="#f1f5f9"/>
+<text x="1340" y="476" font-size="11" font-weight="700" fill="#0f172a">stronex_historiprint_gantishift</text>
+<text x="1558" y="476" font-size="10.5" text-anchor="end" fill="#94a3b8">5 kolom</text>
+<text x="1338" y="502" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#9a3412">PK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="700">id</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1338" y="518" font-family="monospace"><tspan font-size="8" font-weight="800" fill="#1d4ed8">FK</tspan><tspan> </tspan><tspan font-size="10.5" fill="#334155" font-weight="400">id_toko</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">bigint</tspan></text>
+<text x="1338" y="534" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">tgl_wkt_print</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">datetime</tspan></text>
+<text x="1338" y="550" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">username_print</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(50)</tspan></text>
+<text x="1338" y="566" font-family="monospace"><tspan font-size="10.5" fill="#334155" font-weight="400">kd_print_ganti_shift</tspan><tspan font-size="9.5" fill="#94a3b8" dx="4">varchar(25)</tspan></text></svg></div></body></html>

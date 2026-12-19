@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Build
+.next/
+out/
+*.tsbuildinfo
+
+# Environment & secret (template aman: .env.example)
+.env
+.env.local
+.env*.local
+.env.development
+.env.production
+
+# File upload user (di luar public, tidak ikut repo)
+upload_data/
+
+# Artefak Go & binary lokal
+*.exe
+backend_go/server.exe
+
+# Dump database berisi data pelanggan/hash — jangan pernah di-commit
+db/*.sql
+*.sql.gz
+
+# Runtime skrip run-system (pid + log)
+.run/
+
+# Hasil scan Strix (metadata + temuan, jangan ikut repo)
+strix_runs/
+
+# Generated Next.js
+next-env.d.ts
+
+# Folder tooling lokal (AI assistants & skills)
+.opencode/
+.codex/
+.agents/
+.kilocode/
+.kiro/
+.github/
+backend_go/cleanup.exe
+backend_go/query.exe
