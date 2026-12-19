@@ -8,6 +8,7 @@ import GlassModal from "@/components/ui/GlassModal";
 import QrCode from "@/components/ui/QrCode";
 import { toastError, toastSuccess } from "@/components/ui/swal";
 import { rupiah } from "@/lib/types/transaksi";
+import { formatWib, TZ } from "@/lib/format";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
 
 interface GantiShiftCardProps {
@@ -38,7 +39,7 @@ export default function GantiShiftCard({ kasir, namaToko }: GantiShiftCardProps)
       );
       const total: number = jsonLap.data.ringkasan.harian;
       // Catat histori ganti shift
-      const json = await ambilJson<ApiSukses<{ kode: string }>>(
+      const json = await ambilJson<ApiSukses<{ kode: string; tgl?: string }>>(
         "/api/laporan/histori-print",
         {
           method: "POST",
@@ -47,10 +48,14 @@ export default function GantiShiftCard({ kasir, namaToko }: GantiShiftCardProps)
         },
         "Gagal mencatat ganti shift"
       );
-      return { kode: json.data.kode, total };
+      return { kode: json.data.kode, total, tgl: json.data.tgl };
     },
     onSuccess: (h) => {
-      setData({ kode: h.kode, total: h.total, tgl: moment.tz("Asia/Jakarta").format("DD/MM/YYYY HH:mm") });
+      setData({
+        kode: h.kode,
+        total: h.total,
+        tgl: h.tgl ?? moment.tz(TZ).toISOString(),
+      });
       setOpen(true);
       void qc.invalidateQueries({ queryKey: ["laporan"] });
     },
@@ -74,7 +79,7 @@ export default function GantiShiftCard({ kasir, namaToko }: GantiShiftCardProps)
                 <p className="my-2 border-t border-dashed border-black/40" />
               </div>
               <p>No : {data.kode}</p>
-              <p>Tgl : {data.tgl}</p>
+              <p>Tgl : {formatWib(data.tgl)}</p>
               <p>Kasir : {kasir}</p>
               <p className="my-2 border-t border-dashed border-black/40" />
               <div className="flex justify-between font-bold">

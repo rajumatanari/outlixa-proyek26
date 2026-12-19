@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import DataTable from "@/components/ui/DataTable";
+import { tanggalWib } from "@/lib/format";
 
 interface InvoiceRow {
   id: number;
@@ -65,7 +66,7 @@ export default function TokoInvoiceTable({ idToko }: { idToko: number }) {
         header: "Jatuh Tempo",
         cell: (c) => (
           <span className="font-data text-xs">
-            {c.getValue<string | null>() ? new Date(c.getValue<string>()).toLocaleDateString("id-ID") : "-"}
+            {tanggalWib(c.getValue<string | null>())}
           </span>
         ),
       },

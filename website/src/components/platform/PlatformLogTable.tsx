@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { formatWib, tanggalWib } from "@/lib/format";
 import type { ColumnDef } from "@tanstack/react-table";
 import DataTable from "@/components/ui/DataTable";
 
@@ -33,6 +34,8 @@ const LABEL_AKSI: Record<string, string> = {
   ADMIN_PLATFORM_TAMBAH: "Akun pengelola ditambahkan",
   ADMIN_PLATFORM_UBAH: "Akun pengelola diubah",
   ADMIN_PLATFORM_HAPUS: "Akun pengelola dihapus",
+  LOGIN_TOKO: "Login pengguna toko",
+  LOGIN_PENGELOLA: "Login pengelola",
 };
 
 function labelAksi(aksi: string): string {
@@ -40,13 +43,6 @@ function labelAksi(aksi: string): string {
   if (label) return label;
   if (aksi.startsWith("TOKO_")) return "Status toko diubah";
   return aksi.split("_").join(" ");
-}
-
-/** "2026-10-05" -> "5 Okt 2026" */
-function humanDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 }
 
 function rupiah(n: number): string {
@@ -75,7 +71,7 @@ function kalimatDetail(aksi: string, d: Detail): string {
       const inv = s("invoice") ?? "-";
       const tgl = s("perpanjangSampai");
       return (
-        `Pembayaran ${inv} disetujui — langganan diperpanjang` + (tgl ? ` sampai ${humanDate(tgl)}.` : ".")
+        `Pembayaran ${inv} disetujui — langganan diperpanjang` + (tgl ? ` sampai ${tanggalWib(tgl)}.` : ".")
       );
     }
     case "INVOICE_TOLAK": {
@@ -128,6 +124,22 @@ function kalimatDetail(aksi: string, d: Detail): string {
     }
     case "ADMIN_PLATFORM_HAPUS":
       return `Akun pengelola "${s("nama") ?? s("email") ?? "-"}" (${s("email") ?? "-"}) dihapus.`;
+    case "LOGIN_TOKO": {
+      const nama = s("namaPengguna") ?? s("email") ?? "-";
+      const email = s("email");
+      return (
+        `Pengguna "${nama}"${email ? ` (${email})` : ""} login — ` +
+        `IP ${s("ip") ?? "-"}, ${s("negara") ?? "-"}, ISP ${s("isp") ?? "-"}, perangkat ${s("device") ?? "-"}.`
+      );
+    }
+    case "LOGIN_PENGELOLA": {
+      const nama = s("nama") ?? s("email") ?? "-";
+      const email = s("email");
+      return (
+        `Akun pengelola "${nama}"${email ? ` (${email})` : ""} login — ` +
+        `IP ${s("ip") ?? "-"}, ${s("negara") ?? "-"}, ISP ${s("isp") ?? "-"}, perangkat ${s("device") ?? "-"}.`
+      );
+    }
     case "TOKO_PROFIL_UBAH": {
       const kolom = Array.isArray(d["kolom"]) ? (d["kolom"] as string[]) : [];
       const namaKolom: Record<string, string> = {
@@ -173,7 +185,7 @@ function PlatformLogTable({ params }: { params?: Record<string, string | undefin
         header: "Waktu",
         cell: (c) => (
           <span className="whitespace-nowrap font-data text-xs">
-            {c.getValue<string>() ? new Date(c.getValue<string>()).toLocaleString("id-ID") : "-"}
+            {c.getValue<string>() ? formatWib(c.getValue<string>()) : "-"}
           </span>
         ),
       },

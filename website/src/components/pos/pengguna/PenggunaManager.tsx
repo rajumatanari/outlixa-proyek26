@@ -12,6 +12,7 @@ import GlassModal from "@/components/ui/GlassModal";
 import { SelectInput, TextInput, PasswordInput } from "@/components/ui/form/Inputs";
 import { toastError, toastSuccess, confirmHapus } from "@/components/ui/swal";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
+import { formatWib } from "@/lib/format";
 
 interface PenggunaRow {
   id: number;
@@ -21,6 +22,10 @@ interface PenggunaRow {
   grup: string;
   statusUser: string;
   terakhirLogin: string | null;
+  ipLogin: string | null;
+  negaraLogin: string | null;
+  ispLogin: string | null;
+  deviceLogin: string | null;
   /** true = akun induk (owner toko) — tidak boleh dihapus dari halaman toko. */
   induk?: boolean;
 }
@@ -251,10 +256,17 @@ export default function PenggunaManager({ bolehSimpan, bolehUbah, bolehHapus, sa
       header: "Login Terakhir",
       cell: (c) => {
         const v = c.getValue<string>();
+        const p = c.row.original;
         return (
-          <span className="text-xs text-ink-faint">
-            {v ? new Date(v).toLocaleString("id-ID") : "belum pernah"}
-          </span>
+          <div className="text-xs text-ink-faint">
+            <div>{v ? formatWib(v) : "belum pernah"}</div>
+            {(p.ipLogin || p.negaraLogin || p.ispLogin || p.deviceLogin) && (
+              <div className="mt-1 text-[11px] leading-relaxed">
+                {[p.ipLogin, p.negaraLogin, p.ispLogin].filter(Boolean).join(" · ")}
+                {p.deviceLogin && <div>{p.deviceLogin}</div>}
+              </div>
+            )}
+          </div>
         );
       },
     },

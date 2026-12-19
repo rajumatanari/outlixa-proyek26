@@ -145,6 +145,11 @@ export const saasAdminPlatform = mysqlTable(
     kataSandi: varchar("kata_sandi", { length: 255 }).notNull(),
     statusAktif: boolean("status_aktif").notNull().default(true),
     dibuatPada: datetime("dibuat_pada").notNull(),
+    terakhirLogin: datetime("terakhir_login"),
+    ipLogin: varchar("ip_login", { length: 45 }),
+    negaraLogin: varchar("negara_login", { length: 100 }),
+    ispLogin: varchar("isp_login", { length: 150 }),
+    deviceLogin: varchar("device_login", { length: 120 }),
   },
   (t) => [uniqueIndex("uq_admin_platform_email").on(t.email)],
 );
@@ -205,6 +210,10 @@ export const stronexPengguna = mysqlTable(
       .notNull()
       .default("Aktif"),
     terakhirLogin: datetime("terakhir_login"),
+    ipLogin: varchar("ip_login", { length: 45 }),
+    negaraLogin: varchar("negara_login", { length: 100 }),
+    ispLogin: varchar("isp_login", { length: 150 }),
+    deviceLogin: varchar("device_login", { length: 120 }),
   },
   (t) => [
     uniqueIndex("uq_pengguna_email").on(t.email),

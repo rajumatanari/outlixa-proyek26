@@ -1,6 +1,7 @@
 "use client";
 
 import QrCode from "@/components/ui/QrCode";
+import { formatWib, tanggalWib } from "@/lib/format";
 import { rupiah } from "@/lib/types/transaksi";
 
 export interface DataCetakLaporan {
@@ -46,14 +47,14 @@ export default function CetakLaporan({ data }: { data: DataCetakLaporan }) {
       <div className="mt-4 text-center">
         <h2 className="text-base font-bold uppercase underline">Laporan {data.jenisLabel}</h2>
         <p className="text-xs">
-          Periode: {data.dari} s/d {data.sampai}
+          Periode: {tanggalWib(data.dari)} s/d {tanggalWib(data.sampai)}
         </p>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
         <p>
           No. Print : <b>{data.kodePrint}</b>
         </p>
-        <p>Dicetak : {data.dibuatPada}</p>
+        <p>Dicetak : {formatWib(data.dibuatPada)}</p>
         <p>Oleh : {data.dicetakOleh}</p>
         <p>Jumlah Transaksi : {data.jumlahTrx}</p>
       </div>
@@ -76,7 +77,7 @@ export default function CetakLaporan({ data }: { data: DataCetakLaporan }) {
           {data.baris.map((b, i) => (
             <tr key={`${b.kode}-${i}`}>
               <td className="border border-gray-400 px-2 py-1">{i + 1}</td>
-              <td className="border border-gray-400 px-2 py-1 whitespace-nowrap">{b.tgl}</td>
+              <td className="border border-gray-400 px-2 py-1 whitespace-nowrap">{tanggalWib(b.tgl)}</td>
               <td className="border border-gray-400 px-2 py-1 font-mono">{b.kode}</td>
               <td className="border border-gray-400 px-2 py-1">{b.pihak}</td>
               <td className="border border-gray-400 px-2 py-1 text-center">{b.qty}</td>

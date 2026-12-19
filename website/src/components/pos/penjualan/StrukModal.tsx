@@ -2,6 +2,7 @@
 
 import GlassButton from "@/components/ui/GlassButton";
 import GlassModal from "@/components/ui/GlassModal";
+import { formatWib } from "@/lib/format";
 import { rupiah } from "@/lib/types/transaksi";
 
 export interface DataStruk {
@@ -39,7 +40,7 @@ export default function StrukModal({ open, onClose, data }: StrukModalProps) {
             <p className="border-t border-dashed border-black/40 my-2" />
           </div>
           <p>No : {data.kode}</p>
-          <p>Tgl: {data.tanggal}</p>
+          <p>Tgl: {formatWib(data.tanggal)}</p>
           <p>Kasir: {data.kasir}</p>
           <p>Bayar: {data.metode}</p>
           <p className="border-b border-dashed border-black/40 my-2" />

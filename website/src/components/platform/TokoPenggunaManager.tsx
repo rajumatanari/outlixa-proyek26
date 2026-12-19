@@ -11,6 +11,7 @@ import GlassModal from "@/components/ui/GlassModal";
 import { SelectInput, TextInput, PasswordInput } from "@/components/ui/form/Inputs";
 import { toastError, toastSuccess, confirmAksi, confirmHapus } from "@/components/ui/swal";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
+import { formatWib } from "@/lib/format";
 
 export interface TokoPenggunaRow {
   id: number;
@@ -20,6 +21,10 @@ export interface TokoPenggunaRow {
   grup: string;
   statusUser: string;
   terakhirLogin: string | null;
+  ipLogin: string | null;
+  negaraLogin: string | null;
+  ispLogin: string | null;
+  deviceLogin: string | null;
   /** true = akun induk (pemilik toko) — boleh dihapus oleh platform, tapi dengan konfirmasi ekstra. */
   induk: boolean;
 }
@@ -280,10 +285,16 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
                       </span>
                     )}
                   </td>
-                  <td className="py-2 pr-3 font-data text-xs">
-                    {u.terakhirLogin
-                      ? new Date(u.terakhirLogin).toLocaleString("id-ID")
-                      : "Belum pernah login"}
+                  <td className="py-2 pr-3 text-xs">
+                    <div className="font-data">
+                      {u.terakhirLogin ? formatWib(u.terakhirLogin) : "Belum pernah login"}
+                    </div>
+                    {(u.ipLogin || u.negaraLogin || u.ispLogin || u.deviceLogin) && (
+                      <div className="mt-1 text-[11px] leading-relaxed text-ink-faint">
+                        {[u.ipLogin, u.negaraLogin, u.ispLogin].filter(Boolean).join(" · ")}
+                        {u.deviceLogin && <div>{u.deviceLogin}</div>}
+                      </div>
+                    )}
                   </td>
                   <td className="py-2 text-right">
                     <div className="flex flex-wrap justify-end gap-1.5">

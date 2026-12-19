@@ -99,12 +99,17 @@ func (SaasRekening) TableName() string { return "saas_rekening" }
 
 // AdminPlatform: akun superadmin (login).
 type AdminPlatform struct {
-	ID          int64       `gorm:"column:id;primaryKey"`
-	Nama        string      `gorm:"column:nama"`
-	Email       string      `gorm:"column:email"`
-	KataSandi   string      `gorm:"column:kata_sandi"`
-	StatusAktif bool        `gorm:"column:status_aktif"`
-	DibuatPada  timeutil.DT `gorm:"column:dibuat_pada"`
+	ID            int64       `gorm:"column:id;primaryKey"`
+	Nama          string      `gorm:"column:nama"`
+	Email         string      `gorm:"column:email"`
+	KataSandi     string      `gorm:"column:kata_sandi"`
+	StatusAktif   bool        `gorm:"column:status_aktif"`
+	DibuatPada    timeutil.DT `gorm:"column:dibuat_pada"`
+	TerakhirLogin timeutil.DT `gorm:"column:terakhir_login" json:"terakhirLogin"`
+	IPLogin       *string     `gorm:"column:ip_login" json:"ipLogin"`
+	NegaraLogin   *string     `gorm:"column:negara_login" json:"negaraLogin"`
+	ISPLogin      *string     `gorm:"column:isp_login" json:"ispLogin"`
+	DeviceLogin   *string     `gorm:"column:device_login" json:"deviceLogin"`
 }
 
 func (AdminPlatform) TableName() string { return "saas_admin_platform" }
@@ -147,6 +152,10 @@ type Pengguna struct {
 	TglWktEdit    timeutil.DT `gorm:"column:tgl_wkt_edit" json:"tglWktEdit"`
 	StatusUser    string      `gorm:"column:status_user" json:"statusUser"`
 	TerakhirLogin timeutil.DT `gorm:"column:terakhir_login" json:"terakhirLogin"`
+	IPLogin       *string     `gorm:"column:ip_login" json:"ipLogin"`
+	NegaraLogin   *string     `gorm:"column:negara_login" json:"negaraLogin"`
+	ISPLogin      *string     `gorm:"column:isp_login" json:"ispLogin"`
+	DeviceLogin   *string     `gorm:"column:device_login" json:"deviceLogin"`
 }
 
 func (Pengguna) TableName() string { return "stronex_pengguna" }

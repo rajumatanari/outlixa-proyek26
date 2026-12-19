@@ -5,6 +5,7 @@ import TokoProfilEditor from "@/components/platform/TokoProfilEditor";
 import TokoInvoiceTable from "@/components/platform/TokoInvoiceTable";
 import TokoPenggunaManager, { type TokoPenggunaRow } from "@/components/platform/TokoPenggunaManager";
 import { PlatformLogTable } from "@/components/platform/PlatformLogTable";
+import { tanggalWib } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Detail Toko" };
@@ -53,13 +54,6 @@ const LABEL_LANGGANAN: Record<string, string> = {
   JATUH_TEMPO: "Jatuh Tempo",
   EXPIRED: "Kedaluwarsa",
 };
-
-function formatTanggal(iso: string | null | undefined): string {
-  if (!iso) return "-";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-}
 
 function formatRupiah(nilai: string | number | null | undefined): string {
   if (nilai === null || nilai === undefined) return "-";
@@ -148,11 +142,11 @@ export default async function TokoDetailPage({ params }: { params: Promise<{ id:
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div>
               <p className={label}>Terdaftar Sejak</p>
-              <p className={nilai}>{formatTanggal(toko.dibuatPada)}</p>
+              <p className={nilai}>{tanggalWib(toko.dibuatPada)}</p>
             </div>
             <div>
               <p className={label}>Uji Coba Berakhir</p>
-              <p className={nilai}>{formatTanggal(toko.trialSampai)}</p>
+              <p className={nilai}>{tanggalWib(toko.trialSampai)}</p>
             </div>
           </div>
         </div>
@@ -174,7 +168,7 @@ export default async function TokoDetailPage({ params }: { params: Promise<{ id:
               </div>
               <div>
                 <p className={label}>Berlaku Sampai</p>
-                <p className={nilai}>{formatTanggal(langganan.tglBerakhir)}</p>
+                <p className={nilai}>{tanggalWib(langganan.tglBerakhir)}</p>
               </div>
             </div>
           ) : (

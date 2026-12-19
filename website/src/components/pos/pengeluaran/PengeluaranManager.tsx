@@ -7,16 +7,11 @@ import DataTable from "@/components/ui/DataTable";
 import GlassButton from "@/components/ui/GlassButton";
 import { toastError, toastSuccess, confirmHapus } from "@/components/ui/swal";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
+import { tanggalWib } from "@/lib/format";
 import { rupiah } from "@/lib/types/transaksi";
 import { labelKategoriPengeluaran, type PengeluaranRow } from "@/lib/types/keuangan";
 import type { IzinFlags } from "@/lib/types/master";
 import PengeluaranFormModal, { type PengeluaranFormInput } from "./PengeluaranFormModal";
-
-function tanggalIndo(s: string): string {
-  const d = new Date(`${s}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return s;
-  return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-}
 
 export default function PengeluaranManager({ bolehSimpan, bolehUbah, bolehHapus }: IzinFlags) {
   const qc = useQueryClient();
@@ -76,7 +71,7 @@ export default function PengeluaranManager({ bolehSimpan, bolehUbah, bolehHapus 
     {
       accessorKey: "tanggal",
       header: "Tanggal",
-      cell: (c) => <span className="whitespace-nowrap">{tanggalIndo(c.getValue<string>())}</span>,
+      cell: (c) => <span className="whitespace-nowrap">{tanggalWib(c.getValue<string>())}</span>,
     },
     {
       accessorKey: "kategori",

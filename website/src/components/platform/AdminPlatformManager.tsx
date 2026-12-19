@@ -6,9 +6,10 @@ import type { ColumnDef } from "@tanstack/react-table";
 import DataTable from "@/components/ui/DataTable";
 import GlassButton from "@/components/ui/GlassButton";
 import GlassModal from "@/components/ui/GlassModal";
-import { PasswordInput, SelectInput, TextInput } from "@/components/ui/form/Inputs";
+import { PasswordInput, TextInput } from "@/components/ui/form/Inputs";
 import { confirmAksi, confirmHapus, toastError, toastSuccess } from "@/components/ui/swal";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
+import { formatWib, tanggalWib } from "@/lib/format";
 
 interface AdminRow {
   id: number;
@@ -16,6 +17,11 @@ interface AdminRow {
   email: string;
   statusAktif: boolean;
   dibuatPada: string | null;
+  terakhirLogin: string | null;
+  ipLogin: string | null;
+  negaraLogin: string | null;
+  ispLogin: string | null;
+  deviceLogin: string | null;
 }
 
 interface FormAdmin {
@@ -28,6 +34,8 @@ interface FormAdmin {
 }
 
 type Galat = Partial<Record<"nama" | "email" | "kataSandi" | "ulangi", string>>;
+type ModeAdmin = "tutup" | "tambah" | "ubah" | "sandi";
+type ModeSimpan = Exclude<ModeAdmin, "tutup">;
 
 const FORM_KOSONG: FormAdmin = {
   id: 0,
@@ -38,7 +46,18 @@ const FORM_KOSONG: FormAdmin = {
   ulangi: "",
 };
 
-function validasiForm(f: FormAdmin, buat: boolean): Galat {
+function formDariRow(r: AdminRow): FormAdmin {
+  return {
+    id: r.id,
+    nama: r.nama,
+    email: r.email,
+    statusAktif: r.statusAktif,
+    kataSandi: "",
+    ulangi: "",
+  };
+}
+
+function validasiData(f: FormAdmin): Galat {
   const g: Galat = {};
   const nama = f.nama.trim();
   if (nama.length < 3) g.nama = "Nama minimal 3 karakter";
@@ -46,29 +65,27 @@ function validasiForm(f: FormAdmin, buat: boolean): Galat {
   const email = f.email.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) g.email = "Format email tidak valid";
   else if (email.length > 120) g.email = "Email maksimal 120 karakter";
-  if (buat || f.kataSandi !== "" || f.ulangi !== "") {
-    if (f.kataSandi.length < 8) g.kataSandi = "Password minimal 8 karakter";
-    else if (f.kataSandi.length > 72) g.kataSandi = "Password maksimal 72 karakter";
-    if (f.ulangi !== f.kataSandi) g.ulangi = "Ulangi password tidak sama";
-  }
   return g;
 }
 
-function formatTanggal(iso: string | null): string {
-  if (!iso) return "-";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+function validasiSandi(f: FormAdmin): Galat {
+  const g: Galat = {};
+  if (f.kataSandi.length < 8) g.kataSandi = "Password minimal 8 karakter";
+  else if (f.kataSandi.length > 72) g.kataSandi = "Password maksimal 72 karakter";
+  if (f.ulangi !== f.kataSandi) g.ulangi = "Ulangi password tidak sama";
+  return g;
 }
 
 /** Kelola akun yang bisa masuk ke panel pengelola platform. */
 export default function AdminPlatformManager({ idSaya }: { idSaya: number }) {
   const qc = useQueryClient();
-  const [mode, setMode] = useState<"tutup" | "tambah" | "ubah">("tutup");
+  const [mode, setMode] = useState<ModeAdmin>("tutup");
   const [form, setForm] = useState<FormAdmin>(FORM_KOSONG);
   const [galat, setGalat] = useState<Galat>({});
   const buat = mode === "tambah";
+  const ubahSandi = mode === "sandi";
   const ubahDiri = mode === "ubah" && form.id === idSaya;
+  const sandiDiri = ubahSandi && form.id === idSaya;
 
   function ubahField<K extends keyof FormAdmin>(k: K, v: FormAdmin[K]) {
     setForm((f) => ({ ...f, [k]: v }));
@@ -82,52 +99,62 @@ export default function AdminPlatformManager({ idSaya }: { idSaya: number }) {
   }
 
   function bukaUbah(r: AdminRow) {
-    setForm({
-      id: r.id,
-      nama: r.nama,
-      email: r.email,
-      statusAktif: r.statusAktif,
-      kataSandi: "",
-      ulangi: "",
-    });
+    setForm(formDariRow(r));
     setGalat({});
     setMode("ubah");
   }
 
+  function bukaUbahSandi(r: AdminRow) {
+    setForm(formDariRow(r));
+    setGalat({});
+    setMode("sandi");
+  }
+
   const simpanMutasi = useMutation({
-    mutationFn: async ({ nilai, baru }: { nilai: FormAdmin; baru: boolean }) => {
-      const body = baru
-        ? {
-            nama: nilai.nama.trim(),
-            email: nilai.email.trim(),
-            kataSandi: nilai.kataSandi,
-          }
-        : {
-            id: nilai.id,
-            nama: nilai.nama.trim(),
-            email: nilai.email.trim(),
-            statusAktif: nilai.id === idSaya ? true : nilai.statusAktif,
-            kataSandi: nilai.kataSandi,
-          };
+    mutationFn: async ({ nilai, mode: modeSimpan }: { nilai: FormAdmin; mode: ModeSimpan }) => {
+      const body =
+        modeSimpan === "tambah"
+          ? {
+              nama: nilai.nama.trim(),
+              email: nilai.email.trim(),
+              kataSandi: nilai.kataSandi,
+            }
+          : {
+              id: nilai.id,
+              nama: nilai.nama.trim(),
+              email: nilai.email.trim(),
+              statusAktif: nilai.id === idSaya ? true : nilai.statusAktif,
+              kataSandi: modeSimpan === "sandi" ? nilai.kataSandi : "",
+            };
       const res = await ambilJson<ApiSukses<unknown> & { relogin?: boolean }>(
         "/api/platform/admin",
         {
-          method: baru ? "POST" : "PATCH",
+          method: modeSimpan === "tambah" ? "POST" : "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         },
-        baru ? "Gagal menambah akun pengelola" : "Gagal menyimpan akun pengelola"
+        modeSimpan === "tambah"
+          ? "Gagal menambah akun pengelola"
+          : modeSimpan === "sandi"
+            ? "Gagal mengubah password akun pengelola"
+            : "Gagal menyimpan akun pengelola"
       );
-      return { res, baru };
+      return { res, modeSimpan };
     },
-    onSuccess: async ({ res, baru }) => {
+    onSuccess: async ({ res, modeSimpan }) => {
       if (res.relogin) {
         toastSuccess("Password diperbarui. Silakan login kembali.");
         await fetch("/api/auth/logout", { method: "POST" });
         window.location.href = "/masuk-pengelola";
         return;
       }
-      toastSuccess(baru ? "Akun pengelola ditambahkan" : "Akun pengelola diperbarui");
+      toastSuccess(
+        modeSimpan === "tambah"
+          ? "Akun pengelola ditambahkan"
+          : modeSimpan === "sandi"
+            ? "Password akun pengelola diperbarui"
+            : "Akun pengelola diperbarui"
+      );
       setMode("tutup");
       void qc.invalidateQueries({ queryKey: ["platform-admin"] });
     },
@@ -174,10 +201,14 @@ export default function AdminPlatformManager({ idSaya }: { idSaya: number }) {
 
   async function simpan(e: FormEvent) {
     e.preventDefault();
-    const g = validasiForm(form, buat);
+    const g: Galat = {
+      ...(ubahSandi ? {} : validasiData(form)),
+      ...(buat || ubahSandi ? validasiSandi(form) : {}),
+    };
     setGalat(g);
     if (Object.keys(g).length > 0) return;
-    if (ubahDiri && form.kataSandi !== "") {
+    if (mode === "tutup") return;
+    if (sandiDiri) {
       const ok = await confirmAksi(
         "Ganti password akun Anda?",
         "Sesi saat ini akan berakhir dan Anda perlu login ulang.",
@@ -185,7 +216,7 @@ export default function AdminPlatformManager({ idSaya }: { idSaya: number }) {
       );
       if (!ok) return;
     }
-    simpanMutasi.mutate({ nilai: form, baru: buat });
+    simpanMutasi.mutate({ nilai: form, mode });
   }
 
   async function toggleStatus(r: AdminRow) {
@@ -250,7 +281,27 @@ export default function AdminPlatformManager({ idSaya }: { idSaya: number }) {
     {
       accessorKey: "dibuatPada",
       header: "Dibuat",
-      cell: (c) => <span className="font-data text-xs">{formatTanggal(c.getValue<string | null>())}</span>,
+      cell: (c) => <span className="font-data text-xs">{tanggalWib(c.getValue<string | null>())}</span>,
+    },
+    {
+      accessorKey: "terakhirLogin",
+      header: "Login Terakhir",
+      cell: (c) => {
+        const r = c.row.original;
+        return (
+          <div className="text-xs">
+            <div className="font-data">
+              {r.terakhirLogin ? formatWib(r.terakhirLogin) : "Belum pernah login"}
+            </div>
+            {(r.ipLogin || r.negaraLogin || r.ispLogin || r.deviceLogin) && (
+              <div className="mt-1 text-[11px] leading-relaxed text-ink-faint">
+                {[r.ipLogin, r.negaraLogin, r.ispLogin].filter(Boolean).join(" · ")}
+                {r.deviceLogin && <div>{r.deviceLogin}</div>}
+              </div>
+            )}
+          </div>
+        );
+      },
     },
     {
       id: "aksi",
@@ -264,11 +315,20 @@ export default function AdminPlatformManager({ idSaya }: { idSaya: number }) {
             <button
               type="button"
               onClick={() => bukaUbah(r)}
-              title={diri ? "Ubah data / ganti password akun sendiri" : "Ubah data / reset password"}
+              title={diri ? "Ubah data akun sendiri" : "Ubah data akun pengelola"}
               className="cursor-pointer rounded-[10px] border border-pv-ink/30 px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:bg-pv-lime/40 dark:border-line-dark dark:hover:bg-pv-lime/15"
             >
               <i className="fa-solid fa-pen mr-1" aria-hidden="true" />
-              Ubah
+              Ubah Data
+            </button>
+            <button
+              type="button"
+              onClick={() => bukaUbahSandi(r)}
+              title={diri ? "Ubah password akun sendiri" : "Ubah password akun pengelola"}
+              className="cursor-pointer rounded-[10px] border border-pv-ink/30 px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:bg-pv-lime/40 dark:border-line-dark dark:hover:bg-pv-lime/15"
+            >
+              <i className="fa-solid fa-key mr-1" aria-hidden="true" />
+              Ubah Password
             </button>
             <button
               type="button"
@@ -346,64 +406,68 @@ export default function AdminPlatformManager({ idSaya }: { idSaya: number }) {
       <GlassModal
         open={mode !== "tutup"}
         onClose={() => setMode("tutup")}
-        title={buat ? "Tambah Akun Pengelola" : "Ubah Akun Pengelola"}
+        title={
+          buat ? "Tambah Akun Pengelola" : ubahSandi ? "Ubah Password Pengelola" : "Ubah Data Pengelola"
+        }
       >
         <form onSubmit={simpan} className="space-y-4" noValidate>
-          <TextInput
-            id="ap-nama"
-            label="Nama"
-            placeholder="Contoh: Budi Santoso"
-            value={form.nama}
-            onChange={(e) => ubahField("nama", e.target.value)}
-            error={galat.nama}
-          />
-          <TextInput
-            id="ap-email"
-            type="email"
-            label="Email (untuk login)"
-            placeholder="admin@stronex.test"
-            autoComplete="email"
-            value={form.email}
-            onChange={(e) => ubahField("email", e.target.value)}
-            error={galat.email}
-          />
-          {!buat && (
-            <SelectInput
-              id="ap-status"
-              label="Status"
-              disabled={ubahDiri}
-              value={form.statusAktif ? "Aktif" : "Nonaktif"}
-              onChange={(e) => ubahField("statusAktif", e.target.value === "Aktif")}
-              options={[
-                { value: "Aktif", label: "Aktif" },
-                { value: "Nonaktif", label: "Nonaktif (tidak bisa login)" },
-              ]}
-            />
+          {ubahSandi ? (
+            <p className="text-sm text-ink-soft dark:text-ink-faint">
+              Akun: <strong className="text-ink dark:text-slate-100">{form.nama}</strong>{" "}
+              <span className="font-data text-xs">({form.email})</span>
+            </p>
+          ) : (
+            <>
+              <TextInput
+                id="ap-nama"
+                label="Nama"
+                placeholder="Contoh: Budi Santoso"
+                value={form.nama}
+                onChange={(e) => ubahField("nama", e.target.value)}
+                error={galat.nama}
+              />
+              <TextInput
+                id="ap-email"
+                type="email"
+                label="Email (untuk login)"
+                placeholder="admin@stronex.test"
+                autoComplete="email"
+                value={form.email}
+                onChange={(e) => ubahField("email", e.target.value)}
+                error={galat.email}
+              />
+            </>
           )}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <PasswordInput
-              id="ap-sandi"
-              label={buat ? "Password" : "Password baru (opsional)"}
-              placeholder={buat ? "Min. 8 karakter" : "Kosongkan bila tidak diubah"}
-              autoComplete="new-password"
-              value={form.kataSandi}
-              onChange={(e) => ubahField("kataSandi", e.target.value)}
-              error={galat.kataSandi}
-            />
-            <PasswordInput
-              id="ap-ulangi"
-              label="Ulangi Password"
-              placeholder="Ketik ulang password"
-              autoComplete="new-password"
-              value={form.ulangi}
-              onChange={(e) => ubahField("ulangi", e.target.value)}
-              error={galat.ulangi}
-            />
-          </div>
+          {(buat || ubahSandi) && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <PasswordInput
+                id="ap-sandi"
+                label={buat ? "Password" : "Password Baru"}
+                placeholder="Min. 8 karakter"
+                autoComplete="new-password"
+                value={form.kataSandi}
+                onChange={(e) => ubahField("kataSandi", e.target.value)}
+                error={galat.kataSandi}
+              />
+              <PasswordInput
+                id="ap-ulangi"
+                label="Ulangi Password"
+                placeholder="Ketik ulang password"
+                autoComplete="new-password"
+                value={form.ulangi}
+                onChange={(e) => ubahField("ulangi", e.target.value)}
+                error={galat.ulangi}
+              />
+            </div>
+          )}
           {ubahDiri && (
             <p className="text-xs text-ink-faint">
-              Akun sendiri tidak bisa dinonaktifkan atau dihapus. Hapus akun sendiri hanya bisa dilakukan
-              oleh admin pengelola lain. Mengganti password akan mengakhiri sesi ini.
+              Hapus akun sendiri hanya bisa dilakukan oleh admin pengelola lain.
+            </p>
+          )}
+          {sandiDiri && (
+            <p className="text-xs text-ink-faint">
+              Mengganti password akun sendiri akan mengakhiri sesi ini dan Anda perlu login ulang.
             </p>
           )}
           <div className="flex justify-end gap-2">
@@ -411,7 +475,7 @@ export default function AdminPlatformManager({ idSaya }: { idSaya: number }) {
               Batal
             </GlassButton>
             <GlassButton type="submit" disabled={simpanMutasi.isPending}>
-              {buat ? "Tambah" : "Simpan"}
+              {buat ? "Tambah" : ubahSandi ? "Simpan Password" : "Simpan Data"}
             </GlassButton>
           </div>
         </form>

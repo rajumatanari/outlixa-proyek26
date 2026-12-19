@@ -88,6 +88,8 @@ func (h *Handler) AdminPlatformGet(c *gin.Context) {
 		out = append(out, gin.H{
 			"id": a.ID, "nama": a.Nama, "email": a.Email,
 			"statusAktif": a.StatusAktif, "dibuatPada": a.DibuatPada,
+			"terakhirLogin": a.TerakhirLogin, "ipLogin": a.IPLogin, "negaraLogin": a.NegaraLogin,
+			"ispLogin": a.ISPLogin, "deviceLogin": a.DeviceLogin,
 		})
 	}
 	keluarList(c, out, total, lp.Paged)

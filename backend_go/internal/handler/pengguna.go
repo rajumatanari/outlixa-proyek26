@@ -80,6 +80,10 @@ func (h *Handler) PenggunaGet(c *gin.Context) {
 		Grup          string  `gorm:"column:grup" json:"grup"`
 		StatusUser    string  `gorm:"column:statusUser" json:"statusUser"`
 		TerakhirLogin tu.DT   `gorm:"column:terakhirLogin" json:"terakhirLogin"`
+		IPLogin       *string `gorm:"column:ipLogin" json:"ipLogin"`
+		NegaraLogin   *string `gorm:"column:negaraLogin" json:"negaraLogin"`
+		ISPLogin      *string `gorm:"column:ispLogin" json:"ispLogin"`
+		DeviceLogin   *string `gorm:"column:deviceLogin" json:"deviceLogin"`
 		Induk         bool    `gorm:"column:induk" json:"induk"`
 	}
 	lp := parseListQuery(c, 10, 100)
@@ -99,7 +103,7 @@ func (h *Handler) PenggunaGet(c *gin.Context) {
 	}
 	var rows []rowJoin
 	qb := h.DB.Table("stronex_pengguna").
-		Select("id, nama_pengguna AS namaPengguna, email, nama_lengkap AS namaLengkap, grup, status_user AS statusUser, terakhir_login AS terakhirLogin").
+		Select("id, nama_pengguna AS namaPengguna, email, nama_lengkap AS namaLengkap, grup, status_user AS statusUser, terakhir_login AS terakhirLogin, ip_login AS ipLogin, negara_login AS negaraLogin, isp_login AS ispLogin, device_login AS deviceLogin").
 		Where(kond, args...)
 	if lp.Paged {
 		qb = qb.Limit(lp.Limit).Offset(lp.Off)

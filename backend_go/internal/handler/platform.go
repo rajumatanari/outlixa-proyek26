@@ -397,10 +397,14 @@ func (h *Handler) TokoDetailGet(c *gin.Context) {
 		Grup          string  `gorm:"column:grup"`
 		StatusUser    string  `gorm:"column:statusUser"`
 		TerakhirLogin tu.DT   `gorm:"column:terakhirLogin"`
+		IPLogin       *string `gorm:"column:ipLogin"`
+		NegaraLogin   *string `gorm:"column:negaraLogin"`
+		ISPLogin      *string `gorm:"column:ispLogin"`
+		DeviceLogin   *string `gorm:"column:deviceLogin"`
 	}
 	var usrs []usrRow
 	if err := h.DB.Table("stronex_pengguna").
-		Select("id, nama_pengguna AS namaPengguna, email, nama_lengkap AS namaLengkap, grup, status_user AS statusUser, terakhir_login AS terakhirLogin").
+		Select("id, nama_pengguna AS namaPengguna, email, nama_lengkap AS namaLengkap, grup, status_user AS statusUser, terakhir_login AS terakhirLogin, ip_login AS ipLogin, negara_login AS negaraLogin, isp_login AS ispLogin, device_login AS deviceLogin").
 		Where("id_toko = ?", id).Order("id ASC").Find(&usrs).Error; err != nil {
 		h.internalError(c, err)
 		return
@@ -414,7 +418,8 @@ func (h *Handler) TokoDetailGet(c *gin.Context) {
 		pengguna = append(pengguna, gin.H{
 			"id": u.ID, "namaPengguna": u.NamaPengguna, "email": u.Email,
 			"namaLengkap": u.NamaLengkap, "grup": u.Grup, "statusUser": u.StatusUser,
-			"terakhirLogin": u.TerakhirLogin, "induk": induk,
+			"terakhirLogin": u.TerakhirLogin, "ipLogin": u.IPLogin, "negaraLogin": u.NegaraLogin,
+			"ispLogin": u.ISPLogin, "deviceLogin": u.DeviceLogin, "induk": induk,
 		})
 	}
 

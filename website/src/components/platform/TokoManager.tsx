@@ -7,6 +7,8 @@ import type { ColumnDef } from "@tanstack/react-table";
 import DataTable from "@/components/ui/DataTable";
 import { toastError, toastSuccess, confirmAksi } from "@/components/ui/swal";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
+import moment from "moment-timezone";
+import { TZ } from "@/lib/format";
 
 interface TokoRow {
   id: number;
@@ -27,9 +29,7 @@ const BADGE: Record<string, string> = {
 /** Kelola toko: suspend / aktifkan + buat invoice manual. */
 export default function TokoManager() {
   const qc = useQueryClient();
-  const [periode, setPeriode] = useState(
-    new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 7)
-  );
+  const [periode, setPeriode] = useState(moment.tz(TZ).format("YYYY-MM"));
   const ubahStatusMutasi = useMutation({
     mutationFn: async (v: { t: TokoRow; baru: TokoRow["status"] }) =>
       ambilJson<ApiSukses<unknown>>(

@@ -9,6 +9,7 @@ import GlassCard from "@/components/ui/GlassCard";
 import { toastError } from "@/components/ui/swal";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
 import { rupiah } from "@/lib/types/transaksi";
+import { formatWib, tanggalWib } from "@/lib/format";
 
 interface MetodeRow {
   metode: string;
@@ -48,12 +49,6 @@ interface LabaRugiResponse {
 
 interface LaporanLabaRugiProps {
   bolehKelolaPengeluaran?: boolean;
-}
-
-function tanggalIndo(s: string): string {
-  const d = new Date(`${s}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return s;
-  return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
 }
 
 function labelKategori(k: string): string {
@@ -124,7 +119,7 @@ export default function LaporanLabaRugi({ bolehKelolaPengeluaran }: LaporanLabaR
       ) : (
         <>
           <p className="text-sm text-ink-soft dark:text-ink-faint">
-            Periode <b>{tanggalIndo(data.periode.dari)}</b> s/d <b>{tanggalIndo(data.periode.sampai)}</b>
+            Periode <b>{tanggalWib(data.periode.dari)}</b> s/d <b>{tanggalWib(data.periode.sampai)}</b>
             {" · "}
             {data.jumlahTransaksiPenjualan} transaksi penjualan
           </p>
@@ -306,7 +301,7 @@ export default function LaporanLabaRugi({ bolehKelolaPengeluaran }: LaporanLabaR
           <p className="text-xs text-ink-soft dark:text-ink-faint">
             Definisi: penjualan bersih = sub_total setelah diskon; HPP = Σ(qty × harga modal snapshot); laba
             kotor = penjualan − HPP; laba bersih = laba kotor − biaya operasional. Laporan dibuat{" "}
-            {data.dibuatPada} WIB.
+            {formatWib(data.dibuatPada)}.
           </p>
         </>
       )}

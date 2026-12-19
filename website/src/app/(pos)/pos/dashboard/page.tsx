@@ -2,7 +2,7 @@ import Link from "next/link";
 import moment from "moment-timezone";
 import GrafikTrenPenjualan from "@/components/charts/GrafikTrenPenjualan";
 import { apiGet, sesiPos } from "@/lib/backend";
-import { formatAngka, formatRupiah, formatWib } from "@/lib/format";
+import { formatAngka, formatRupiah, formatWib, tanggalWib } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -80,13 +80,7 @@ export default async function DashboardPage() {
     label: BULAN[Number(k.slice(5, 7)) - 1],
     nilai: v,
   }));
-  const tanggal = new Intl.DateTimeFormat("id-ID", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Jakarta",
-  }).format(sekarang.toDate());
+  const tanggal = tanggalWib(sekarang.toDate());
   const totalStok = barangKasir
     ? barangKasir.reduce((jumlah, barang) => jumlah + (Number(barang.stok) || 0), 0)
     : null;
@@ -378,9 +372,7 @@ export default async function DashboardPage() {
                     </p>
                   </div>
                   <span className="shrink-0 text-[10px] font-medium text-ink-faint dark:text-ink-soft">
-                    {item.waktu
-                      ? moment.tz(item.waktu, "Asia/Jakarta").format("DD/MM HH:mm")
-                      : "Stok"}
+                    {item.waktu ? formatWib(item.waktu) : "Stok"}
                   </span>
                 </li>
               ))}

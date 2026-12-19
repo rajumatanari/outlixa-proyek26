@@ -9,6 +9,7 @@ import FlatpickrCalendar from "@/components/ui/FlatpickrCalendar";
 import GlassButton from "@/components/ui/GlassButton";
 import { toastError, toastSuccess, confirmHapus } from "@/components/ui/swal";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
+import { formatWib } from "@/lib/format";
 
 type ColumnContext = CellContext<HeaderTransaksi, unknown>;
 interface CellCtx {
@@ -82,7 +83,7 @@ export default function RiwayatTransaksi({ apiPath, kodeField, judul, bolehHapus
       header: "Tanggal",
       cell: (c) => {
         const v = c.getValue<string | null>();
-        return v ? new Date(v).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" }) : "-";
+        return v ? formatWib(v) : "-";
       },
     },
     {

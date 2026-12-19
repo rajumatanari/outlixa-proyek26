@@ -12,7 +12,7 @@ import GlassModal from "@/components/ui/GlassModal";
 import { EmptyState, SkeletonTable } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess } from "@/components/ui/swal";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
-import { TZ } from "@/lib/format";
+import { formatWib, TZ, tanggalWib } from "@/lib/format";
 import CetakLaporan, { type DataCetakLaporan } from "./CetakLaporan";
 import { rupiah } from "@/lib/types/transaksi";
 
@@ -23,12 +23,6 @@ function rentangDefault(): { dari: string; sampai: string } {
     dari: now.clone().startOf("month").format("YYYY-MM-DD"),
     sampai: now.format("YYYY-MM-DD"),
   };
-}
-
-/** "YYYY-MM-DD" → "DD/MM/YYYY" untuk tampilan cetak. */
-function tanggalTampil(iso: string): string {
-  const [y, m, d] = iso.split("-");
-  return y && m && d ? `${d}/${m}/${y}` : iso;
 }
 
 interface DaftarRow {
@@ -121,9 +115,7 @@ export default function LaporanTransaksi({ jenis, menuCode, kasir }: LaporanTran
         sampai,
       });
       const baris = data.daftar.map((d) => ({
-        tgl: d.tgl
-          ? new Date(d.tgl).toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" })
-          : "-",
+        tgl: d.tgl ?? "",
         kode: d.kode ?? "-",
         pihak: d.pihak,
         qty: d.totalQty,
@@ -139,8 +131,8 @@ export default function LaporanTransaksi({ jenis, menuCode, kasir }: LaporanTran
         namaToko: data.identitas ?? "STRONEX",
         alamatToko: null,
         teleponToko: null,
-        dari: tanggalTampil(dari),
-        sampai: tanggalTampil(sampai),
+        dari,
+        sampai,
         dibuatPada: data.dibuatPada,
         dicetakOleh: kasir,
         kodePrint: json.data.kode,
@@ -257,11 +249,7 @@ export default function LaporanTransaksi({ jenis, menuCode, kasir }: LaporanTran
                   className="border-b border-line transition-colors last:border-b-0 hover:bg-pv-lime/[0.12] dark:border-line-dark/70 dark:hover:bg-pv-lime/[0.05]"
                 >
                   <td className="px-4 py-2.5 font-data text-xs">{d.kode}</td>
-                  <td className="px-4 py-2.5">
-                    {d.tgl
-                      ? new Date(d.tgl).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" })
-                      : "-"}
-                  </td>
+                  <td className="px-4 py-2.5">{d.tgl ? formatWib(d.tgl) : "-"}</td>
                   <td className="px-4 py-2.5">{d.pihak}</td>
                   <td className="px-4 py-2.5 text-center font-data">{d.totalQty}</td>
                   <td className="px-4 py-2.5 text-right font-data font-semibold">

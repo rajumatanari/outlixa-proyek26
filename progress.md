@@ -571,3 +571,24 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 28.4 | Verifikasi: `go test ./internal/handler ./internal/auth` lulus; build backend (`-buildvcs=false`) dan `bun run build` lulus; restart `stronex-backend` + `stronex-frontend` aktif | OK | `/healthz` 200; `/masuk-pengelola` 200 |
 | 28.5 | Smoke via proxy `:3014`: login superadmin, tambah admin kedua, admin kedua login & buka `/platform/pengguna`, duplikat email 409, blokir nonaktif/hapus diri 409, reset password menghanguskan sesi lama, nonaktif/aktif kembali, toko ditolak di API/login pengelola, hapus admin uji, log terekam | OK | 27 cek lulus; akun uji sudah dihapus |
 | 28.6 | Penegasan larangan hapus diri: banner larangan di menu Pengguna Pengelola, tombol Hapus akun sendiri dinonaktifkan dengan pesan jelas, dan backend menolak dengan pesan agar dihapus admin pengelola lain | OK | Nonaktifkan diri juga tetap ditolak |
+| 28.7 | Pemisahan aksi di `/platform/pengguna`: tombol "Ubah Data" hanya membuka modal nama/email tanpa field password; tombol "Ubah Password" membuka modal password baru + ulangi dengan konfirmasi login ulang untuk akun sendiri; validasi data dan password dipisah | OK | Build frontend + restart service lulus; smoke: ubah data tidak mengubah password, ubah password memutus sesi lama |
+| 28.8 | Hapus field status pada modal Ubah Data; status hanya diubah lewat tombol Aktif/Nonaktifkan di tabel | OK | Payload PATCH tetap membawa status saat ini agar status tidak berubah saat edit data |
+
+## Sesi 19 Desember 2026 - Metadata Login (IP, Negara, ISP, Device)
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 29.1 | Backend: tambah kolom `terakhir_login` pada `saas_admin_platform` serta `ip_login`, `negara_login`, `isp_login`, `device_login` pada `stronex_pengguna` dan `saas_admin_platform`; schema Drizzle disesuaikan; migrasi `ALTER TABLE` dijalankan | OK | Lookup negara/ISP memakai API gratis `ipwho.is` dengan timeout 3 detik, cache 6 jam, fallback "Tidak diketahui", IP lokal tidak memanggil API |
+| 29.2 | Login pengguna toko (`POST /api/auth/login`) dan pengelola (`POST /api/auth/login-pengelola`) menyimpan IP, negara, ISP, device hasil ringkasan User-Agent; setiap login sukses dicatat sebagai `LOGIN_TOKO` / `LOGIN_PENGELOLA` di `saas_log_aktivitas` | OK | Respons daftar admin, detail toko, dan `/api/pengguna` ikut membawa metadata login |
+| 29.3 | Frontend: tabel Pengguna Pengelola, Pengguna Toko, dan Pengguna POS menampilkan IP, negara, ISP, device di bawah Login Terakhir; label dan kalimat detail log login ditambahkan | OK | Build frontend lulus |
+| 29.4 | Verifikasi: `go test ./internal/geo ./internal/handler ./internal/auth ./internal/services ./internal/repository` lulus; build backend/frontend lulus; restart `stronex-backend` + `stronex-frontend` aktif; smoke 26 cek lulus | OK | Admin uji 8.8.8.8 tercatat United States / Google LLC / Chrome di Windows; pengguna toko uji 1.1.1.1 tercatat Australia / Cloudflare, Inc. / Safari di iPhone; akun dan log uji sudah dibersihkan |
+
+---
+
+## Sesi 19 Desember 2026 - Format Tanggal Indonesia WIB
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 30.1 | Helper terpusat `website/src/lib/format.ts`: `formatWib` → `19 Desember 2026 11:46:20 Wib`, `tanggalWib` → `19 Desember 2026`; memakai `moment-timezone` zona `Asia/Jakarta`, nama bulan Indonesia, mendukung ISO/tanggal polos/format lama laporan | OK | Format internal input/filter (`YYYY-MM-DD`, `d/m/Y`, periode `YYYY-MM`) tidak diubah |
+| 30.2 | Semua tampilan tanggal rute POS dan platform diganti memakai helper; `toLocale*`, `Intl.DateTimeFormat`, dan format manual dihapus dari tampilan | OK | Mencakup dashboard, billing, invoice, pengguna, log, laporan/cetak, struk, ganti shift, penyetokkan, pengeluaran; metadata login tetap tampil |
+| 30.3 | Verifikasi: `tsc --noEmit` dan `bun run build` lulus; restart `stronex-frontend`; smoke seluruh rute utama admin/POS HTTP 200; HTML detail toko dan dashboard POS memuat tanggal Indonesia, tanpa format slash lama | OK | Backend tidak diubah; helper diuji untuk ISO, tanggal saja, dan `DD/MM/YYYY HH:mm` |

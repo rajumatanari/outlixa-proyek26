@@ -10,6 +10,7 @@ import ImageUpload from "@/components/ui/form/ImageUpload";
 import { EmptyState, SkeletonTable } from "@/components/ui/skeleton/Skeleton";
 import { toastError, toastSuccess } from "@/components/ui/swal";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
+import { tanggalWib } from "@/lib/format";
 import type { InfoLangganan } from "@/lib/backend";
 
 interface InvoiceRow {
@@ -126,9 +127,7 @@ export default function BillingTokoClient() {
             <p className="font-heading text-xl font-bold">{r.namaPaket ?? "-"}</p>
             <p className="mt-0.5 text-xs text-ink-faint dark:text-ink-soft">
               Berlaku sampai{" "}
-              {r.tglBerakhir
-                ? new Date(r.tglBerakhir).toLocaleDateString("id-ID", { dateStyle: "long" })
-                : "-"}
+              {r.tglBerakhir ? tanggalWib(r.tglBerakhir) : "-"}
               {r.sisaHari !== null && r.sisaHari >= 0 ? ` · sisa ${r.sisaHari} hari` : ""}
             </p>
           </div>
@@ -188,7 +187,7 @@ export default function BillingTokoClient() {
                     <td className="px-4 py-3 font-data text-xs">{inv.nomorInvoice}</td>
                     <td className="px-4 py-3">{inv.periode}</td>
                     <td className="px-4 py-3 font-data">{rupiah(parseFloat(inv.total))}</td>
-                    <td className="px-4 py-3">{new Date(inv.jatuhTempo).toLocaleDateString("id-ID")}</td>
+                    <td className="px-4 py-3">{tanggalWib(inv.jatuhTempo)}</td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${b.kelas}`}>
                         {b.label}

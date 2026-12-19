@@ -16,6 +16,7 @@ import (
 	"stronex/backend/internal/auth"
 	"stronex/backend/internal/config"
 	"stronex/backend/internal/repository"
+	"stronex/backend/internal/services"
 	tu "stronex/backend/internal/timeutil"
 )
 
@@ -123,13 +124,24 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
-	// Update terakhir_login (pola sistem lama)
+	// Update terakhir_login + metadata jaringan/perangkat.
+	meta := ambilLoginMeta(c.Request.Context(), c.ClientIP(), c.Request.UserAgent())
 	if err := h.DB.Model(&repository.Pengguna{}).
 		Where("id = ?", user.ID).
-		Update("terakhir_login", time.Now()).Error; err != nil {
+		Updates(map[string]any{
+			"terakhir_login": tu.NowUTC(),
+			"ip_login":       meta.IP,
+			"negara_login":   meta.Negara,
+			"isp_login":      meta.ISP,
+			"device_login":   meta.Device,
+		}).Error; err != nil {
 		h.internalError(c, err)
 		return
 	}
+	_ = services.LogAktivitas(h.DB, user.Email, "LOGIN_TOKO", map[string]any{
+		"userId": user.ID, "namaPengguna": user.NamaPengguna, "email": user.Email,
+		"ip": meta.IP, "negara": meta.Negara, "isp": meta.ISP, "device": meta.Device,
+	}, &user.IDToko)
 
 	namaLengkap := user.NamaPengguna
 	if user.NamaLengkap != nil && *user.NamaLengkap != "" {
@@ -208,6 +220,23 @@ func (h *Handler) LoginPengelola(c *gin.Context) {
 			}
 		}
 	}
+	meta := ambilLoginMeta(c.Request.Context(), c.ClientIP(), c.Request.UserAgent())
+	if err := h.DB.Model(&repository.AdminPlatform{}).
+		Where("id = ?", admin.ID).
+		Updates(map[string]any{
+			"terakhir_login": tu.NowUTC(),
+			"ip_login":       meta.IP,
+			"negara_login":   meta.Negara,
+			"isp_login":      meta.ISP,
+			"device_login":   meta.Device,
+		}).Error; err != nil {
+		h.internalError(c, err)
+		return
+	}
+	_ = services.LogAktivitas(h.DB, admin.Email, "LOGIN_PENGELOLA", map[string]any{
+		"userId": admin.ID, "nama": admin.Nama, "email": admin.Email,
+		"ip": meta.IP, "negara": meta.Negara, "isp": meta.ISP, "device": meta.Device,
+	}, nil)
 	h.setSession(c, auth.SessionPayload{
 		UserID:          admin.ID,
 		TokoID:          nil,

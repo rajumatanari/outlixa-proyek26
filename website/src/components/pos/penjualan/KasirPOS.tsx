@@ -65,7 +65,7 @@ export default function KasirPOS({ namaToko, kasir }: KasirPOSProps) {
     const bayar = total + hasil.kembalian;
     setStruk({
       kode: hasil.kode,
-      tanggal: moment.tz(TZ).format("DD/MM/YYYY HH:mm"),
+      tanggal: moment.tz(TZ).toISOString(),
       kasir,
       items,
       total,
