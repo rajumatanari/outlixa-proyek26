@@ -592,3 +592,14 @@ Dari aplikasi Android SQLite standalone â†’ **website SaaS multi-toko berba
 | 30.1 | Helper terpusat `website/src/lib/format.ts`: `formatWib` → `19 Desember 2026 11:46:20 Wib`, `tanggalWib` → `19 Desember 2026`; memakai `moment-timezone` zona `Asia/Jakarta`, nama bulan Indonesia, mendukung ISO/tanggal polos/format lama laporan | OK | Format internal input/filter (`YYYY-MM-DD`, `d/m/Y`, periode `YYYY-MM`) tidak diubah |
 | 30.2 | Semua tampilan tanggal rute POS dan platform diganti memakai helper; `toLocale*`, `Intl.DateTimeFormat`, dan format manual dihapus dari tampilan | OK | Mencakup dashboard, billing, invoice, pengguna, log, laporan/cetak, struk, ganti shift, penyetokkan, pengeluaran; metadata login tetap tampil |
 | 30.3 | Verifikasi: `tsc --noEmit` dan `bun run build` lulus; restart `stronex-frontend`; smoke seluruh rute utama admin/POS HTTP 200; HTML detail toko dan dashboard POS memuat tanggal Indonesia, tanpa format slash lama | OK | Backend tidak diubah; helper diuji untuk ISO, tanggal saja, dan `DD/MM/YYYY HH:mm` |
+
+---
+
+## Sesi 19 Desember 2026 - Gestur Drawer Mobile dan Listview Tabel
+
+| # | Pekerjaan | Status | Catatan |
+|---|---|---|---|
+| 31.1 | Hook bersama `useDrawerGeser` untuk drawer POS dan platform: tarik dari tepi kiri untuk membuka, tarik drawer atau overlay ke kiri untuk menutup, posisi mengikuti jari, ambang kecepatan/posisi saat dilepas, gerakan vertikal tidak mengganggu scroll, klik sisa drag diblokir, `touch-pan-y`, tombol/Escape/inert tetap bekerja | OK | `website/src/hooks/useDrawerGeser.ts`; kedua `Sidebar.tsx` memakai hook ini |
+| 31.2 | `DataTable` menampilkan listview kartu di bawah `lg` dari kolom dan sel yang sama: kolom nomor `#` tidak ditampilkan, kolom header kosong non-aksi menjadi media utama, kolom aksi `id: "aksi"` menjadi footer tombol; desktop `lg+` tetap tabel | OK | `website/src/components/ui/DataTable.tsx`; pencarian dan paginasi tetap berjalan |
+| 31.3 | Tabel custom diberi listview mobile masing-masing: pengguna toko, billing, penyetokkan, laporan transaksi, hak akses (dua tabel), item pembelian, dan transaksi terbaru dashboard; tabel desktop dibungkus `hidden lg:block` | OK | `CetakLaporan.tsx` tidak diubah karena tabel cetak PDF |
+| 31.4 | Verifikasi: `tsc --noEmit` dan `bun run build` lulus; restart `stronex-frontend`; uji Playwright mode sentuh mobile (edge-swipe buka, drag overlay/drawer tutup, geser vertikal, ketuk overlay, tap menu) dan desktop (tabel serta sidebar statis) untuk pengguna pengelola dan toko; tanpa error konsol dan tanpa overflow horizontal | OK | Rute diuji: `/platform/toko`, `/platform/toko/3`, `/pos/kategori`, `/pos/satuan`, `/pos/hak-akses` |

@@ -163,40 +163,77 @@ export default function HakAksesMatrix() {
       return;
     hapusGrupMutasi.mutate(g);
   }
-  const renderBaris = (m: MenuRow & { isParent: boolean }, indent = false) => {
+  const kotakIzin = (m: MenuRow, k: (typeof KOLOM)[number]) => {
     const izin = data.rows[m.kode];
     return (
-      <tr key={m.kode} className="border-b border-line last:border-b-0 dark:border-line-dark/70">
-        <td className={`px-5 py-3 text-sm ${indent ? "pl-10" : ""}`}>
-          {m.isParent ? (
-            <span className="font-heading font-semibold text-primary">
-              <i className="fa-solid fa-folder mr-2" aria-hidden="true" />
-              {m.label}
-            </span>
-          ) : (
-            <span className={indent ? "text-ink-soft dark:text-slate-300" : "font-medium"}>
-              {m.label}
-              <span className="ml-2 hidden font-data text-[10px] text-ink-faint sm:inline">{m.kode}</span>
-            </span>
-          )}
-        </td>
-        {KOLOM.map((k) => (
-          <td key={k.field} className="px-5 py-3 text-center">
-            <input
-              type="checkbox"
-              checked={izin?.[k.field] ?? false}
-              disabled={data.readonly || (m.isParent && k.field !== "tampil")}
-              onChange={(e) => toggle(m.kode, k.field, e.target.checked)}
-              aria-label={`${k.label} untuk ${m.label}`}
-              className="h-4.5 w-4.5 h-[18px] w-[18px] cursor-pointer accent-primary"
-            />
-          </td>
-        ))}
-      </tr>
+      <input
+        type="checkbox"
+        checked={izin?.[k.field] ?? false}
+        disabled={data.readonly || (m.isParent && k.field !== "tampil")}
+        onChange={(e) => toggle(m.kode, k.field, e.target.checked)}
+        aria-label={`${k.label} untuk ${m.label}`}
+        className="h-[18px] w-[18px] cursor-pointer accent-primary"
+      />
     );
   };
+  const labelMenu = (m: MenuRow, indent: boolean) =>
+    m.isParent ? (
+      <span className="font-heading font-semibold text-primary">
+        <i className="fa-solid fa-folder mr-2" aria-hidden="true" />
+        {m.label}
+      </span>
+    ) : (
+      <span className={indent ? "text-ink-soft dark:text-slate-300" : "font-medium"}>
+        {m.label}
+        <span className="ml-2 hidden font-data text-[10px] text-ink-faint sm:inline">{m.kode}</span>
+      </span>
+    );
+  const renderBaris = (m: MenuRow, indent = false) => (
+    <tr key={m.kode} className="border-b border-line last:border-b-0 dark:border-line-dark/70">
+      <td className={`px-5 py-3 text-sm ${indent ? "pl-10" : ""}`}>{labelMenu(m, indent)}</td>
+      {KOLOM.map((k) => (
+        <td key={k.field} className="px-5 py-3 text-center">
+          {kotakIzin(m, k)}
+        </td>
+      ))}
+    </tr>
+  );
+  const renderKartu = (m: MenuRow, indent = false) => (
+    <li
+      key={m.kode}
+      className={`rounded-2xl border border-line bg-surface p-4 shadow-soft dark:border-line-dark dark:bg-surface-dark ${
+        indent ? "ml-3" : ""
+      }`}
+    >
+      <div className="text-sm">{labelMenu(m, indent)}</div>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        {KOLOM.map((k) => (
+          <label
+            key={k.field}
+            className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-line/70 px-3 py-2 text-sm dark:border-line-dark/70"
+          >
+            <span className="min-w-0">
+              <span className="block font-medium text-ink dark:text-slate-200">{k.label}</span>
+              <span className="block text-[10px] text-ink-faint dark:text-ink-faint">{k.keterangan}</span>
+            </span>
+            {kotakIzin(m, k)}
+          </label>
+        ))}
+      </div>
+    </li>
+  );
   const indukList = data.menus.filter((m) => m.parentId === null);
   const anakDari = (parentId: number) => data.menus.filter((m) => m.parentId === parentId);
+  const barisMenu: Array<{ m: MenuRow; indent: boolean }> = [];
+  for (const induk of indukList) {
+    const anak = anakDari(induk.id);
+    if (anak.length === 0) {
+      barisMenu.push({ m: induk, indent: false });
+    } else {
+      barisMenu.push({ m: { ...induk, isParent: true }, indent: false });
+      for (const c of anak) barisMenu.push({ m: c, indent: true });
+    }
+  }
   return (
     <div className="space-y-4">
       {/* Pilih grup */}
@@ -256,7 +293,10 @@ export default function HakAksesMatrix() {
           Kamu hanya bisa melihat — tidak punya izin mengubah hak akses.
         </div>
       )}
-      <div className="overflow-x-auto rounded-3xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark">
+      <ul className="space-y-3 lg:hidden">
+        {barisMenu.map(({ m, indent }) => renderKartu(m, indent))}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-3xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark lg:block">
         <table className="w-full min-w-[600px] text-left">
           <thead>
             <tr className="border-b border-line bg-pv-mist/60 text-xs uppercase tracking-wider text-ink-soft dark:border-line-dark dark:bg-white/[0.03] dark:text-ink-faint">
@@ -272,16 +312,7 @@ export default function HakAksesMatrix() {
             </tr>
           </thead>
           <tbody>
-            {indukList.map((induk) => {
-              const anak = anakDari(induk.id);
-              if (anak.length === 0) return renderBaris(induk);
-              return (
-                <>
-                  {renderBaris({ ...induk, isParent: true })}
-                  {anak.map((c) => renderBaris(c, true))}
-                </>
-              );
-            })}
+            {barisMenu.map(({ m, indent }) => renderBaris(m, indent))}
           </tbody>
         </table>
       </div>
@@ -290,7 +321,10 @@ export default function HakAksesMatrix() {
         <i className="fa-solid fa-key mr-2 text-primary" aria-hidden="true" />
         Izin Aksi Khusus
       </h3>
-      <div className="overflow-x-auto rounded-3xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark">
+      <ul className="space-y-3 lg:hidden">
+        {data.aksiKhusus.map((a) => renderKartu(a))}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-3xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark lg:block">
         <table className="w-full min-w-[600px] text-left">
           <thead>
             <tr className="border-b border-line bg-pv-mist/60 text-xs uppercase tracking-wider text-ink-soft dark:border-line-dark dark:bg-white/[0.03] dark:text-ink-faint">

@@ -282,41 +282,83 @@ export default async function DashboardPage() {
           </div>
 
           {transaksiTerbaru && transaksiTerbaru.length > 0 ? (
-            <div className="mt-5 overflow-x-auto">
-              <table className="w-full min-w-[560px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-line text-[11px] uppercase tracking-[0.12em] text-ink-soft dark:border-line-dark dark:text-ink-faint">
-                    <th className="pb-3 font-semibold">Kode</th>
-                    <th className="pb-3 font-semibold">Tanggal</th>
-                    <th className="pb-3 font-semibold">Metode</th>
-                    <th className="pb-3 text-right font-semibold">Total</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {transaksiTerbaru.map((trx) => (
-                    <tr
-                      key={trx.id}
-                      className="border-b border-line/60 last:border-0 dark:border-line-dark/60"
-                    >
-                      <td className="py-3 pr-4 font-data text-xs text-ink-soft dark:text-ink-faint">
-                        {trx.kdTansaksiJual}
-                      </td>
-                      <td className="py-3 pr-4 text-ink dark:text-slate-200">
-                        {formatWib(trx.tglWktTransaksi)}
-                      </td>
-                      <td className="py-3 pr-4">
-                        <span className="rounded-full bg-pv-lime/30 px-2.5 py-1 text-xs font-semibold text-pv-ink dark:bg-pv-lime/15 dark:text-pv-lime">
-                          {trx.jenisPembayaran || "-"}
-                        </span>
-                      </td>
-                      <td className="py-3 text-right font-data font-semibold text-ink dark:text-white">
-                        {formatRupiah(trx.subTotal)}
-                      </td>
+            <>
+              <ul className="mt-5 space-y-3 lg:hidden">
+                {transaksiTerbaru.map((trx) => (
+                  <li
+                    key={trx.id}
+                    className="rounded-2xl border border-line bg-surface p-4 shadow-soft dark:border-line-dark dark:bg-surface-dark"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-heading text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint dark:text-ink-soft">
+                          Kode
+                        </p>
+                        <p className="mt-0.5 break-all font-data text-xs text-ink-soft dark:text-ink-faint">
+                          {trx.kdTansaksiJual}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-pv-lime/30 px-2.5 py-1 text-xs font-semibold text-pv-ink dark:bg-pv-lime/15 dark:text-pv-lime">
+                        {trx.jenisPembayaran || "-"}
+                      </span>
+                    </div>
+                    <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+                      <div>
+                        <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint dark:text-ink-soft">
+                          Tanggal
+                        </dt>
+                        <dd className="mt-0.5 break-words text-sm text-ink dark:text-slate-200">
+                          {formatWib(trx.tglWktTransaksi)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint dark:text-ink-soft">
+                          Total
+                        </dt>
+                        <dd className="mt-0.5 font-data text-sm font-semibold text-ink dark:text-white">
+                          {formatRupiah(trx.subTotal)}
+                        </dd>
+                      </div>
+                    </dl>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 hidden overflow-x-auto lg:block">
+                <table className="w-full min-w-[560px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-line text-[11px] uppercase tracking-[0.12em] text-ink-soft dark:border-line-dark dark:text-ink-faint">
+                      <th className="pb-3 font-semibold">Kode</th>
+                      <th className="pb-3 font-semibold">Tanggal</th>
+                      <th className="pb-3 font-semibold">Metode</th>
+                      <th className="pb-3 text-right font-semibold">Total</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {transaksiTerbaru.map((trx) => (
+                      <tr
+                        key={trx.id}
+                        className="border-b border-line/60 last:border-0 dark:border-line-dark/60"
+                      >
+                        <td className="py-3 pr-4 font-data text-xs text-ink-soft dark:text-ink-faint">
+                          {trx.kdTansaksiJual}
+                        </td>
+                        <td className="py-3 pr-4 text-ink dark:text-slate-200">
+                          {formatWib(trx.tglWktTransaksi)}
+                        </td>
+                        <td className="py-3 pr-4">
+                          <span className="rounded-full bg-pv-lime/30 px-2.5 py-1 text-xs font-semibold text-pv-ink dark:bg-pv-lime/15 dark:text-pv-lime">
+                            {trx.jenisPembayaran || "-"}
+                          </span>
+                        </td>
+                        <td className="py-3 text-right font-data font-semibold text-ink dark:text-white">
+                          {formatRupiah(trx.subTotal)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           ) : (
             <div className="mt-5 rounded-xl bg-surface-muted px-4 py-8 text-center dark:bg-white/5">
               <p className="text-sm font-medium text-ink dark:text-slate-200">Belum ada transaksi</p>

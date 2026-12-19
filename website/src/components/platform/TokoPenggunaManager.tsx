@@ -207,6 +207,58 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
     }
     hapusMutasi.mutate(p);
   }
+  function tombolAksi(u: TokoPenggunaRow) {
+    return (
+      <div className="flex flex-wrap justify-end gap-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            setEditTarget(u);
+            formUbah.reset({
+              namaLengkap: u.namaLengkap ?? "",
+              grup: u.grup,
+              statusUser: u.statusUser === "Aktif" ? "Aktif" : "Nonaktif",
+              kataSandiBaru: "",
+            });
+          }}
+          title="Ubah data / reset password"
+          className="cursor-pointer rounded-[10px] border border-pv-ink/30 px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:bg-pv-lime/40 dark:border-line-dark dark:hover:bg-pv-lime/15"
+        >
+          <i className="fa-solid fa-pen mr-1" aria-hidden="true" />
+          Ubah
+        </button>
+        <button
+          type="button"
+          onClick={() => toggleStatus(u)}
+          disabled={statusMutasi.isPending}
+          title={
+            u.statusUser === "Aktif" ? "Tangguhkan (nonaktifkan) akun" : "Aktifkan kembali akun"
+          }
+          className={`cursor-pointer rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
+            u.statusUser === "Aktif"
+              ? "border-amber-400/60 text-amber-600 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-500/10"
+              : "border-pv-ink/30 text-ink hover:bg-pv-lime/40 dark:border-line-dark dark:text-pv-lime dark:hover:bg-pv-lime/15"
+          }`}
+        >
+          <i
+            className={`fa-solid ${u.statusUser === "Aktif" ? "fa-user-slash" : "fa-user-check"} mr-1`}
+            aria-hidden="true"
+          />
+          {u.statusUser === "Aktif" ? "Suspend" : "Aktifkan"}
+        </button>
+        <button
+          type="button"
+          onClick={() => hapus(u)}
+          disabled={hapusMutasi.isPending}
+          title={u.induk ? "Hapus akun pemilik (perlu konfirmasi ekstra)" : "Hapus pengguna"}
+          className="cursor-pointer rounded-lg border border-destructive/40 px-2.5 py-1.5 text-xs font-semibold text-destructive transition hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-500/10"
+        >
+          <i className="fa-solid fa-trash-can mr-1" aria-hidden="true" />
+          Hapus
+        </button>
+      </div>
+    );
+  }
   const kartu =
     "rounded-3xl border border-line bg-surface p-5 shadow-soft dark:border-line-dark dark:bg-surface-dark";
   return (
@@ -235,122 +287,151 @@ export default function TokoPenggunaManager({ idToko, pengguna, grups }: Props) 
           </GlassButton>
         </div>
       ) : (
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-pv-mist/60 text-left text-xs uppercase tracking-wide text-ink-faint dark:bg-white/[0.03]">
-                <th className="pb-2 pr-3 font-semibold">Pengguna</th>
-                <th className="pb-2 pr-3 font-semibold">Email</th>
-                <th className="pb-2 pr-3 font-semibold">Grup</th>
-                <th className="pb-2 pr-3 font-semibold">Status</th>
-                <th className="pb-2 pr-3 font-semibold">Login Terakhir</th>
-                <th className="pb-2 text-right font-semibold">Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pengguna.map((u) => (
-                <tr
-                  key={u.id}
-                  className={`border-t border-line transition hover:bg-pv-lime/[0.12] dark:border-line-dark dark:hover:bg-pv-lime/[0.05] ${
-                    u.induk ? "bg-pv-lime/[0.08] dark:bg-pv-lime/[0.06]" : ""
-                  }`}
-                >
-                  <td className="py-2 pr-3">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">{u.namaPengguna}</span>
+        <>
+          <ul className="mt-3 space-y-3 lg:hidden">
+            {pengguna.map((u) => (
+              <li
+                key={u.id}
+                className={`rounded-2xl border p-4 shadow-soft ${
+                  u.induk
+                    ? "border-pv-lime/40 bg-pv-lime/[0.08] dark:border-pv-lime/25 dark:bg-pv-lime/[0.06]"
+                    : "border-line bg-surface dark:border-line-dark dark:bg-surface-dark"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-2 font-semibold text-ink dark:text-slate-100">
+                      {u.namaPengguna}
                       {u.induk && (
                         <span className="rounded-full bg-pv-lime/40 px-2 py-0.5 text-[10px] font-semibold text-pv-ink dark:bg-pv-lime/15 dark:text-pv-lime">
                           Pemilik
                         </span>
                       )}
-                      {u.namaLengkap && (
-                        <span className="text-xs text-ink-soft dark:text-ink-faint">({u.namaLengkap})</span>
-                      )}
-                    </span>
-                  </td>
-                  <td className="py-2 pr-3 font-data text-xs">{u.email}</td>
-                  <td className="py-2 pr-3">
-                    <span className="rounded-full bg-pv-lime/30 px-2.5 py-1 text-xs font-semibold text-pv-ink dark:bg-pv-lime/15 dark:text-pv-lime">
-                      {u.grup}
-                    </span>
-                  </td>
-                  <td className="py-2 pr-3">
-                    {u.statusUser === "Aktif" ? (
-                      <span className="rounded-full bg-pv-lime px-2.5 py-1 text-xs font-semibold text-pv-ink">
-                        Aktif
-                      </span>
-                    ) : (
-                      <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-semibold text-ink-soft dark:bg-white/10 dark:text-slate-300">
-                        Nonaktif
-                      </span>
+                    </p>
+                    {u.namaLengkap && (
+                      <p className="mt-0.5 text-xs text-ink-soft dark:text-ink-faint">{u.namaLengkap}</p>
                     )}
-                  </td>
-                  <td className="py-2 pr-3 text-xs">
-                    <div className="font-data">
-                      {u.terakhirLogin ? formatWib(u.terakhirLogin) : "Belum pernah login"}
-                    </div>
-                    {(u.ipLogin || u.negaraLogin || u.ispLogin || u.deviceLogin) && (
-                      <div className="mt-1 text-[11px] leading-relaxed text-ink-faint">
-                        {[u.ipLogin, u.negaraLogin, u.ispLogin].filter(Boolean).join(" · ")}
-                        {u.deviceLogin && <div>{u.deviceLogin}</div>}
+                  </div>
+                  {u.statusUser === "Aktif" ? (
+                    <span className="shrink-0 rounded-full bg-pv-lime px-2.5 py-1 text-xs font-semibold text-pv-ink">
+                      Aktif
+                    </span>
+                  ) : (
+                    <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-semibold text-ink-soft dark:bg-white/10 dark:text-slate-300">
+                      Nonaktif
+                    </span>
+                  )}
+                </div>
+                <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+                  <div>
+                    <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint dark:text-ink-soft">
+                      Email
+                    </dt>
+                    <dd className="mt-0.5 break-all font-data text-xs text-ink dark:text-slate-200">
+                      {u.email}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint dark:text-ink-soft">
+                      Grup
+                    </dt>
+                    <dd className="mt-0.5">
+                      <span className="rounded-full bg-pv-lime/30 px-2.5 py-1 text-xs font-semibold text-pv-ink dark:bg-pv-lime/15 dark:text-pv-lime">
+                        {u.grup}
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint dark:text-ink-soft">
+                      Login Terakhir
+                    </dt>
+                    <dd className="mt-0.5 text-xs text-ink dark:text-slate-200">
+                      <div className="font-data">
+                        {u.terakhirLogin ? formatWib(u.terakhirLogin) : "Belum pernah login"}
                       </div>
-                    )}
-                  </td>
-                  <td className="py-2 text-right">
-                    <div className="flex flex-wrap justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditTarget(u);
-                          formUbah.reset({
-                            namaLengkap: u.namaLengkap ?? "",
-                            grup: u.grup,
-                            statusUser: u.statusUser === "Aktif" ? "Aktif" : "Nonaktif",
-                            kataSandiBaru: "",
-                          });
-                        }}
-                        title="Ubah data / reset password"
-                        className="cursor-pointer rounded-[10px] border border-pv-ink/30 px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:bg-pv-lime/40 dark:border-line-dark dark:hover:bg-pv-lime/15"
-                      >
-                        <i className="fa-solid fa-pen mr-1" aria-hidden="true" />
-                        Ubah
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleStatus(u)}
-                        disabled={statusMutasi.isPending}
-                        title={
-                          u.statusUser === "Aktif" ? "Tangguhkan (nonaktifkan) akun" : "Aktifkan kembali akun"
-                        }
-                        className={`cursor-pointer rounded-[10px] border px-2.5 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
-                          u.statusUser === "Aktif"
-                            ? "border-amber-400/60 text-amber-600 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-500/10"
-                            : "border-pv-ink/30 text-ink hover:bg-pv-lime/40 dark:border-line-dark dark:text-pv-lime dark:hover:bg-pv-lime/15"
-                        }`}
-                      >
-                        <i
-                          className={`fa-solid ${u.statusUser === "Aktif" ? "fa-user-slash" : "fa-user-check"} mr-1`}
-                          aria-hidden="true"
-                        />
-                        {u.statusUser === "Aktif" ? "Suspend" : "Aktifkan"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => hapus(u)}
-                        disabled={hapusMutasi.isPending}
-                        title={u.induk ? "Hapus akun pemilik (perlu konfirmasi ekstra)" : "Hapus pengguna"}
-                        className="cursor-pointer rounded-lg border border-destructive/40 px-2.5 py-1.5 text-xs font-semibold text-destructive transition hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-500/10"
-                      >
-                        <i className="fa-solid fa-trash-can mr-1" aria-hidden="true" />
-                        Hapus
-                      </button>
-                    </div>
-                  </td>
+                      {(u.ipLogin || u.negaraLogin || u.ispLogin || u.deviceLogin) && (
+                        <div className="mt-1 text-[11px] leading-relaxed text-ink-faint">
+                          {[u.ipLogin, u.negaraLogin, u.ispLogin].filter(Boolean).join(" · ")}
+                          {u.deviceLogin && <div>{u.deviceLogin}</div>}
+                        </div>
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="mt-3 border-t border-line/70 pt-3 dark:border-line-dark/70">
+                  {tombolAksi(u)}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 hidden overflow-x-auto lg:block">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-pv-mist/60 text-left text-xs uppercase tracking-wide text-ink-faint dark:bg-white/[0.03]">
+                  <th className="pb-2 pr-3 font-semibold">Pengguna</th>
+                  <th className="pb-2 pr-3 font-semibold">Email</th>
+                  <th className="pb-2 pr-3 font-semibold">Grup</th>
+                  <th className="pb-2 pr-3 font-semibold">Status</th>
+                  <th className="pb-2 pr-3 font-semibold">Login Terakhir</th>
+                  <th className="pb-2 text-right font-semibold">Aksi</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {pengguna.map((u) => (
+                  <tr
+                    key={u.id}
+                    className={`border-t border-line transition hover:bg-pv-lime/[0.12] dark:border-line-dark dark:hover:bg-pv-lime/[0.05] ${
+                      u.induk ? "bg-pv-lime/[0.08] dark:bg-pv-lime/[0.06]" : ""
+                    }`}
+                  >
+                    <td className="py-2 pr-3">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold">{u.namaPengguna}</span>
+                        {u.induk && (
+                          <span className="rounded-full bg-pv-lime/40 px-2 py-0.5 text-[10px] font-semibold text-pv-ink dark:bg-pv-lime/15 dark:text-pv-lime">
+                            Pemilik
+                          </span>
+                        )}
+                        {u.namaLengkap && (
+                          <span className="text-xs text-ink-soft dark:text-ink-faint">({u.namaLengkap})</span>
+                        )}
+                      </span>
+                    </td>
+                    <td className="py-2 pr-3 font-data text-xs">{u.email}</td>
+                    <td className="py-2 pr-3">
+                      <span className="rounded-full bg-pv-lime/30 px-2.5 py-1 text-xs font-semibold text-pv-ink dark:bg-pv-lime/15 dark:text-pv-lime">
+                        {u.grup}
+                      </span>
+                    </td>
+                    <td className="py-2 pr-3">
+                      {u.statusUser === "Aktif" ? (
+                        <span className="rounded-full bg-pv-lime px-2.5 py-1 text-xs font-semibold text-pv-ink">
+                          Aktif
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-semibold text-ink-soft dark:bg-white/10 dark:text-slate-300">
+                          Nonaktif
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-2 pr-3 text-xs">
+                      <div className="font-data">
+                        {u.terakhirLogin ? formatWib(u.terakhirLogin) : "Belum pernah login"}
+                      </div>
+                      {(u.ipLogin || u.negaraLogin || u.ispLogin || u.deviceLogin) && (
+                        <div className="mt-1 text-[11px] leading-relaxed text-ink-faint">
+                          {[u.ipLogin, u.negaraLogin, u.ispLogin].filter(Boolean).join(" · ")}
+                          {u.deviceLogin && <div>{u.deviceLogin}</div>}
+                        </div>
+                      )}
+                    </td>
+                    <td className="py-2 text-right">{tombolAksi(u)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
       {/* Modal: tambah pengguna */}
       <GlassModal open={tambahOpen} onClose={() => setTambahOpen(false)} title={`Tambah Pengguna Toko`}>

@@ -51,6 +51,46 @@ export default function PembelianManager() {
     if (baris.some((x) => x.idBarang === b.id)) return;
     setBaris((p) => [...p, { idBarang: b.id, nama: b.namaBarang, qty: 1, hargaBeli: 0 }]);
   }
+  const inputQty = (b: ItemBaris, penuh = false) => (
+    <input
+      type="number"
+      min={1}
+      value={b.qty}
+      onChange={(e) =>
+        setBaris((p) =>
+          p.map((x) =>
+            x.idBarang === b.idBarang ? { ...x, qty: Math.max(1, Number(e.target.value)) } : x
+          )
+        )
+      }
+      aria-label={`Qty ${b.nama}`}
+      className={`${
+        penuh ? "w-full" : "w-16"
+      } rounded-[10px] border border-line px-2 py-1 font-data focus:border-pv-ink focus:outline-none focus:ring-2 focus:ring-pv-lime/60 dark:border-line-dark dark:bg-surface-dark`}
+    />
+  );
+  const inputHarga = (b: ItemBaris, penuh = false) => (
+    <RupiahInput
+      value={b.hargaBeli}
+      onChange={(nilai) =>
+        setBaris((p) =>
+          p.map((x) => (x.idBarang === b.idBarang ? { ...x, hargaBeli: nilai } : x))
+        )
+      }
+      aria-label={`Harga beli ${b.nama}`}
+      wrapperClassName={penuh ? "w-full" : "w-36"}
+    />
+  );
+  const tombolHapus = (b: ItemBaris) => (
+    <button
+      type="button"
+      onClick={() => setBaris((p) => p.filter((x) => x.idBarang !== b.idBarang))}
+      aria-label={`Hapus ${b.nama}`}
+      className="cursor-pointer rounded-md p-1.5 text-ink-faint hover:text-destructive"
+    >
+      <i className="fa-solid fa-xmark" aria-hidden="true" />
+    </button>
+  );
   const simpanMutasi = useMutation({
     mutationFn: () =>
       ambilJson<ApiSukses<{ kode: string }>>(
@@ -138,70 +178,60 @@ export default function PembelianManager() {
                 description="Pilih barang di atas untuk ditambahkan."
               />
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-line dark:border-line-dark">
-                <table className="w-full min-w-[520px] text-sm">
-                  <thead>
-                    <tr className="border-b bg-pv-mist/60 text-xs uppercase text-ink-soft dark:border-line-dark dark:bg-white/[0.03] dark:text-ink-faint">
-                      <th className="px-3 py-2.5 text-left font-heading">Barang</th>
-                      <th className="px-3 py-2.5 font-heading">Qty</th>
-                      <th className="px-3 py-2.5 font-heading">Harga Beli</th>
-                      <th className="px-3 py-2.5" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {baris.map((b) => (
-                      <tr
-                        key={b.idBarang}
-                        className="border-b transition-colors last:border-b-0 hover:bg-pv-lime/[0.12] dark:border-line-dark/70 dark:hover:bg-pv-lime/[0.05]"
-                      >
-                        <td className="px-3 py-2 font-medium">{b.nama}</td>
-                        <td className="px-3 py-2 text-center">
-                          <input
-                            type="number"
-                            min={1}
-                            value={b.qty}
-                            onChange={(e) =>
-                              setBaris((p) =>
-                                p.map((x) =>
-                                  x.idBarang === b.idBarang
-                                    ? { ...x, qty: Math.max(1, Number(e.target.value)) }
-                                    : x
-                                )
-                              )
-                            }
-                            aria-label={`Qty ${b.nama}`}
-                            className="w-16 rounded-[10px] border border-line px-2 py-1 font-data focus:border-pv-ink focus:outline-none focus:ring-2 focus:ring-pv-lime/60 dark:border-line-dark dark:bg-surface-dark"
-                          />
-                        </td>
-                        <td className="px-3 py-2">
-                          <RupiahInput
-                            value={b.hargaBeli}
-                            onChange={(nilai) =>
-                              setBaris((p) =>
-                                p.map((x) =>
-                                  x.idBarang === b.idBarang ? { ...x, hargaBeli: nilai } : x
-                                )
-                              )
-                            }
-                            aria-label={`Harga beli ${b.nama}`}
-                            wrapperClassName="w-36"
-                          />
-                        </td>
-                        <td className="px-3 py-2 text-right">
-                          <button
-                            type="button"
-                            onClick={() => setBaris((p) => p.filter((x) => x.idBarang !== b.idBarang))}
-                            aria-label={`Hapus ${b.nama}`}
-                            className="cursor-pointer rounded-md p-1.5 text-ink-faint hover:text-destructive"
-                          >
-                            <i className="fa-solid fa-xmark" aria-hidden="true" />
-                          </button>
-                        </td>
+              <>
+                <ul className="space-y-3 lg:hidden">
+                  {baris.map((b) => (
+                    <li
+                      key={b.idBarang}
+                      className="rounded-2xl border border-line bg-surface p-4 shadow-soft dark:border-line-dark dark:bg-surface-dark"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="min-w-0 font-medium text-ink dark:text-slate-200">{b.nama}</p>
+                        {tombolHapus(b)}
+                      </div>
+                      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <label className="block">
+                          <span className="mb-1.5 block text-xs font-medium text-ink-soft dark:text-slate-300">
+                            Qty
+                          </span>
+                          {inputQty(b, true)}
+                        </label>
+                        <div>
+                          <span className="mb-1.5 block text-xs font-medium text-ink-soft dark:text-slate-300">
+                            Harga Beli
+                          </span>
+                          {inputHarga(b, true)}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden overflow-x-auto rounded-2xl border border-line dark:border-line-dark lg:block">
+                  <table className="w-full min-w-[520px] text-sm">
+                    <thead>
+                      <tr className="border-b bg-pv-mist/60 text-xs uppercase text-ink-soft dark:border-line-dark dark:bg-white/[0.03] dark:text-ink-faint">
+                        <th className="px-3 py-2.5 text-left font-heading">Barang</th>
+                        <th className="px-3 py-2.5 font-heading">Qty</th>
+                        <th className="px-3 py-2.5 font-heading">Harga Beli</th>
+                        <th className="px-3 py-2.5" />
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {baris.map((b) => (
+                        <tr
+                          key={b.idBarang}
+                          className="border-b transition-colors last:border-b-0 hover:bg-pv-lime/[0.12] dark:border-line-dark/70 dark:hover:bg-pv-lime/[0.05]"
+                        >
+                          <td className="px-3 py-2 font-medium">{b.nama}</td>
+                          <td className="px-3 py-2 text-center">{inputQty(b)}</td>
+                          <td className="px-3 py-2">{inputHarga(b)}</td>
+                          <td className="px-3 py-2 text-right">{tombolHapus(b)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
             <div className="flex justify-end gap-2">
               <GlassButton varian="ghost" onClick={() => setModalOpen(false)}>

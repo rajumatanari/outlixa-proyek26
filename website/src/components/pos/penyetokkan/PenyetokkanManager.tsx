@@ -84,31 +84,66 @@ export default function PenyetokkanManager() {
           description="Riwayat nyetok barang akan tampil di sini."
         />
       ) : (
-        <GlassCard className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-line bg-pv-mist/60 text-xs uppercase text-ink-soft dark:border-line-dark dark:bg-white/[0.03] dark:text-ink-faint">
-                <th className="px-5 py-3 font-heading">Kode</th>
-                <th className="px-5 py-3 font-heading">Tanggal</th>
-                <th className="px-5 py-3 font-heading">Operator</th>
-                <th className="px-5 py-3 text-center font-heading">Total Input</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(riwayat ?? []).map((r) => (
-                <tr
-                  key={r.id}
-                  className="border-b border-line transition-colors last:border-b-0 hover:bg-pv-lime/[0.12] dark:border-line-dark/70 dark:hover:bg-pv-lime/[0.05]"
-                >
-                  <td className="px-5 py-3 font-data text-xs">{r.kdPenyetokkan}</td>
-                  <td className="px-5 py-3">{tanggalWib(r.tglWktNyetok)}</td>
-                  <td className="px-5 py-3">{r.usernameNyetok ?? "-"}</td>
-                  <td className="px-5 py-3 text-center font-data font-semibold">{r.totalInputanNyetok}</td>
+        <>
+          <ul className="space-y-3 lg:hidden">
+            {(riwayat ?? []).map((r) => (
+              <li
+                key={r.id}
+                className="rounded-2xl border border-line bg-surface p-4 shadow-soft dark:border-line-dark dark:bg-surface-dark"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <p className="font-data text-xs text-ink-soft dark:text-ink-faint">{r.kdPenyetokkan}</p>
+                  <span className="rounded-full bg-pv-lime/30 px-2.5 py-1 font-data text-xs font-semibold text-pv-ink dark:bg-pv-lime/15 dark:text-pv-lime">
+                    +{r.totalInputanNyetok} item
+                  </span>
+                </div>
+                <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+                  <div>
+                    <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint dark:text-ink-soft">
+                      Tanggal
+                    </dt>
+                    <dd className="mt-0.5 break-words text-sm text-ink dark:text-slate-200">
+                      {tanggalWib(r.tglWktNyetok)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint dark:text-ink-soft">
+                      Operator
+                    </dt>
+                    <dd className="mt-0.5 break-words text-sm text-ink dark:text-slate-200">
+                      {r.usernameNyetok ?? "-"}
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <GlassCard className="hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[520px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-line bg-pv-mist/60 text-xs uppercase text-ink-soft dark:border-line-dark dark:bg-white/[0.03] dark:text-ink-faint">
+                  <th className="px-5 py-3 font-heading">Kode</th>
+                  <th className="px-5 py-3 font-heading">Tanggal</th>
+                  <th className="px-5 py-3 font-heading">Operator</th>
+                  <th className="px-5 py-3 text-center font-heading">Total Input</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </GlassCard>
+              </thead>
+              <tbody>
+                {(riwayat ?? []).map((r) => (
+                  <tr
+                    key={r.id}
+                    className="border-b border-line transition-colors last:border-b-0 hover:bg-pv-lime/[0.12] dark:border-line-dark/70 dark:hover:bg-pv-lime/[0.05]"
+                  >
+                    <td className="px-5 py-3 font-data text-xs">{r.kdPenyetokkan}</td>
+                    <td className="px-5 py-3">{tanggalWib(r.tglWktNyetok)}</td>
+                    <td className="px-5 py-3">{r.usernameNyetok ?? "-"}</td>
+                    <td className="px-5 py-3 text-center font-data font-semibold">{r.totalInputanNyetok}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </GlassCard>
+        </>
       )}
       <GlassModal open={modalOpen} onClose={() => setModalOpen(false)} title="Nyetok Barang" size="lg">
         {barangPending || !barangList ? (

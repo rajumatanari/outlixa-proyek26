@@ -10,6 +10,7 @@ import {
   getSortedRowModel,
   useReactTable,
   type ColumnDef,
+  type Row,
   type SortingState,
 } from "@tanstack/react-table";
 import { ambilJson, type ApiSukses } from "@/lib/queries";
@@ -244,7 +245,8 @@ function DataTableServer<T>({
           />
         </div>
       </div>
-      <div className="overflow-x-auto rounded-3xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark">
+      <MobileListView rows={rows} />
+      <div className="hidden overflow-x-auto rounded-3xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark lg:block">
         <table className="w-full min-w-[640px] text-left text-sm text-ink dark:text-slate-200">
           <thead>
             <tr className="border-b border-line bg-pv-mist/60 dark:border-line-dark dark:bg-white/[0.03]">
@@ -324,6 +326,62 @@ function DataTableServer<T>({
   );
 }
 
+/* =================== LISTVIEW MOBILE =================== */
+
+function MobileListView<T>({ rows }: { rows: Row<T>[] }) {
+  return (
+    <ul className="space-y-3 lg:hidden">
+      {rows.map((row) => {
+        const cells = row.getVisibleCells();
+        const media = cells.filter(
+          (cell) =>
+            cell.column.id !== "no" && cell.column.id !== "aksi" && cell.column.columnDef.header === ""
+        );
+        const fields = cells.filter(
+          (cell) =>
+            cell.column.id !== "no" && cell.column.id !== "aksi" && cell.column.columnDef.header !== ""
+        );
+        const actions = cells.filter((cell) => cell.column.id === "aksi");
+        return (
+          <li
+            key={row.id}
+            className="rounded-2xl border border-line bg-surface p-4 shadow-soft dark:border-line-dark dark:bg-surface-dark"
+          >
+            <div className="flex items-start gap-3">
+              {media.map((cell) => (
+                <div key={cell.id} className="shrink-0">
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </div>
+              ))}
+              <dl className="grid min-w-0 flex-1 grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+                {fields.map((cell) => (
+                  <div key={cell.id} className="min-w-0">
+                    <dt className="font-heading text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-faint dark:text-ink-soft">
+                      {typeof cell.column.columnDef.header === "string"
+                        ? cell.column.columnDef.header
+                        : ""}
+                    </dt>
+                    <dd className="mt-0.5 break-words text-sm text-ink dark:text-slate-200">
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            {actions.length > 0 && (
+              <div className="mt-3 flex flex-wrap justify-end gap-2 border-t border-line/70 pt-3 dark:border-line-dark/70">
+                {actions.map((cell) => (
+                  <div key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
+                ))}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /* =================== CLIENT-SIDE (warisan) =================== */
 
 interface ClientProps<T> {
@@ -377,7 +435,8 @@ function DataTableClient<T>({
   const filteredRows = table.getFilteredRowModel().rows.length;
   return (
     <div className="w-full">
-      <div className="overflow-x-auto rounded-3xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark">
+      <MobileListView rows={rows} />
+      <div className="hidden overflow-x-auto rounded-3xl border border-line bg-surface shadow-soft dark:border-line-dark dark:bg-surface-dark lg:block">
         <table className="w-full min-w-[640px] text-left text-sm text-ink dark:text-slate-200">
           <thead>
             <tr className="border-b border-line bg-pv-mist/60 dark:border-line-dark dark:bg-white/[0.03]">

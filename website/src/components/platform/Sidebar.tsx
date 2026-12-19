@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import MetisMenu from "metismenujs";
 import StronexLogo from "@/components/brand/StronexLogo";
+import { useDrawerGeser } from "@/hooks/useDrawerGeser";
 
 interface MenuAnak {
   kode: string;
@@ -87,6 +88,12 @@ export default function Sidebar({ namaLengkap }: SidebarProps) {
   const router = useRouter();
   const [terbuka, setTerbuka] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+  const drawer = useDrawerGeser({
+    aktif: !isDesktop,
+    terbuka,
+    onBuka: () => setTerbuka(true),
+    onTutup: () => setTerbuka(false),
+  });
   const listRef = useRef<HTMLUListElement | null>(null);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -140,18 +147,32 @@ export default function Sidebar({ namaLengkap }: SidebarProps) {
       </button>
       <div
         aria-hidden="true"
-        onClick={() => setTerbuka(false)}
-        className={`fixed inset-0 z-[97] bg-[#0b1020]/50 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
-          terbuka ? "opacity-100" : "pointer-events-none opacity-0"
+        onPointerDown={drawer.mulaiBuka}
+        className={`fixed inset-y-0 left-0 z-[95] w-5 touch-pan-y lg:hidden ${
+          terbuka ? "pointer-events-none" : ""
         }`}
+      />
+      <div
+        aria-hidden="true"
+        onPointerDown={drawer.mulaiTutup}
+        onClickCapture={drawer.blokirKlik}
+        onClick={() => setTerbuka(false)}
+        style={drawer.overlayStyle}
+        className={`fixed inset-0 z-[97] touch-pan-y bg-[#0b1020]/50 backdrop-blur-sm lg:hidden ${
+          drawer.dragging ? "transition-none" : "transition-opacity duration-300"
+        } ${terbuka || drawer.dragging ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       <aside
         id="platform-drawer-menu"
+        ref={drawer.drawerRef}
         aria-hidden={!terbuka && !isDesktop}
         inert={!terbuka && !isDesktop}
-        className={`fixed inset-y-0 left-0 z-[98] flex w-72 transform-gpu flex-col bg-[#191a23] text-white shadow-xl transition-[transform] duration-300 ease-out lg:translate-x-0 lg:shadow-none dark:bg-[#0c0d11] ${
-          terbuka ? "translate-x-0" : "-translate-x-full"
-        }`}
+        onPointerDown={drawer.mulaiTutup}
+        onClickCapture={drawer.blokirKlik}
+        style={drawer.drawerStyle}
+        className={`fixed inset-y-0 left-0 z-[98] flex w-72 touch-pan-y transform-gpu flex-col bg-[#191a23] text-white shadow-xl lg:translate-x-0 lg:shadow-none dark:bg-[#0c0d11] ${
+          drawer.dragging ? "transition-none" : "transition-[transform] duration-300 ease-out"
+        } ${terbuka ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex items-center justify-between gap-3 border-b border-white/15 px-5 py-5">
           <StronexLogo
